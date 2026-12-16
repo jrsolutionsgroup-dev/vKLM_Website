@@ -26,7 +26,8 @@
       known: 'heeft al ingelogd', profile: 'Profiel', noResults: 'Geen leden gevonden.',
       settings: 'Instellingen', examQuestions: 'Vragen per examen', examMinutes: 'Examentijd (minuten)', examOpenDays: 'Examen standaard open (dagen)', preQuestions: 'Vragen per pre-quiz',
       passNote: 'Slagingsnormen liggen vast: pre-quiz {pre}%, examen {exam}%.', courseToggle: 'Cursussen aan/uit', courseHelp: 'Een uitgezette cursus is onzichtbaar voor studenten (staff ziet hem nog wel).',
-      discord: 'Discord-koppeling', check: 'Opnieuw controleren', audit: 'Logboek', export: 'Exporteer resultaten (CSV)', questions: 'vragen', modules: 'modules',
+      discord: 'Discord-koppeling', check: 'Opnieuw controleren', audit: 'Logboek', export: 'Exporteer resultaten (CSV)',
+      backup: 'Back-up', backupText: 'Download regelmatig een back-up van alle voortgang, resultaten, instellingen en het logboek, en bewaar die op een veilige plek.', backupBtn: 'Download back-up', restoreTitle: 'Back-up terugzetten', restoreText: 'Dit vervangt ALLE huidige gegevens door de back-up. Kies het bestand en typ HERSTEL ter bevestiging.', restoreWord: 'HERSTEL', restoreBtn: 'Terugzetten', restoreDone: 'Back-up teruggezet: {n} leden', restoreNeed: 'Kies een bestand en typ HERSTEL', platform: 'Draait op', questions: 'vragen', modules: 'modules',
       attemptTitle: 'Examenpoging', yourAnswer: 'Antwoord student', correctAnswer: 'Juiste antwoord', noAnswer: 'Geen antwoord', endReason: { submitted: 'ingeleverd', time: 'tijd om', 'ended-by-staff': 'beëindigd door staff' },
       openConfirm: 'Examen openzetten voor {n} - {c}?', opened: 'Examen opengezet', closed: 'Examen gesloten', saved: 'Opgeslagen', roleDone: 'Rol bijgewerkt in Discord',
     },
@@ -52,7 +53,8 @@
       known: 'has logged in', profile: 'Profile', noResults: 'No members found.',
       settings: 'Settings', examQuestions: 'Questions per exam', examMinutes: 'Exam time (minutes)', examOpenDays: 'Exam open by default (days)', preQuestions: 'Questions per pre-quiz',
       passNote: 'Pass marks are fixed: pre-quiz {pre}%, exam {exam}%.', courseToggle: 'Courses on/off', courseHelp: 'A course that is switched off is hidden from students (staff can still see it).',
-      discord: 'Discord connection', check: 'Check again', audit: 'Audit log', export: 'Export results (CSV)', questions: 'questions', modules: 'modules',
+      discord: 'Discord connection', check: 'Check again', audit: 'Audit log', export: 'Export results (CSV)',
+      backup: 'Back-up', backupText: 'Download a back-up of all progress, results, settings and the audit log regularly, and keep it somewhere safe.', backupBtn: 'Download back-up', restoreTitle: 'Restore a back-up', restoreText: 'This replaces ALL current data with the back-up. Choose the file and type RESTORE to confirm.', restoreWord: 'RESTORE', restoreBtn: 'Restore', restoreDone: 'Back-up restored: {n} members', restoreNeed: 'Choose a file and type RESTORE', platform: 'Running on', questions: 'questions', modules: 'modules',
       attemptTitle: 'Exam attempt', yourAnswer: 'Student answer', correctAnswer: 'Correct answer', noAnswer: 'No answer', endReason: { submitted: 'submitted', time: 'time up', 'ended-by-staff': 'ended by staff' },
       openConfirm: 'Open the exam for {n} - {c}?', opened: 'Exam opened', closed: 'Exam closed', saved: 'Saved', roleDone: 'Role updated in Discord',
     },
@@ -324,6 +326,8 @@
         ${card(`<h2 class="text-xl font-black mb-4">${t('settings')}</h2><div class="grid sm:grid-cols-2 gap-4">${num('examQuestions', s.settings.examQuestions)}${num('examMinutes', s.settings.examMinutes)}${num('examOpenDays', s.settings.examOpenDays)}${num('preQuestions', s.settings.preQuestions)}</div>
           <p class="text-xs font-bold text-slate-500 mt-4"><i class="fa-solid fa-lock mr-1"></i>${fmt(t('passNote'), s.passMarks)}</p><div class="mt-4 flex flex-wrap gap-3">${btn(`<i class="fa-solid fa-floppy-disk"></i>${t('save')}`, 'data-save')}<a href="/api/admin/export.csv" class="inline-flex items-center gap-2 bg-klm-light text-[#0082B4] font-extrabold px-5 py-2.5 text-sm rounded-full"><i class="fa-solid fa-file-csv"></i>${t('export')}</a></div>`)}
       </div>
+      ${card(`<div class="grid lg:grid-cols-2 gap-6"><div><h2 class="text-xl font-black mb-1"><i class="fa-solid fa-box-archive text-[#00A1DE] mr-2"></i>${t('backup')}</h2><p class="text-sm font-semibold text-slate-500 mb-4">${t('backupText')}</p><a href="/api/admin/backup.json" class="inline-flex items-center gap-2 bg-[#00A1DE] text-white font-extrabold px-5 py-2.5 text-sm rounded-full shadow-pill"><i class="fa-solid fa-download"></i>${t('backupBtn')}</a><p id="platform" class="text-xs font-bold text-slate-400 mt-4"></p></div>
+        <div><h3 class="font-black mb-1">${t('restoreTitle')}</h3><p class="text-sm font-semibold text-slate-500 mb-3">${t('restoreText')}</p><div class="flex flex-wrap items-center gap-3"><input id="restore-file" type="file" accept="application/json,.json" class="text-sm font-bold max-w-full"><input id="restore-word" type="text" placeholder="${t('restoreWord')}" class="w-36 px-4 py-2.5 rounded-full border border-slate-200 focus:border-red-400 outline-none font-extrabold text-sm">${btn(`<i class="fa-solid fa-clock-rotate-left"></i>${t('restoreBtn')}`, 'data-restore', 'ghost')}</div></div></div>`)}
       ${card(`<h2 class="text-xl font-black mb-1">${t('courseToggle')}</h2><p class="text-sm font-semibold text-slate-500 mb-4">${t('courseHelp')}</p>
         <div class="grid md:grid-cols-2 gap-3">${s.courses.map(c => `<label class="flex items-center gap-3 bg-klm-surface rounded-2xl px-4 py-3 cursor-pointer"><input type="checkbox" data-course="${c.id}" ${c.enabled ? 'checked' : ''} class="w-5 h-5 accent-[#00A1DE]"><span class="flex-1"><span class="block font-extrabold text-sm">${esc(c.title)}</span><span class="text-xs font-bold text-slate-400">${t('roles.' + c.track)} · ${c.modules} ${t('modules')} · ${c.pre}+${c.exam} ${t('questions')}</span></span></label>`).join('')}</div>`)}
       ${card(`<h2 class="text-xl font-black mb-4">${t('audit')}</h2><div class="overflow-x-auto max-h-[28rem] overflow-y-auto rounded-2xl border border-slate-200"><table class="w-full text-left text-sm"><tbody class="divide-y divide-slate-100">${audit.map(a => `<tr><td class="py-2.5 px-4 font-bold text-slate-400 whitespace-nowrap">${V.fmtDate(a.ts)}</td><td class="py-2.5 px-4 font-extrabold whitespace-nowrap">${esc(a.actorName)}</td><td class="py-2.5 px-4">${chip(esc(a.action), 'bg-slate-100 text-slate-600')}</td><td class="py-2.5 px-4 font-semibold text-slate-600">${esc(a.detail || '')}</td></tr>`).join('') || `<tr><td class="p-6 text-slate-400 font-bold">${t('none')}</td></tr>`}</tbody></table></div>`)}
@@ -333,12 +337,23 @@
       try {
         const st = await V.api('/api/admin/status');
         const row = c => `<div class="flex items-start gap-3 bg-klm-surface rounded-2xl px-4 py-3"><i class="fa-solid ${c.ok ? 'fa-circle-check text-emerald-500' : 'fa-circle-xmark text-red-500'} mt-0.5"></i><div><p class="font-extrabold text-sm">${esc(c.name)}</p><p class="text-xs font-semibold text-slate-500">${esc(c.info || '')}</p></div></div>`;
+        if (st.platform) document.getElementById('platform').textContent = `${t('platform')}: ${st.platform} · ${st.storage}`;
         box.innerHTML = st.checks.map(row).join('') + (st.security ? `<p class="text-xs font-extrabold uppercase tracking-wider text-slate-500 pt-3"><i class="fa-solid fa-shield-halved mr-1"></i>${t('security')}</p>` + st.security.map(row).join('') : '');
       } catch (e) { box.innerHTML = `<p class="text-red-600 font-bold">${esc(e.message)}</p>`; }
     };
     loadStatus();
     view.onclick = async e => {
       if (e.target.closest('[data-check]')) return loadStatus();
+      if (e.target.closest('[data-restore]')) {
+        const file = document.getElementById('restore-file').files[0];
+        if (!file || document.getElementById('restore-word').value.trim().toUpperCase() !== t('restoreWord')) return V.toast(t('restoreNeed'), 'error');
+        try {
+          const backup = JSON.parse(await file.text());
+          const r = await V.api('/api/admin/restore', { body: { ...backup, confirm: 'RESTORE' } });
+          V.toast(fmt(t('restoreDone'), { n: r.members }));
+          setTimeout(() => location.reload(), 1200);
+        } catch (err) { V.toast(err.message, 'error'); }
+      }
       if (e.target.closest('[data-save]')) {
         const body = {}; view.querySelectorAll('[data-set]').forEach(i => body[i.dataset.set] = i.value);
         try { await V.api('/api/admin/settings', { body }); V.toast(t('saved')); } catch (err) { V.toast(err.message, 'error'); }

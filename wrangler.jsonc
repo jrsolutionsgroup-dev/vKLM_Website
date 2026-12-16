@@ -1,0 +1,38 @@
+// Cloudflare Workers configuration for the vKLM website + Flight Academy.
+// Secrets (Discord, session secret, role ids) are NOT in this file: add them in the Cloudflare dashboard
+// under Workers & Pages > vklm-academy > Settings > Variables and Secrets (type: Secret). See HANDLEIDING.md, chapter 11.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vklm-academy",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Runs before every deploy: makes dist/ (website + handbooks) and the course list
+  "build": { "command": "node scripts/build.js" },
+
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/api/*", "/auth/*", "/docs-private/*"]
+  },
+
+  "durable_objects": {
+    "bindings": [{ "name": "ACADEMY", "class_name": "Academy" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Academy"] }],
+
+  // Safe production settings. Do not change these here unless you know why.
+  "vars": {
+    "NODE_ENV": "production",
+    "DEMO_MODE": "false",
+    "COOKIE_SECURE": "true",
+    "REQUIRE_STAFF_2FA": "true",
+    "STAFF_SESSION_HOURS": "12",
+    "ALLOW_BOT_STAFF_ROLES": "false"
+  },
+  "keep_vars": true,
+
+  "observability": { "enabled": true }
+}

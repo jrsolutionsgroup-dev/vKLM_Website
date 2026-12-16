@@ -1,5 +1,9 @@
 // vKLM Virtual Airline website + Flight Academy learning environment + Staff backend
-require('dotenv').config();
+// Runs two ways with the same code:
+//  - Node.js:            "npm start" (settings from .env, data in data/db.json)
+//  - Cloudflare Workers: worker.js loads this file (settings from Cloudflare Secrets, data in a Durable Object)
+const IS_WORKER = !!globalThis.__VKLM_WORKER__;
+if (!IS_WORKER) require('dotenv').config();
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -17,7 +21,8 @@ const PORT = process.env.PORT || 3000;
 const PRE_PASS = 70;   // pre-quiz pass mark (%)
 const EXAM_PASS = 80;  // exam pass mark (%)
 // ---------------------------------------------------------------- security settings (see HANDLEIDING.md, chapter 10)
-const PROD = process.env.NODE_ENV === 'production';
+// On Cloudflare, read NODE_ENV from the Worker settings (the bundler fills process.env.NODE_ENV in by itself)
+const PROD = (IS_WORKER ? globalThis.__VKLM_ENV__.NODE_ENV : process.env.NODE_ENV) === 'production';
 const COOKIE_SECURE = String(process.env.COOKIE_SECURE).toLowerCase() === 'true';
 const REQUIRE_STAFF_2FA = String(process.env.REQUIRE_STAFF_2FA).toLowerCase() !== 'false';   // default: on
 const STAFF_SESSION_MS = (parseFloat(process.env.STAFF_SESSION_HOURS) || 12) * 3600e3;         // default: 12 hours
@@ -27,14 +32,13 @@ const ROLE_TTL_STAFF = 60 * 1000;       // staff: every minute
 const SECRET = process.env.SESSION_SECRET || '';
 const WEAK_SECRET = SECRET.length < 32 || /change|secret|test/i.test(SECRET);
 
-if (PROD && discord.isDemo()) {
-  console.error('\n[security] DEMO_MODE=true is not allowed with NODE_ENV=production. Set DEMO_MODE=false. The server will not start.\n');
+function fatal(msg) {
+  console.error('\n[security] ' + msg + ' The server will not start.\n');
+  if (IS_WORKER) throw new Error(msg);
   process.exit(1);
 }
-if (PROD && WEAK_SECRET) {
-  console.error('\n[security] SESSION_SECRET is missing or too weak (use at least 32 random characters). The server will not start.\n');
-  process.exit(1);
-}
+if (PROD && discord.isDemo()) fatal('DEMO_MODE=true is not allowed with NODE_ENV=production. Set DEMO_MODE=false.');
+if (PROD && WEAK_SECRET) fatal('SESSION_SECRET is missing or too weak (use at least 32 random characters).');
 if (WEAK_SECRET) console.warn('[security] Warning: SESSION_SECRET is weak. Fine for local testing, not for production.');
 
 store.load();
@@ -68,7 +72,9 @@ app.use(helmet({
   hsts: COOKIE_SECURE ? { maxAge: 15552000 } : false,
   referrerPolicy: { policy: 'same-origin' },
 }));
+app.use('/api/admin/restore', express.json({ limit: '50mb' }));
 app.use(express.json({ limit: '200kb' }));
+app.use((req, res, next) => { if (req.body === undefined) req.body = {}; next(); });
 app.use(cookieSession({
   name: 'vklm_session',
   keys: [SECRET || 'local-demo-only-secret'],
@@ -257,7 +263,7 @@ function demoGuard(req, res, next) {
   if (!isLoopback(req)) return res.status(403).send('Demo mode only works on localhost.');
   next();
 }
-app.get('/auth/demo', demoGuard, (req, res) => res.sendFile(path.join(__dirname, 'public', 'demo-login.html')));
+app.get('/auth/demo', demoGuard, wrap(async (req, res) => sendPage(res, 'demo-login.html')));
 app.get('/api/demo/members', demoGuard, (req, res) => res.json(Object.values(store.db.demoMembers)));
 app.post('/auth/demo', demoGuard, (req, res) => {
   const m = store.db.demoMembers[req.body.id];
@@ -399,16 +405,27 @@ app.post('/api/courses/:id/exam/submit', requireAuth(), (req, res) => {
   res.json({ score: a.score, correct: a.correct, total: a.total, passed: a.passed, passMark: EXAM_PASS, topics: a.topics, endReason: a.endReason });
 });
 
-app.get('/api/docs/:id', requireAuth(), (req, res) => {
+app.get('/api/docs/:id', requireAuth(), wrap(async (req, res) => {
   const d = DOCS.find(x => x.id === req.params.id);
   if (!d) return res.status(404).send('Not found');
   if (!hasDocAccess(req.user, d)) return res.status(403).send('No access');
+  const disposition = `${req.query.download ? 'attachment' : 'inline'}; filename="${d.file}"`;
+  if (IS_WORKER) {
+    // On Cloudflare the handbooks live in dist/docs-private: not reachable from outside, only through this check
+    const r = await globalThis.__VKLM_ENV__.ASSETS.fetch(new Request('https://assets.local/docs-private/' + encodeURIComponent(d.file)));
+    if (!r.ok) return res.status(404).send('File missing on the server: ' + d.file);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', disposition);
+    res.setHeader('Cache-Control', 'private, no-store');
+    return res.end(Buffer.from(await r.arrayBuffer()));
+  }
   const f = path.join(__dirname, 'documents', d.file);
   if (!fs.existsSync(f)) return res.status(404).send('File missing on the server: ' + d.file);
   res.setHeader('Content-Type', 'application/pdf');
-  res.setHeader('Content-Disposition', `${req.query.download ? 'attachment' : 'inline'}; filename="${d.file}"`);
+  res.setHeader('Content-Disposition', disposition);
+  res.setHeader('Cache-Control', 'private, no-store');
   fs.createReadStream(f).pipe(res);
-});
+}));
 
 // ---------------------------------------------------------------- staff API (Executive Staff + Academy)
 function studentRow(u) {
@@ -419,7 +436,7 @@ function studentRow(u) {
   return { ...publicUser(u), notes: u.notes || '', firstSeen: u.firstSeen, lastSeen: u.lastSeen, rolesSyncedAt: u.rolesSyncedAt, courses: per };
 }
 
-app.get('/api/staff/overview', requireAuth('staff'), (req, res) => {
+app.get('/api/staff/overview', requireAuth('staff'), (req, res) => res.json(store.peek(() => {
   const users = Object.values(store.db.users);
   const students = users.filter(u => ['se', 'me', 'tr'].some(r => u.roles.includes(r)));
   const ready = [], openExams = [], recent = [];
@@ -434,7 +451,7 @@ app.get('/api/staff/overview', requireAuth('staff'), (req, res) => {
     }
   }
   recent.sort((a, b) => b.ts - a.ts);
-  res.json({
+  return {
     counts: {
       students: students.length,
       se: students.filter(u => u.roles.includes('se')).length,
@@ -443,12 +460,14 @@ app.get('/api/staff/overview', requireAuth('staff'), (req, res) => {
       ready: ready.length, open: openExams.length,
     },
     ready, openExams, recent: recent.slice(0, 15),
-  });
-});
+  };
+})));
 
 app.get('/api/staff/students', requireAuth('staff'), (req, res) => {
-  const all = Object.values(store.db.users).filter(u => ['se', 'me', 'tr'].some(r => u.roles.includes(r)) || store.db.progress[u.id]);
-  res.json(all.sort((a, b) => a.displayName.localeCompare(b.displayName)).map(studentRow));
+  res.json(store.peek(() => {
+    const all = Object.values(store.db.users).filter(u => ['se', 'me', 'tr'].some(r => u.roles.includes(r)) || store.db.progress[u.id]);
+    return all.sort((a, b) => a.displayName.localeCompare(b.displayName)).map(studentRow);
+  }));
 });
 
 app.get('/api/staff/students/:uid', requireAuth('staff'), wrap(async (req, res) => {
@@ -586,8 +605,33 @@ app.get('/api/admin/status', requireAuth('exec'), wrap(async (req, res) => {
     { name: 'Staff session length', ok: STAFF_SESSION_MS <= 24 * 3600e3, info: `${STAFF_SESSION_MS / 3600e3} hours, roles re-checked every minute` },
     { name: 'Staff roles via the bot', ok: !ALLOW_BOT_STAFF_ROLES, info: ALLOW_BOT_STAFF_ROLES ? 'On: the bot can give the Academy role (bot must be above Academy)' : 'Off: staff roles are only given in Discord' },
   ];
-  res.json({ ...st, security: sec });
+  res.json({ ...st, security: sec, platform: IS_WORKER ? 'Cloudflare Workers' : 'Node.js', storage: store.backendName === 'cloudflare' ? 'Cloudflare Durable Object' : 'data/db.json' });
 }));
+
+// Back-up: a complete copy of all progress, results, settings and the audit log
+app.get('/api/admin/backup.json', requireAuth('exec'), (req, res) => {
+  const data = store.snapshot();
+  data.pending = {};
+  const stamp = new Date().toISOString().slice(0, 10);
+  store.audit(req.user, 'backup.download', '');
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="vklm-academy-backup-${stamp}.json"`);
+  res.send(JSON.stringify({ app: 'vklm-academy', version: 1, created: Date.now(), data }));
+});
+
+// Restore a back-up. Replaces ALL current data.
+app.post('/api/admin/restore', requireAuth('exec'), (req, res) => {
+  const b = req.body || {};
+  const data = b.data;
+  if (b.app !== 'vklm-academy' || !data || typeof data !== 'object' || typeof data.users !== 'object' || typeof data.progress !== 'object') {
+    return res.status(400).json({ error: 'This is not a vKLM Academy back-up file.' });
+  }
+  if (b.confirm !== 'RESTORE') return res.status(400).json({ error: 'Confirmation missing.' });
+  const me = req.user;
+  store.replaceAll(data);
+  store.audit(me, 'backup.restore', `${Object.keys(data.users).length} members, made ${new Date(b.created || 0).toISOString().slice(0, 16)}`);
+  res.json({ ok: true, members: Object.keys(data.users).length });
+});
 
 app.get('/api/admin/audit', requireAuth('exec'), (req, res) => res.json(store.db.audit.slice(0, 300)));
 
@@ -603,7 +647,7 @@ app.post('/api/admin/students/:uid/reset', requireAuth('exec'), (req, res) => {
 
 app.get('/api/admin/export.csv', requireAuth('exec'), (req, res) => {
   const rows = [['Discord ID', 'Name', 'Roles', 'Course', 'Modules done', 'Modules total', 'Pre-quiz best %', 'Pre-quiz passed', 'Exam status', 'Best exam %', 'Checkride']];
-  for (const u of Object.values(store.db.users)) {
+  store.peek(() => { for (const u of Object.values(store.db.users)) {
     for (const c of courses.list) {
       const p = (store.db.progress[u.id] || {})[c.id];
       if (!p) continue;
@@ -611,7 +655,7 @@ app.get('/api/admin/export.csv', requireAuth('exec'), (req, res) => {
       const best = Math.max(-1, ...p.exam.attempts.filter(a => a.end).map(a => a.score));
       rows.push([u.id, u.displayName, u.roles.join(' '), c.title, s.modules.done, s.modules.total, p.pre.best ?? '', p.pre.passed ? 'yes' : 'no', s.exam.status, best >= 0 ? best : '', p.checkride ? p.checkride.result : '']);
     }
-  }
+  } });
   const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', 'attachment; filename="vklm-academy-export.csv"');
@@ -619,9 +663,18 @@ app.get('/api/admin/export.csv', requireAuth('exec'), (req, res) => {
 });
 
 // ---------------------------------------------------------------- pages
-app.get('/academy', (req, res) => res.sendFile(path.join(__dirname, 'public', 'academy.html')));
-app.get('/staff', (req, res) => res.sendFile(path.join(__dirname, 'public', 'staff.html')));
-app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'], maxAge: '1h' }));
+// On Cloudflare the pages are served directly from dist/ (see wrangler.jsonc); here only for Node.js.
+async function sendPage(res, file) {
+  if (!IS_WORKER) return res.sendFile(path.join(__dirname, 'public', file));
+  const r = await globalThis.__VKLM_ENV__.ASSETS.fetch(new Request('https://assets.local/' + file));
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.send(await r.text());
+}
+if (!IS_WORKER) {
+  app.get('/academy', (req, res) => res.sendFile(path.join(__dirname, 'public', 'academy.html')));
+  app.get('/staff', (req, res) => res.sendFile(path.join(__dirname, 'public', 'staff.html')));
+  app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'], maxAge: '1h' }));
+}
 
 app.use((err, req, res, next) => {
   console.error('[error]', err);
@@ -629,7 +682,9 @@ app.use((err, req, res, next) => {
   res.status(500).send('Something went wrong: ' + (err.message || 'server error'));
 });
 
-app.listen(PORT, () => {
+module.exports = { app };
+
+if (!IS_WORKER) app.listen(PORT, () => {
   console.log(`vKLM website running on http://localhost:${PORT}`);
   console.log(`  Lesomgeving: http://localhost:${PORT}/academy`);
   console.log(`  Staff:       http://localhost:${PORT}/staff`);

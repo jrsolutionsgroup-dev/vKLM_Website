@@ -11,6 +11,7 @@ The vKLM website with the **vKLM Flight Academy** learning environment: interact
 - **Exam**: opened by a trainer, 80% to pass, timed, graded on the server
 - **Staff backend**: students, exams, type-rating approval, checkrides, notes, adding members through the Discord bot
 - **Security**: 2FA required for staff, rate limiting, security headers, short staff sessions, demo mode on localhost only
+- **Back-ups**: download and restore everything from the admin screen
 
 ## Roles
 
@@ -32,11 +33,16 @@ npm start
 
 Open <http://localhost:3000>. In demo mode you can log in with test accounts, without Discord.
 
-## Production
+## Hosting
 
-See **[HANDLEIDING.md](HANDLEIDING.md)** (Dutch) for the full step-by-step guide: Discord application and bot, roles, hosting, backups and security (chapter 10).
+**Recommended: Cloudflare Workers (free).** Pages are served from `dist/`; `/api` and `/auth` run `server.js` inside one Durable Object with SQLite storage. Secrets are set as Cloudflare **Secrets** in the dashboard, never in this repository. Connect this repo under *Workers & Pages → Import a repository*; every push deploys automatically. Step-by-step: **HANDLEIDING.md, chapter 11** (Dutch).
 
-Minimum production settings in `.env`:
+```bash
+cp .dev.vars.example .dev.vars   # local Cloudflare test with demo accounts
+npm run dev                      # http://localhost:8787
+```
+
+**Alternative: your own server (Node.js 18+).** `npm start` with a `.env` file (see `.env.example`), data in `data/db.json`. Minimum production settings:
 
 ```
 NODE_ENV=production
@@ -45,11 +51,16 @@ COOKIE_SECURE=true
 SESSION_SECRET=<64 random characters>
 ```
 
+See **[HANDLEIDING.md](HANDLEIDING.md)** (Dutch) for the full guide: Discord application and bot, roles, hosting, backups and security.
+
 ## Project structure
 
 ```
-server.js            Web server: login, permissions, quizzes, exams
-lib/                 Discord, database, course logic, document access
+server.js            Web server: login, permissions, quizzes, exams (Node.js and Cloudflare)
+worker.js            Cloudflare Workers entry (Durable Object "Academy")
+wrangler.jsonc       Cloudflare config - no secrets
+scripts/build.js     Builds dist/ and the course list (runs automatically)
+lib/                 Discord, storage (file or Cloudflare SQLite), course logic, document access
 content/             Courses (theory + question banks)
 documents/           Pilot handbooks and syllabus (served only to members with access)
 public/              Website, learning environment and staff backend
@@ -58,7 +69,8 @@ styles/              Tailwind source (npm run build:css)
 
 ## Never commit
 
-- `.env` – contains the bot token and secrets
+- `.env` / `.dev.vars` – contain the bot token and secrets
 - `data/` – contains all student progress and results
+- `dist/`, `.wrangler/` – build output
 
 Both are in `.gitignore`.

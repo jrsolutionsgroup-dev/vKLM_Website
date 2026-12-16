@@ -4,6 +4,8 @@ Deze map bevat de complete vKLM-website met de **lesomgeving** (vKLM Flight Acad
 
 Volg de stappen in deze volgorde. Stap 1 en 2 kun je meteen doen, zonder Discord: de site heeft een **demo-modus** waarin je met testaccounts alles kunt uitproberen.
 
+> **Online zetten:** de aanbevolen (gratis) manier is **Cloudflare Workers**, zie **hoofdstuk 11**. Een eigen server met Node.js (hoofdstuk 4) kan ook; de code is voor beide hetzelfde.
+
 ---
 
 ## Inhoud
@@ -18,6 +20,7 @@ Volg de stappen in deze volgorde. Stap 1 en 2 kun je meteen doen, zonder Discord
 8. Back-ups
 9. Problemen oplossen
 10. Beveiliging
+11. Gratis online met Cloudflare (aanbevolen)
 
 ---
 
@@ -25,8 +28,12 @@ Volg de stappen in deze volgorde. Stap 1 en 2 kun je meteen doen, zonder Discord
 
 ```
 vklm-academy/
-├── server.js              De webserver (Node.js): login, rechten, quizzen, examens
-├── lib/                   Discord-koppeling, database, cursus-logica, documentenlijst
+├── server.js              De webserver: login, rechten, quizzen, examens
+├── worker.js              Startpunt op Cloudflare (hoofdstuk 11)
+├── wrangler.jsonc         Cloudflare-instellingen (zonder geheimen)
+├── scripts/build.js       Maakt de cursuslijst en de map dist/ voor Cloudflare (gaat automatisch)
+├── cloudflare/_headers    Beveiligingsheaders voor de pagina's op Cloudflare
+├── lib/                   Discord-koppeling, opslag, cursus-logica, documentenlijst
 ├── content/
 │   ├── courses/           De 14 cursussen (theorie + vragenbank)
 │   └── shared/            Gedeelde Airbus- en Boeing-stof
@@ -38,8 +45,9 @@ vklm-academy/
 │   └── assets/            Stijl en JavaScript (tailwind.css wordt lokaal gebouwd)
 ├── styles/                Bron voor tailwind.css
 ├── tailwind.config.js     Kleuren en stijl van Tailwind
-├── data/                  Wordt automatisch aangemaakt: db.json met alle voortgang en resultaten
-├── .env.example           Voorbeeld van de instellingen
+├── data/                  Alleen bij Node.js: db.json met alle voortgang en resultaten
+├── .env.example           Voorbeeld van de instellingen (Node.js)
+├── .dev.vars.example      Voorbeeld voor lokaal testen met Cloudflare
 └── HANDLEIDING.md         Dit bestand
 ```
 
@@ -283,7 +291,9 @@ exam('spd', 'Vraag alleen voor het examen?', ['Juiste antwoord', 'Fout', 'Fout',
 
 **Theorieblokken** in een module (zie de bestaande cursussen als voorbeeld): `intro`, `P` (tekst), `L` (lijst), `T` (tabel), `C` (flip-cards), `K` (kennischeck, eerste antwoord juist), `O` (volgorde-oefening, items in de juiste volgorde), `R` (klik om te tonen), `W`/`N`/`TIP` (waarschuwing, notitie, tip).
 
-Controleer na een wijziging met `npm run check` en herstart de site.
+Controleer na een wijziging met `npm run check`. Bij Node.js herstart je daarna de site; op Cloudflare zet je de wijziging in GitHub en gaat hij vanzelf online.
+
+**Een nieuwe cursus** is een nieuw bestand in `content/courses/` (kopieer een bestaande als voorbeeld). De lijst `content/all-courses.js` wordt automatisch bijgewerkt bij `npm start`, `npm run check` en elke Cloudflare-deploy.
 
 **Let op bij de type ratings:** de inhoud is gebaseerd op de vKLM-handboeken. Er zit nog geen A350-handboek in de bibliotheek: die cursus gebruikt het A330-handboek en de difference-stof uit de syllabus. Voor de A321neo-motoren en de E195-E2 geldt de documentatie van jullie simulatormodellen.
 
@@ -291,7 +301,15 @@ Controleer na een wijziging met `npm run check` en herstart de site.
 
 ## 8. Back-ups
 
-Alle voortgang, resultaten, type-rating-vrijgaven, notities en het logboek staan in **`data/db.json`**. Maak daar regelmatig een kopie van (bijvoorbeeld dagelijks). Terugzetten = het bestand terugkopiëren terwijl de site uit staat.
+Alle voortgang, resultaten, type-rating-vrijgaven, notities en het logboek kun je als één bestand downloaden:
+
+1. Log in als Executive Staff en ga naar **Beheer**.
+2. Klik bij **Back-up** op **Download back-up**. Je krijgt een bestand `vklm-academy-backup-JJJJ-MM-DD.json`.
+3. Bewaar het op een veilige plek (bijvoorbeeld OneDrive). Doe dit minstens **wekelijks**, en altijd vóór grote wijzigingen.
+
+**Terugzetten:** bij **Back-up terugzetten** kies je het bestand, typ je `HERSTEL` en klik je op **Terugzetten**. Let op: dit vervangt **alle** huidige gegevens.
+
+Draai je de site met Node.js, dan staat alles ook in **`data/db.json`**; een kopie daarvan is ook een back-up.
 
 ---
 
@@ -309,6 +327,8 @@ Alle voortgang, resultaten, type-rating-vrijgaven, notities en het logboek staan
 | "Too many requests" | De rate limit is geraakt (te veel verzoeken in korte tijd). Even wachten. |
 | De server start niet en meldt `[security]` | In productie mag `DEMO_MODE` niet aan staan en moet `SESSION_SECRET` sterk zijn (hoofdstuk 10). |
 | De pagina ziet er ongestyled uit | `public/assets/tailwind.css` ontbreekt. Draai `npm run build:css`. |
+| Cloudflare: "vKLM Academy could not start" | Er ontbreekt een Secret of `SESSION_SECRET` is te kort. Controleer **Settings → Variables and Secrets** (hoofdstuk 11, stap 6). |
+| Cloudflare: inloggen geeft "Invalid OAuth2 redirect_uri" | `DISCORD_REDIRECT_URI` (Secret) en de redirect in de Developer Portal moeten exact `https://www.klm-virtual.nl/auth/callback` zijn. |
 | Na een herstart is alles weg | De map `data` is niet blijvend (zie stap 4, optie B). |
 
 ---
@@ -372,6 +392,95 @@ npm run build:css
 - Draai af en toe `npm audit` en `npm update` om bekende lekken in pakketten te dichten.
 - Zet `.env` en de map `data` **nooit** in Git of in een openbare map.
 - Maak dagelijks een back-up van `data/db.json` (hoofdstuk 8).
+
+---
+
+## 11. Gratis online met Cloudflare (aanbevolen)
+
+Cloudflare Workers draait de academy op de servers van Cloudflare. Je hebt geen eigen server nodig en het kost **niets** (het gratis plan is ruim genoeg). De **geheimen staan alleen versleuteld bij Cloudflare**, nooit in GitHub. Elke wijziging die je in GitHub zet, gaat automatisch online.
+
+**Hoe het werkt (achtergrond)**
+
+- De pagina's (website, lesomgeving, staff) komen direct uit de map `dist/`.
+- Alles van `/api` en `/auth` gaat naar één **Durable Object**: een klein programma bij Cloudflare met een eigen database. Daar draait dezelfde `server.js` en daar staan alle voortgang en resultaten.
+- De handboeken staan afgeschermd in `dist/docs-private/` en worden alleen na een rolcontrole uitgedeeld.
+
+### Stap 11.1 – Cloudflare-account en domein
+1. Maak een gratis account op **cloudflare.com**.
+2. Klik op **Add a domain** (of *Onboard a domain*), vul `klm-virtual.nl` in en kies het **Free**-plan.
+3. Cloudflare kopieert je huidige DNS-records. Controleer de lijst. **E-mailrecords (MX, TXT) laat je staan.**
+4. Cloudflare toont twee **nameservers** (bijvoorbeeld `ada.ns.cloudflare.com`). Ga in **Squarespace → Domains → klm-virtual.nl → Domain Nameservers**, kies **Use custom nameservers** en vul die twee in.
+5. Wacht tot Cloudflare het domein op **Active** zet (minuten tot een paar uur). Je krijgt een e-mail.
+
+### Stap 11.2 – De code in GitHub
+Zet de nieuwe versie van deze map in je **private** repository (zonder `.env`, `.dev.vars`, `data/`, `dist/` en `node_modules/`; dat regelt `.gitignore`).
+
+### Stap 11.3 – De Worker aanmaken vanuit GitHub
+1. Ga in Cloudflare naar **Workers & Pages** en klik op **Create** (of *Create application*).
+2. Kies **Import a repository** en koppel GitHub. Geef Cloudflare alleen toegang tot `vKLM_Website`.
+3. Kies de repository. Controleer de instellingen:
+   - **Project name:** `vklm-academy` (moet gelijk zijn aan `name` in `wrangler.jsonc`)
+   - **Build command:** leeg laten
+   - **Deploy command:** `npx wrangler deploy`
+   - **Root directory:** `/`
+4. Klik op **Deploy**. De eerste keer duurt een paar minuten.
+
+> De site staat nu op een adres als `vklm-academy.<jouw-naam>.workers.dev`. De homepage werkt al, maar inloggen nog niet: de geheimen ontbreken nog.
+
+### Stap 11.4 – Discord-redirect
+In de **Discord Developer Portal → OAuth2 → Redirects** voeg je toe:
+`https://www.klm-virtual.nl/auth/callback`
+
+### Stap 11.5 – Domein koppelen
+1. Ga in Cloudflare naar **DNS → Records** van `klm-virtual.nl` en **verwijder** de oude website-records die naar Squarespace wijzen: de vier **A**-records op `@`, de **CNAME** `www` en het **HTTPS**-record op `@`. *(Laat MX en andere e-mailrecords staan.)*
+2. Ga naar **Workers & Pages → vklm-academy → Settings → Domains & Routes → Add → Custom domain**.
+3. Voeg `www.klm-virtual.nl` toe. Doe daarna hetzelfde voor `klm-virtual.nl`. Cloudflare maakt de DNS-records en het https-certificaat zelf.
+4. Optioneel, maar netjes: **Rules → Redirect Rules → Create rule → template "Redirect from root to WWW"**, zodat iedereen op `www.klm-virtual.nl` uitkomt (inloggen werkt dan altijd op hetzelfde adres).
+
+### Stap 11.6 – Geheimen invullen (dit vervangt `.env`)
+Ga naar **Workers & Pages → vklm-academy → Settings → Variables and Secrets**. Klik per regel op **Add**, kies **Type: Secret**, vul naam en waarde in en klik op **Deploy** (of *Save*):
+
+| Naam | Waarde |
+|---|---|
+| `SESSION_SECRET` | 64 willekeurige tekens (zie hieronder) |
+| `DISCORD_CLIENT_ID` | Developer Portal → OAuth2 |
+| `DISCORD_CLIENT_SECRET` | Developer Portal → OAuth2 → Reset Secret |
+| `DISCORD_REDIRECT_URI` | `https://www.klm-virtual.nl/auth/callback` |
+| `DISCORD_BOT_TOKEN` | Developer Portal → Bot → Reset Token |
+| `DISCORD_GUILD_ID` | Server-ID van de vKLM Discord |
+| `ROLE_EXECUTIVE_STAFF` | Rol-ID van *Executive Management* |
+| `ROLE_ACADEMY` | Rol-ID van *Academy* |
+| `ROLE_SINGLE_ENGINE` | Rol-ID van *Single Engine Rating* |
+| `ROLE_MULTI_ENGINE` | Rol-ID van *Multi Engine Rating* |
+| `ROLE_TYPE_RATING` | Rol-ID van *Type Rating* |
+
+Een sterk `SESSION_SECRET` maken zonder iets te installeren: open in je browser de console (F12 → Console) en plak
+`crypto.getRandomValues(new Uint8Array(32)).reduce((s,b)=>s+b.toString(16).padStart(2,'0'),'')`
+Kopieer de uitkomst (zonder aanhalingstekens).
+
+**De veilige standaardinstellingen** (`NODE_ENV=production`, `DEMO_MODE=false`, `COOKIE_SECURE=true`, 2FA voor staff, 12 uur sessie) staan al in `wrangler.jsonc`. Die hoef je niet in te vullen.
+
+> **Na het opslaan kun je een Secret niet meer teruglezen**, ook jij niet. Bewaar de waarden daarom in je wachtwoordmanager.
+
+### Stap 11.7 – Testen
+1. Open `https://www.klm-virtual.nl` → de website.
+2. Klik in de footer op **Staff login** en log in met Discord.
+3. **Beheer → Discord-koppeling**: alles groen. Onderaan bij Back-up staat *Draait op: Cloudflare Workers*.
+4. Test met een testaccount: rol geven via **Lid toevoegen**, inloggen bij **Lesomgeving**, een module en de pre-quiz.
+
+### Updates
+Pas je iets aan (bijvoorbeeld een cursus), zet het in GitHub. Cloudflare bouwt en zet het binnen een paar minuten automatisch online. De voortgang van leden blijft gewoon bewaard. Onder **Workers & Pages → vklm-academy → Deployments** zie je elke versie en kun je terug naar een vorige.
+
+### Lokaal testen met Cloudflare (optioneel)
+```
+npm install
+cp .dev.vars.example .dev.vars
+npm run dev
+```
+Open `http://localhost:8787` (demo-modus, net als in hoofdstuk 2).
+
+### Gratis limieten (ter info)
+100.000 verzoeken per dag en 5 GB opslag. Een student die een hele cursus doorloopt gebruikt een paar honderd verzoeken; de academy blijft dus ruim binnen het gratis plan.
 
 ---
 
