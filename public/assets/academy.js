@@ -148,6 +148,7 @@
       <div class="w-20 h-20 rounded-3xl bg-klm-light text-[#00A1DE] flex items-center justify-center text-4xl mx-auto"><i class="fa-solid fa-user-lock"></i></div>
       <h1 class="text-2xl sm:text-3xl font-black">${t('noAccessTitle')}</h1>
       <p class="text-slate-600 font-semibold leading-relaxed max-w-xl mx-auto">${t('noAccessText')}</p>
+      ${V.me.needs2fa ? `<p class="text-sm font-bold text-amber-800 bg-amber-50 rounded-2xl px-4 py-3 max-w-xl mx-auto"><i class="fa-solid fa-shield-halved mr-1"></i>${V.lang === 'nl' ? 'Je hebt een staff-rol, maar staff-rechten werken pas met twee-factor-authenticatie (2FA) op je Discord-account. Zet 2FA aan en log opnieuw in.' : 'You have a staff role, but staff rights only work with two-factor authentication (2FA) on your Discord account. Turn on 2FA and log in again.'}</p>` : ''}
       <div class="flex items-center justify-center gap-3">${V.avatar(V.me)}<span class="font-extrabold">${esc(V.me.displayName)}</span></div></div>`)}</div>`;
   }
 

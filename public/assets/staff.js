@@ -7,6 +7,9 @@
     nl: {
       title: 'Staff dashboard', loginTitle: 'Staff login', loginText: 'Log in met Discord. Alleen leden met de rol Executive Staff of Academy krijgen toegang tot dit scherm.',
       denied: 'Geen toegang', deniedText: 'Je account heeft geen Executive Staff- of Academy-rol in de vKLM Discord-server.',
+      mfaTitle: 'Zet eerst twee-factor-authenticatie aan', mfaText: 'Je hebt een staff-rol, maar je Discord-account heeft geen twee-factor-authenticatie (2FA). Voor de veiligheid van de academy is 2FA verplicht voor staff.',
+      mfaSteps: ['Open Discord en ga naar Gebruikersinstellingen → Mijn account.', 'Klik op "Twee-factor-authenticatie inschakelen" en volg de stappen met een authenticator-app.', 'Kom terug, log uit en log opnieuw in met Discord.'], relogin: 'Uitloggen en opnieuw inloggen',
+      security: 'Beveiliging',
       tabs: { overview: 'Overzicht', students: 'Studenten', add: 'Lid toevoegen', admin: 'Beheer' },
       stats: { students: 'Studenten', se: 'Single Engine', me: 'Multi Engine', tr: 'Type Rating', ready: 'Klaar voor examen', open: 'Open examens' },
       ready: 'Klaar voor examen', readyText: 'Pre-quiz gehaald, wachten tot jij het examen openzet.', openExams: 'Open examens', recent: 'Recente examenresultaten', none: 'Niets te tonen.',
@@ -30,6 +33,9 @@
     en: {
       title: 'Staff dashboard', loginTitle: 'Staff login', loginText: 'Log in with Discord. Only members with the Executive Staff or Academy role can open this screen.',
       denied: 'No access', deniedText: 'Your account does not have the Executive Staff or Academy role in the vKLM Discord server.',
+      mfaTitle: 'Turn on two-factor authentication first', mfaText: 'You have a staff role, but your Discord account does not have two-factor authentication (2FA). For the safety of the academy, 2FA is required for staff.',
+      mfaSteps: ['Open Discord and go to User Settings → My Account.', 'Click "Enable Two-Factor Auth" and follow the steps with an authenticator app.', 'Come back, log out and log in again with Discord.'], relogin: 'Log out and log in again',
+      security: 'Security',
       tabs: { overview: 'Overview', students: 'Students', add: 'Add member', admin: 'Administration' },
       stats: { students: 'Students', se: 'Single Engine', me: 'Multi Engine', tr: 'Type Rating', ready: 'Ready for exam', open: 'Open exams' },
       ready: 'Ready for exam', readyText: 'Passed the pre-quiz, waiting for you to open the exam.', openExams: 'Open exams', recent: 'Recent exam results', none: 'Nothing to show.',
@@ -69,6 +75,7 @@
     if (cleanup) { cleanup(); cleanup = null; }
     V.header('staff'); V.footer();
     if (!V.me) return viewLogin();
+    if (V.me.needs2fa) return viewNeeds2fa();
     if (!V.me.isStaff) return viewDenied();
     const h = location.hash.replace(/^#\/?/, '').split('/');
     const tab = h[0] || 'overview';
@@ -106,6 +113,14 @@
       <h1 class="text-3xl font-black">${t('loginTitle')}</h1><p class="text-slate-600 font-semibold">${t('loginText')}</p>
       <a href="${V.loginUrl('/staff')}" class="inline-flex items-center gap-3 bg-[#5865F2] hover:bg-[#4752c4] text-white font-extrabold text-lg px-7 py-4 rounded-full shadow-lg transition-all"><i class="fa-brands fa-discord text-2xl"></i>${t('login')}</a></div>`, 'border-2 !border-[#00A1DE]/25')}</div>`;
     V.loginNotice();
+  }
+  function viewNeeds2fa() {
+    app.innerHTML = `<div class="max-w-xl mx-auto fade-in">${card(`<div class="space-y-5 py-2">
+      <div class="w-20 h-20 rounded-3xl bg-amber-100 text-amber-600 flex items-center justify-center text-4xl mx-auto"><i class="fa-solid fa-shield-halved"></i></div>
+      <h1 class="text-2xl sm:text-3xl font-black text-center">${t('mfaTitle')}</h1><p class="text-slate-600 font-semibold">${t('mfaText')}</p>
+      <ol class="space-y-2">${t('mfaSteps').map((x, i) => `<li class="flex gap-3 bg-klm-surface rounded-2xl px-4 py-3 font-bold text-sm"><span class="w-6 h-6 rounded-full bg-[#00A1DE] text-white flex items-center justify-center text-xs shrink-0">${i + 1}</span>${esc(x)}</li>`).join('')}</ol>
+      <div class="text-center">${btn(`<i class="fa-brands fa-discord"></i>${t('relogin')}`, 'id="relogin"', 'primary', 'px-6 py-3')}</div></div>`, 'border-2 !border-amber-200')}</div>`;
+    document.getElementById('relogin').onclick = async () => { await V.api('/auth/logout', { method: 'POST' }); location.href = V.loginUrl('/staff'); };
   }
   function viewDenied() {
     app.innerHTML = `<div class="max-w-xl mx-auto fade-in">${card(`<div class="text-center space-y-4 py-4"><div class="w-20 h-20 rounded-3xl bg-red-50 text-red-500 flex items-center justify-center text-4xl mx-auto"><i class="fa-solid fa-ban"></i></div>
@@ -169,7 +184,7 @@
     const d = await V.api(`/api/staff/students/${uid}${sync ? '?sync=1' : ''}`);
     const s = d.student;
     const trCourses = d.courses.filter(c => c.track === 'tr');
-    const roleBtns = ['se', 'me', 'tr'].concat(V.me.isExec ? ['academy'] : []).map(r => {
+    const roleBtns = ['se', 'me', 'tr'].concat(V.me.isExec && V.features.botStaffRoles ? ['academy'] : []).map(r => {
       const has = s.roles.includes(r);
       return `<div class="flex items-center justify-between gap-3 bg-klm-surface rounded-2xl px-4 py-3"><span class="font-extrabold text-sm">${t('roles.' + r)}</span>${has ? btn(`<i class="fa-solid fa-minus"></i>${t('removeRole')}`, `data-role="${r}|remove"`, 'danger', 'px-4 py-2 text-xs') : btn(`<i class="fa-solid fa-plus"></i>${t('addRole')}`, `data-role="${r}|add"`, 'light', 'px-4 py-2 text-xs')}</div>`;
     }).join('');
@@ -317,7 +332,8 @@
       const box = document.getElementById('status');
       try {
         const st = await V.api('/api/admin/status');
-        box.innerHTML = st.checks.map(c => `<div class="flex items-start gap-3 bg-klm-surface rounded-2xl px-4 py-3"><i class="fa-solid ${c.ok ? 'fa-circle-check text-emerald-500' : 'fa-circle-xmark text-red-500'} mt-0.5"></i><div><p class="font-extrabold text-sm">${esc(c.name)}</p><p class="text-xs font-semibold text-slate-500">${esc(c.info || '')}</p></div></div>`).join('');
+        const row = c => `<div class="flex items-start gap-3 bg-klm-surface rounded-2xl px-4 py-3"><i class="fa-solid ${c.ok ? 'fa-circle-check text-emerald-500' : 'fa-circle-xmark text-red-500'} mt-0.5"></i><div><p class="font-extrabold text-sm">${esc(c.name)}</p><p class="text-xs font-semibold text-slate-500">${esc(c.info || '')}</p></div></div>`;
+        box.innerHTML = st.checks.map(row).join('') + (st.security ? `<p class="text-xs font-extrabold uppercase tracking-wider text-slate-500 pt-3"><i class="fa-solid fa-shield-halved mr-1"></i>${t('security')}</p>` + st.security.map(row).join('') : '');
       } catch (e) { box.innerHTML = `<p class="text-red-600 font-bold">${esc(e.message)}</p>`; }
     };
     loadStatus();

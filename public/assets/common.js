@@ -24,6 +24,7 @@
     dict: DICT,
     me: null,
     demo: false,
+    features: {},
     pageDict: {},
     t(key) {
       const parts = key.split('.');
@@ -153,7 +154,7 @@
       document.documentElement.lang = V.lang;
       try {
         const r = await V.api('/api/me');
-        V.me = r.user; V.demo = r.demo;
+        V.me = r.user; V.demo = r.demo; V.features = r.features || {};
       } catch (e) { V.me = null; }
       return V.me;
     },

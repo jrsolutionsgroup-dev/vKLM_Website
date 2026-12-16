@@ -5,6 +5,8 @@ const fs = require('fs');
 const crypto = require('crypto');
 const express = require('express');
 const cookieSession = require('cookie-session');
+const helmet = require('helmet');
+const { rateLimit } = require('express-rate-limit');
 
 const store = require('./lib/store');
 const discord = require('./lib/discord');
@@ -14,7 +16,26 @@ const DOCS = require('./lib/docs');
 const PORT = process.env.PORT || 3000;
 const PRE_PASS = 70;   // pre-quiz pass mark (%)
 const EXAM_PASS = 80;  // exam pass mark (%)
-const ROLE_TTL = 5 * 60 * 1000; // re-check Discord roles every 5 minutes
+// ---------------------------------------------------------------- security settings (see HANDLEIDING.md, chapter 10)
+const PROD = process.env.NODE_ENV === 'production';
+const COOKIE_SECURE = String(process.env.COOKIE_SECURE).toLowerCase() === 'true';
+const REQUIRE_STAFF_2FA = String(process.env.REQUIRE_STAFF_2FA).toLowerCase() !== 'false';   // default: on
+const STAFF_SESSION_MS = (parseFloat(process.env.STAFF_SESSION_HOURS) || 12) * 3600e3;         // default: 12 hours
+const ALLOW_BOT_STAFF_ROLES = String(process.env.ALLOW_BOT_STAFF_ROLES).toLowerCase() === 'true'; // default: off
+const ROLE_TTL_STUDENT = 5 * 60 * 1000; // students: re-check Discord roles every 5 minutes
+const ROLE_TTL_STAFF = 60 * 1000;       // staff: every minute
+const SECRET = process.env.SESSION_SECRET || '';
+const WEAK_SECRET = SECRET.length < 32 || /change|secret|test/i.test(SECRET);
+
+if (PROD && discord.isDemo()) {
+  console.error('\n[security] DEMO_MODE=true is not allowed with NODE_ENV=production. Set DEMO_MODE=false. The server will not start.\n');
+  process.exit(1);
+}
+if (PROD && WEAK_SECRET) {
+  console.error('\n[security] SESSION_SECRET is missing or too weak (use at least 32 random characters). The server will not start.\n');
+  process.exit(1);
+}
+if (WEAK_SECRET) console.warn('[security] Warning: SESSION_SECRET is weak. Fine for local testing, not for production.');
 
 store.load();
 courses.load();
@@ -23,27 +44,59 @@ if (discord.isDemo()) seedDemo();
 const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
+// Security headers. The CSP only allows our own scripts; fonts and icons come from Google Fonts and cdnjs.
+// 'unsafe-inline' for scripts is needed for the onclick handlers in the existing website (index.html).
+app.use(helmet({
+  contentSecurityPolicy: {
+    useDefaults: true,
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'"],
+      scriptSrcAttr: ["'unsafe-inline'"],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://cdnjs.cloudflare.com', 'https://fonts.googleapis.com'],
+      fontSrc: ["'self'", 'data:', 'https://cdnjs.cloudflare.com', 'https://fonts.gstatic.com'],
+      imgSrc: ["'self'", 'data:', 'https://cdn.discordapp.com'],
+      connectSrc: ["'self'"],
+      formAction: ["'self'"],
+      frameAncestors: ["'none'"],
+      objectSrc: ["'none'"],
+      baseUri: ["'self'"],
+      upgradeInsecureRequests: COOKIE_SECURE ? [] : null,
+    },
+  },
+  crossOriginEmbedderPolicy: false,
+  hsts: COOKIE_SECURE ? { maxAge: 15552000 } : false,
+  referrerPolicy: { policy: 'same-origin' },
+}));
 app.use(express.json({ limit: '200kb' }));
 app.use(cookieSession({
   name: 'vklm_session',
-  keys: [process.env.SESSION_SECRET || 'change-this-secret-in-.env'],
+  keys: [SECRET || 'local-demo-only-secret'],
   maxAge: 7 * 24 * 60 * 60 * 1000,
   sameSite: 'lax',
   httpOnly: true,
-  secure: String(process.env.COOKIE_SECURE).toLowerCase() === 'true',
+  secure: COOKIE_SECURE,
 }));
-app.use((req, res, next) => {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Referrer-Policy', 'same-origin');
-  next();
-});
+
+// Rate limiting: protects login and the API against abuse. Not applied to local demo testing.
+const isLoopback = req => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.ip);
+const skipLocalDemo = req => discord.isDemo() && isLoopback(req);
+const limitMsg = msg => ({ error: msg });
+app.use('/auth', rateLimit({ windowMs: 15 * 60e3, limit: 30, standardHeaders: 'draft-7', legacyHeaders: false, skip: skipLocalDemo, message: limitMsg('Too many login attempts. Try again in 15 minutes.') }));
+app.use('/api', rateLimit({ windowMs: 60e3, limit: 150, standardHeaders: 'draft-7', legacyHeaders: false, skip: skipLocalDemo, message: limitMsg('Too many requests. Wait a minute and try again.') }));
 
 // ---------------------------------------------------------------- helpers
-const isStaff = u => u && (u.roles.includes('exec') || u.roles.includes('academy'));
-const isExec = u => u && u.roles.includes('exec');
+// Staff rights need the Discord role AND (by default) two-factor authentication on the Discord account
+const hasStaffRole = u => !!u && (u.roles.includes('exec') || u.roles.includes('academy'));
+const staff2faOk = u => !REQUIRE_STAFF_2FA || !!u.mfa;
+const isStaff = u => hasStaffRole(u) && staff2faOk(u);
+const isExec = u => isStaff(u) && u.roles.includes('exec');
 
 function publicUser(u) {
-  return { id: u.id, username: u.username, displayName: u.displayName, avatar: u.avatar, roles: u.roles, typeRatings: u.typeRatings || [], isStaff: isStaff(u), isExec: isExec(u) };
+  return {
+    id: u.id, username: u.username, displayName: u.displayName, avatar: u.avatar, roles: u.roles, typeRatings: u.typeRatings || [],
+    isStaff: isStaff(u), isExec: isExec(u), needs2fa: hasStaffRole(u) && !staff2faOk(u),
+  };
 }
 
 function upsertUser(profile) {
@@ -58,7 +111,8 @@ function upsertUser(profile) {
 async function syncUser(uid, force) {
   const u = store.db.users[uid];
   if (!u) return null;
-  if (!force && Date.now() - (u.rolesSyncedAt || 0) < ROLE_TTL) return u;
+  const ttl = hasStaffRole(u) ? ROLE_TTL_STAFF : ROLE_TTL_STUDENT;
+  if (!force && Date.now() - (u.rolesSyncedAt || 0) < ttl) return u;
   try {
     const m = await discord.getMember(uid);
     if (m) upsertUser(m);
@@ -72,7 +126,13 @@ async function syncUser(uid, force) {
 async function currentUser(req) {
   if (!req.session || !req.session.uid) return null;
   const u = await syncUser(req.session.uid, false);
-  if (u && Date.now() - (u.lastSeen || 0) > 60000) { u.lastSeen = Date.now(); store.save(); }
+  if (!u) return null;
+  // Staff sessions are short: after STAFF_SESSION_HOURS the staff member must log in again
+  if (hasStaffRole(u) && (!req.session.loginAt || Date.now() - req.session.loginAt > STAFF_SESSION_MS)) {
+    req.session = null;
+    return null;
+  }
+  if (Date.now() - (u.lastSeen || 0) > 60000) { u.lastSeen = Date.now(); store.save(); }
   return u;
 }
 
@@ -182,26 +242,31 @@ app.get('/auth/callback', wrap(async (req, res) => {
     req.session = null;
     return res.redirect(next + '?login=not-in-server');
   }
-  upsertUser(member);
+  const u = upsertUser(member);
+  u.mfa = !!du.mfa_enabled; // Discord tells us whether the account has two-factor authentication
+  store.save();
   req.session.uid = member.id;
-  store.audit(store.db.users[member.id], 'login', next);
+  req.session.loginAt = Date.now();
+  store.audit(u, 'login', `${next}${hasStaffRole(u) && !u.mfa ? ' (staff without 2FA: no staff rights)' : ''}`);
   res.redirect(next);
 }));
 
-app.get('/auth/demo', (req, res) => {
+// Demo login: only when DEMO_MODE=true AND the request comes from this computer (localhost)
+function demoGuard(req, res, next) {
   if (!discord.isDemo()) return res.status(404).send('Not found');
-  res.sendFile(path.join(__dirname, 'public', 'demo-login.html'));
-});
-app.get('/api/demo/members', (req, res) => {
-  if (!discord.isDemo()) return res.status(404).json({ error: 'Not found' });
-  res.json(Object.values(store.db.demoMembers));
-});
-app.post('/auth/demo', (req, res) => {
-  if (!discord.isDemo()) return res.status(404).json({ error: 'Not found' });
+  if (!isLoopback(req)) return res.status(403).send('Demo mode only works on localhost.');
+  next();
+}
+app.get('/auth/demo', demoGuard, (req, res) => res.sendFile(path.join(__dirname, 'public', 'demo-login.html')));
+app.get('/api/demo/members', demoGuard, (req, res) => res.json(Object.values(store.db.demoMembers)));
+app.post('/auth/demo', demoGuard, (req, res) => {
   const m = store.db.demoMembers[req.body.id];
   if (!m) return res.status(400).json({ error: 'Unknown demo member' });
-  upsertUser(m);
+  const u = upsertUser(m);
+  u.mfa = m.mfa !== false;
+  store.save();
   req.session.uid = m.id;
+  req.session.loginAt = Date.now();
   res.json({ ok: true, next: safeNext(req.body.next) });
 });
 
@@ -210,7 +275,7 @@ app.post('/auth/logout', (req, res) => { req.session = null; res.json({ ok: true
 // ---------------------------------------------------------------- student API
 app.get('/api/me', wrap(async (req, res) => {
   const u = await currentUser(req);
-  res.json({ user: u ? publicUser(u) : null, demo: discord.isDemo() });
+  res.json({ user: u ? publicUser(u) : null, demo: discord.isDemo(), features: { botStaffRoles: ALLOW_BOT_STAFF_ROLES } });
 }));
 
 app.get('/api/courses', requireAuth(), (req, res) => {
@@ -478,8 +543,8 @@ app.get('/api/staff/members/search', requireAuth('staff'), wrap(async (req, res)
 app.post('/api/staff/members/:uid/roles', requireAuth('staff'), wrap(async (req, res) => {
   const { role, action } = req.body;
   if (!['se', 'me', 'tr'].includes(role)) {
-    // Only Executive Staff may hand out staff roles
-    if (!(['academy'].includes(role) && isExec(req.user))) return res.status(403).json({ error: 'You cannot change this role.' });
+    // Staff roles through the bot only when ALLOW_BOT_STAFF_ROLES=true, and only by Executive Staff
+    if (!(role === 'academy' && isExec(req.user) && ALLOW_BOT_STAFF_ROLES)) return res.status(403).json({ error: 'Staff roles can only be changed in Discord itself.' });
   }
   const add = action === 'add';
   await discord.setRole(req.params.uid, role, add, `vKLM Academy: ${req.user.displayName}`);
@@ -511,7 +576,18 @@ app.post('/api/admin/settings', requireAuth('exec'), (req, res) => {
   res.json({ ok: true, settings: s });
 });
 
-app.get('/api/admin/status', requireAuth('exec'), wrap(async (req, res) => res.json(await discord.status())));
+app.get('/api/admin/status', requireAuth('exec'), wrap(async (req, res) => {
+  const st = await discord.status({ allowBotStaffRoles: ALLOW_BOT_STAFF_ROLES });
+  const sec = [
+    { name: 'Demo mode', ok: !discord.isDemo(), info: discord.isDemo() ? 'DEMO_MODE=true - only works on localhost. Set DEMO_MODE=false online.' : 'Off' },
+    { name: 'SESSION_SECRET', ok: !WEAK_SECRET, info: WEAK_SECRET ? 'Too short or a placeholder: use at least 32 random characters' : 'Strong' },
+    { name: 'HTTPS cookies (COOKIE_SECURE)', ok: COOKIE_SECURE, info: COOKIE_SECURE ? 'On' : 'Off - turn on when the site runs on https' },
+    { name: 'Two-factor authentication for staff', ok: REQUIRE_STAFF_2FA, info: REQUIRE_STAFF_2FA ? 'Required (REQUIRE_STAFF_2FA)' : 'NOT required - staff without 2FA have full rights' },
+    { name: 'Staff session length', ok: STAFF_SESSION_MS <= 24 * 3600e3, info: `${STAFF_SESSION_MS / 3600e3} hours, roles re-checked every minute` },
+    { name: 'Staff roles via the bot', ok: !ALLOW_BOT_STAFF_ROLES, info: ALLOW_BOT_STAFF_ROLES ? 'On: the bot can give the Academy role (bot must be above Academy)' : 'Off: staff roles are only given in Discord' },
+  ];
+  res.json({ ...st, security: sec });
+}));
 
 app.get('/api/admin/audit', requireAuth('exec'), (req, res) => res.json(store.db.audit.slice(0, 300)));
 
@@ -572,9 +648,10 @@ function seedDemo() {
     ['100000000000000006', 'noah.new', 'Noah Bakker', []],
     ['100000000000000007', 'emma.new', 'Emma Smit', []],
     ['100000000000000008', 'luuk.new', 'Luuk Mulder', []],
+    ['100000000000000009', 'kees.no2fa', 'Kees (Academy, no 2FA)', ['academy'], false],
   ];
-  for (const [id, username, displayName, roles] of people) {
-    if (!db.demoMembers[id]) db.demoMembers[id] = { id, username, displayName, avatar: `https://cdn.discordapp.com/embed/avatars/${Number(id.slice(-1)) % 6}.png`, roles };
+  for (const [id, username, displayName, roles, mfa = true] of people) {
+    if (!db.demoMembers[id]) db.demoMembers[id] = { id, username, displayName, avatar: `https://cdn.discordapp.com/embed/avatars/${Number(id.slice(-1)) % 6}.png`, roles, mfa };
   }
   const lotte = db.users['100000000000000005'];
   if (!lotte) {

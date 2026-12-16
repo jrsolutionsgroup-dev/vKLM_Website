@@ -17,6 +17,7 @@ Volg de stappen in deze volgorde. Stap 1 en 2 kun je meteen doen, zonder Discord
 7. Cursussen aanpassen of toevoegen
 8. Back-ups
 9. Problemen oplossen
+10. Beveiliging
 
 ---
 
@@ -34,7 +35,9 @@ vklm-academy/
 │   ├── index.html         Jullie website (gerepareerd, met link naar de lesomgeving en Staff login)
 │   ├── academy.html       De lesomgeving
 │   ├── staff.html         Het staff-backend
-│   └── assets/            Stijl en JavaScript
+│   └── assets/            Stijl en JavaScript (tailwind.css wordt lokaal gebouwd)
+├── styles/                Bron voor tailwind.css
+├── tailwind.config.js     Kleuren en stijl van Tailwind
 ├── data/                  Wordt automatisch aangemaakt: db.json met alle voortgang en resultaten
 ├── .env.example           Voorbeeld van de instellingen
 └── HANDLEIDING.md         Dit bestand
@@ -142,6 +145,15 @@ Maak in jullie server (als ze er nog niet zijn) deze vijf rollen:
 
 Ga naar **Serverinstellingen → Rollen** en **sleep de rol van de bot boven** `Single Engine Rating`, `Multi Engine Rating` en `Type Rating`. Een bot kan alleen rollen geven die lager staan dan zijn eigen rol. Dat is de meest gemaakte fout.
 
+**Belangrijk voor de veiligheid:** zet de bot **onder** `Executive Staff` en `Academy`. De volgorde wordt dan (van boven naar beneden):
+
+1. `Executive Staff`
+2. `Academy`
+3. *de bot*
+4. `Single Engine Rating`, `Multi Engine Rating`, `Type Rating`
+
+Zo kan de bot nooit staff-rechten uitdelen, ook niet als de website ooit misbruikt wordt. Staff-rollen geef je alleen zelf in Discord. **Beheer → Discord-koppeling** waarschuwt als de bot te hoog staat.
+
 ### Stap 3.5 – Kopieer de ID's
 1. Zet in Discord **Gebruikersinstellingen → Geavanceerd → Ontwikkelaarsmodus** aan.
 2. Klik met rechts op jullie server → **Server-ID kopiëren**.
@@ -204,13 +216,19 @@ Jullie huidige site is een losse HTML-pagina. De lesomgeving heeft een server no
 
 | Discord-rol | In de lesomgeving | In het staff-backend |
 |---|---|---|
-| **Executive Staff** | Ziet alle cursussen (staff-weergave) | Alles van Academy, plus **Beheer**: instellingen, cursussen aan/uit, Discord-check, logboek, CSV-export, voortgang resetten, Academy-rol geven |
+| **Executive Staff** | Ziet alle cursussen (staff-weergave) | Alles van Academy, plus **Beheer**: instellingen, cursussen aan/uit, Discord-check, beveiligingscheck, logboek, CSV-export, voortgang resetten |
 | **Academy** | Ziet alle cursussen (staff-weergave) | Studenten bekijken, leden toevoegen (SE/ME/TR-rol via de bot), type ratings vrijgeven, examens openzetten en sluiten, pogingen inzien, checkride registreren, notities |
 | **Single Engine Rating** | VFR, IFR, UPRT + DA40-handboek + syllabus | – |
 | **Multi Engine Rating** | Multi Engine Instrument, Night Flying + DA42-handboek + syllabus | – |
 | **Type Rating** | Alleen de type ratings die een trainer voor deze student heeft **aangezet**, + de bijbehorende handboeken | – |
 
-Rollen worden bij inloggen gelezen en daarna elke 5 minuten opnieuw gecontroleerd. Wie een rol kwijtraakt in Discord, verliest die toegang dus vanzelf.
+Rollen worden bij inloggen gelezen en daarna opnieuw gecontroleerd: voor studenten elke 5 minuten, voor staff **elke minuut**. Wie een rol kwijtraakt in Discord, verliest die toegang dus vanzelf.
+
+Extra regels voor staff (zie hoofdstuk 10):
+
+- Staff moet **twee-factor-authenticatie (2FA)** aan hebben op zijn Discord-account. Zonder 2FA krijgt iemand met een staff-rol een scherm met uitleg en geen toegang tot het backend.
+- Een staff-sessie duurt maximaal **12 uur**; daarna opnieuw inloggen.
+- De `Academy`- en `Executive Staff`-rol worden **alleen in Discord** gegeven, niet via de website.
 
 ---
 
@@ -283,11 +301,77 @@ Alle voortgang, resultaten, type-rating-vrijgaven, notities en het logboek staan
 |---|---|
 | "Invalid OAuth2 redirect_uri" bij inloggen | `DISCORD_REDIRECT_URI` in `.env` is niet exact gelijk aan de redirect in de Developer Portal (let op http/https, www en een slash op het einde). |
 | "Je bent geen lid van de vKLM Discord-server" | De persoon zit niet in de server, of `DISCORD_GUILD_ID` is fout, of de bot is niet uitgenodigd. |
-| Rol geven geeft een foutmelding | De bot mist **Manage Roles** of zijn rol staat niet boven de academy-rollen (stap 3.4). Controleer via **Beheer → Discord-koppeling**. |
+| Rol geven geeft een foutmelding | De bot mist **Manage Roles** of zijn rol staat niet boven Single Engine, Multi Engine en Type Rating (stap 3.4). Controleer via **Beheer → Discord-koppeling**. |
 | Leden zoeken werkt niet | Zet de **Server Members Intent** aan (stap 3.2). Zoeken op Discord-ID werkt altijd. |
 | Iemand ziet een cursus niet | Heeft hij de juiste Discord-rol? Bij type ratings: staat de type rating aangevinkt bij de student? Staat de cursus aan in Beheer? |
 | Iemand ziet een nieuwe rol nog niet | Rollen worden elke 5 minuten ververst. Een trainer kan op **Rollen synchroniseren met Discord** klikken. |
+| Staff ziet "Zet eerst twee-factor-authenticatie aan" | Zet 2FA aan in Discord (Gebruikersinstellingen → Mijn account), log uit en opnieuw in. |
+| "Too many requests" | De rate limit is geraakt (te veel verzoeken in korte tijd). Even wachten. |
+| De server start niet en meldt `[security]` | In productie mag `DEMO_MODE` niet aan staan en moet `SESSION_SECRET` sterk zijn (hoofdstuk 10). |
+| De pagina ziet er ongestyled uit | `public/assets/tailwind.css` ontbreekt. Draai `npm run build:css`. |
 | Na een herstart is alles weg | De map `data` is niet blijvend (zie stap 4, optie B). |
+
+---
+
+## 10. Beveiliging
+
+Discord-login is een goede basis: wachtwoorden blijven bij Discord en rechten komen uit jullie eigen server. Deze maatregelen zitten al in de code. Hieronder staat per maatregel wat hij doet en wat jij moet doen.
+
+### 10.1 Productie-instellingen in `.env`
+Zet online altijd:
+
+```
+NODE_ENV=production
+DEMO_MODE=false
+COOKIE_SECURE=true
+SESSION_SECRET=<64 willekeurige tekens>
+```
+
+Een sterk secret maak je zo:
+
+```
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Met `NODE_ENV=production` **weigert de server te starten** als `DEMO_MODE` aan staat of als het secret te kort of een voorbeeldwaarde is. Zo kan het niet per ongeluk misgaan.
+
+### 10.2 Demo-modus alleen lokaal
+De demo-login werkt alleen vanaf de computer zelf (localhost). Vanaf internet krijg je een foutmelding, ook als `DEMO_MODE` per ongeluk aan staat.
+
+### 10.3 Twee-factor-authenticatie voor staff
+De website leest bij het inloggen of iemands Discord-account 2FA heeft. Staff zonder 2FA komt niet in het backend. Dit staat standaard aan (`REQUIRE_STAFF_2FA=true`); laat dat zo.
+
+Zet daarnaast in Discord bij **Serverinstellingen → Veiligheid** de optie **"2FA vereisen voor moderatie"** aan.
+
+### 10.4 Rollen alleen in Discord
+- Zet de bot **onder** de staff-rollen (stap 3.4).
+- Geef alleen Executive Staff in Discord het recht **Rollen beheren**.
+- `ALLOW_BOT_STAFF_ROLES=false` (standaard): de website kan dan geen Academy-rol uitdelen.
+
+### 10.5 Kortere sessies en snelle rolcontrole
+Staff wordt na 12 uur automatisch uitgelogd (`STAFF_SESSION_HOURS`). Staff-rollen worden elke minuut bij Discord gecontroleerd: haal je iemand de rol af, dan is de toegang binnen een minuut weg.
+
+### 10.6 Rate limiting
+Per IP-adres zijn maximaal 30 inlogpogingen per 15 minuten en 150 API-verzoeken per minuut toegestaan. Daarboven volgt "Too many requests". Draait de site achter nginx of Caddy, dan werkt dit meteen (de server vertrouwt één proxy).
+
+### 10.7 Beveiligingsheaders
+De server stuurt een Content-Security-Policy mee en verbiedt dat de site in een frame op een andere website wordt geladen (tegen clickjacking). Ook geeft de server geen versie-informatie meer prijs.
+
+Tailwind wordt niet meer via een externe CDN geladen maar staat lokaal in `public/assets/tailwind.css`. Pas je klassen aan in de HTML of JS, bouw het bestand dan opnieuw:
+
+```
+npm run build:css
+```
+
+### 10.8 Controle in het backend
+**Beheer → Discord-koppeling → Beveiliging** toont per punt een groen vinkje of een rood kruis. Online moet alles groen zijn.
+
+### 10.9 Onderhoud
+- **Bot-token of client secret gelekt?** Klik in de Developer Portal op *Reset*, zet de nieuwe waarde in `.env` en herstart.
+- **Nieuw secret?** Een nieuw `SESSION_SECRET` logt iedereen uit. Handig na een incident.
+- Draai af en toe `npm audit` en `npm update` om bekende lekken in pakketten te dichten.
+- Zet `.env` en de map `data` **nooit** in Git of in een openbare map.
+- Maak dagelijks een back-up van `data/db.json` (hoofdstuk 8).
 
 ---
 
