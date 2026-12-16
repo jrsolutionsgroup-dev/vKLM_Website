@@ -3,7 +3,7 @@
 // under Workers & Pages > vklm-academy > Settings > Variables and Secrets (type: Secret). See HANDLEIDING.md, chapter 11.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-"name": "vklm-website",
+  "name": "vklm-website",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
