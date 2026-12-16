@@ -1,0 +1,585 @@
+// vKLM Virtual Airline website + Flight Academy learning environment + Staff backend
+require('dotenv').config();
+const path = require('path');
+const fs = require('fs');
+const crypto = require('crypto');
+const express = require('express');
+const cookieSession = require('cookie-session');
+
+const store = require('./lib/store');
+const discord = require('./lib/discord');
+const courses = require('./lib/courses');
+const DOCS = require('./lib/docs');
+
+const PORT = process.env.PORT || 3000;
+const PRE_PASS = 70;   // pre-quiz pass mark (%)
+const EXAM_PASS = 80;  // exam pass mark (%)
+const ROLE_TTL = 5 * 60 * 1000; // re-check Discord roles every 5 minutes
+
+store.load();
+courses.load();
+if (discord.isDemo()) seedDemo();
+
+const app = express();
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
+app.use(express.json({ limit: '200kb' }));
+app.use(cookieSession({
+  name: 'vklm_session',
+  keys: [process.env.SESSION_SECRET || 'change-this-secret-in-.env'],
+  maxAge: 7 * 24 * 60 * 60 * 1000,
+  sameSite: 'lax',
+  httpOnly: true,
+  secure: String(process.env.COOKIE_SECURE).toLowerCase() === 'true',
+}));
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'same-origin');
+  next();
+});
+
+// ---------------------------------------------------------------- helpers
+const isStaff = u => u && (u.roles.includes('exec') || u.roles.includes('academy'));
+const isExec = u => u && u.roles.includes('exec');
+
+function publicUser(u) {
+  return { id: u.id, username: u.username, displayName: u.displayName, avatar: u.avatar, roles: u.roles, typeRatings: u.typeRatings || [], isStaff: isStaff(u), isExec: isExec(u) };
+}
+
+function upsertUser(profile) {
+  const db = store.db;
+  const u = db.users[profile.id] || { id: profile.id, typeRatings: [], notes: '', firstSeen: Date.now() };
+  Object.assign(u, { username: profile.username, displayName: profile.displayName, avatar: profile.avatar, roles: profile.roles, rolesSyncedAt: Date.now() });
+  db.users[profile.id] = u;
+  store.save();
+  return u;
+}
+
+async function syncUser(uid, force) {
+  const u = store.db.users[uid];
+  if (!u) return null;
+  if (!force && Date.now() - (u.rolesSyncedAt || 0) < ROLE_TTL) return u;
+  try {
+    const m = await discord.getMember(uid);
+    if (m) upsertUser(m);
+    else { u.roles = []; u.rolesSyncedAt = Date.now(); store.save(); }
+  } catch (e) {
+    console.warn('[roles] sync failed for', uid, e.message);
+  }
+  return store.db.users[uid];
+}
+
+async function currentUser(req) {
+  if (!req.session || !req.session.uid) return null;
+  const u = await syncUser(req.session.uid, false);
+  if (u && Date.now() - (u.lastSeen || 0) > 60000) { u.lastSeen = Date.now(); store.save(); }
+  return u;
+}
+
+const wrap = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+
+function requireAuth(level) {
+  return wrap(async (req, res, next) => {
+    // Simple CSRF protection: state-changing API calls must come from our own pages.
+    if (req.method !== 'GET' && req.get('X-Requested-With') !== 'vKLM') return res.status(403).json({ error: 'Bad request origin' });
+    const u = await currentUser(req);
+    if (!u) return res.status(401).json({ error: 'Not logged in' });
+    if (level === 'staff' && !isStaff(u)) return res.status(403).json({ error: 'Staff only' });
+    if (level === 'exec' && !isExec(u)) return res.status(403).json({ error: 'Executive Staff only' });
+    req.user = u;
+    next();
+  });
+}
+
+function courseEnabled(c) {
+  const s = store.db.settings.courses[c.id];
+  return !s || s.enabled !== false;
+}
+
+function hasCourseAccess(u, c) {
+  if (isStaff(u)) return true;
+  if (!courseEnabled(c)) return false;
+  if (c.track === 'tr') return u.roles.includes('tr') && (u.typeRatings || []).includes(c.id);
+  return u.roles.includes(c.track);
+}
+
+function hasDocAccess(u, d) {
+  if (isStaff(u)) return true;
+  const academy = ['se', 'me', 'tr'].some(r => u.roles.includes(r));
+  if (d.access === 'all') return academy;
+  if (typeof d.access === 'string') return u.roles.includes(d.access);
+  return u.roles.includes('tr') && d.access.some(cid => (u.typeRatings || []).includes(cid));
+}
+
+function examState(u, c, p) {
+  const s = store.db.settings;
+  const open = p.exam.open && (!p.exam.open.expires || p.exam.open.expires > Date.now()) ? p.exam.open : null;
+  const passed = p.exam.attempts.some(a => a.passed);
+  let status = 'locked';
+  if (passed) status = 'passed';
+  else if (p.exam.active) status = 'active';
+  else if (!p.pre.passed) status = 'needs-prequiz';
+  else if (open) status = 'open';
+  else status = 'waiting';
+  return { status, open, passed, questions: s.examQuestions, minutes: s.examMinutes, passMark: EXAM_PASS };
+}
+
+function courseSummary(u, c) {
+  const p = store.progressFor(u.id, c.id);
+  const done = c.modules.filter(m => p.modules[m.id]).length;
+  return {
+    id: c.id, track: c.track, title: c.title, short: c.short, aircraft: c.aircraft, icon: c.icon, description: c.description,
+    prerequisite: c.prerequisite || null, enabled: courseEnabled(c),
+    access: hasCourseAccess(u, c),
+    modules: { done, total: c.modules.length },
+    pre: { best: p.pre.best, passed: p.pre.passed, attempts: p.pre.attempts.length, passMark: PRE_PASS },
+    exam: examState(u, c, p),
+    checkride: p.checkride || null,
+  };
+}
+
+// Finish an exam attempt (on submit or when the time is up)
+function finishExam(uid, c, p, reason) {
+  const a = p.exam.attempts.find(x => x.id === p.exam.active);
+  if (!a) { p.exam.active = null; return null; }
+  const r = courses.grade(c, a.qids, a.keys, a.answers || {});
+  Object.assign(a, { end: Date.now(), score: r.score, correct: r.correct, total: r.total, topics: r.topics, passed: r.score >= EXAM_PASS, endReason: reason });
+  p.exam.active = null;
+  p.exam.open = null; // one attempt per opening: the trainer opens the exam again for a retake
+  store.save();
+  const u = store.db.users[uid];
+  store.audit(u, a.passed ? 'exam.passed' : 'exam.failed', `${c.title}: ${r.score}%`);
+  return a;
+}
+
+function checkExamTimeout(uid, c, p) {
+  if (!p.exam.active) return;
+  const a = p.exam.attempts.find(x => x.id === p.exam.active);
+  if (a && Date.now() > a.deadline + 15000) finishExam(uid, c, p, 'time');
+}
+
+// ---------------------------------------------------------------- auth routes
+const safeNext = n => (typeof n === 'string' && /^\/(academy|staff)?$/.test(n.split('?')[0]) ? n : '/academy');
+
+app.get('/auth/login', (req, res) => {
+  const next = safeNext(req.query.next);
+  if (discord.isDemo()) return res.redirect('/auth/demo?next=' + encodeURIComponent(next));
+  const state = crypto.randomBytes(16).toString('hex');
+  req.session.oauthState = state;
+  req.session.next = next;
+  res.redirect(discord.authorizeUrl(state));
+});
+
+app.get('/auth/callback', wrap(async (req, res) => {
+  const { code, state, error } = req.query;
+  const next = safeNext(req.session.next);
+  if (error) return res.redirect(next + '?login=cancelled');
+  if (!code || !state || state !== req.session.oauthState) return res.redirect(next + '?login=invalid');
+  req.session.oauthState = null;
+  const du = await discord.exchangeCode(code);
+  const member = await discord.getMember(du.id);
+  if (!member) {
+    req.session = null;
+    return res.redirect(next + '?login=not-in-server');
+  }
+  upsertUser(member);
+  req.session.uid = member.id;
+  store.audit(store.db.users[member.id], 'login', next);
+  res.redirect(next);
+}));
+
+app.get('/auth/demo', (req, res) => {
+  if (!discord.isDemo()) return res.status(404).send('Not found');
+  res.sendFile(path.join(__dirname, 'public', 'demo-login.html'));
+});
+app.get('/api/demo/members', (req, res) => {
+  if (!discord.isDemo()) return res.status(404).json({ error: 'Not found' });
+  res.json(Object.values(store.db.demoMembers));
+});
+app.post('/auth/demo', (req, res) => {
+  if (!discord.isDemo()) return res.status(404).json({ error: 'Not found' });
+  const m = store.db.demoMembers[req.body.id];
+  if (!m) return res.status(400).json({ error: 'Unknown demo member' });
+  upsertUser(m);
+  req.session.uid = m.id;
+  res.json({ ok: true, next: safeNext(req.body.next) });
+});
+
+app.post('/auth/logout', (req, res) => { req.session = null; res.json({ ok: true }); });
+
+// ---------------------------------------------------------------- student API
+app.get('/api/me', wrap(async (req, res) => {
+  const u = await currentUser(req);
+  res.json({ user: u ? publicUser(u) : null, demo: discord.isDemo() });
+}));
+
+app.get('/api/courses', requireAuth(), (req, res) => {
+  const list = courses.list.filter(c => isStaff(req.user) || courseEnabled(c)).map(c => courseSummary(req.user, c));
+  const docs = DOCS.map(d => ({ id: d.id, title: d.title, group: d.group, access: hasDocAccess(req.user, d) }));
+  res.json({ tracks: courses.TRACKS, courses: list, docs, passMarks: { pre: PRE_PASS, exam: EXAM_PASS } });
+});
+
+app.get('/api/courses/:id', requireAuth(), (req, res) => {
+  const c = courses.get(req.params.id);
+  if (!c) return res.status(404).json({ error: 'Course not found' });
+  if (!hasCourseAccess(req.user, c)) return res.status(403).json({ error: 'No access to this course' });
+  const p = store.progressFor(req.user.id, c.id);
+  checkExamTimeout(req.user.id, c, p);
+  res.json({
+    ...courseSummary(req.user, c),
+    topics: c.topics,
+    modules: c.modules.map(m => ({ ...m, done: !!p.modules[m.id] })),
+    documents: DOCS.filter(d => (c.documents || []).includes(d.id)).map(d => ({ id: d.id, title: d.title, access: hasDocAccess(req.user, d) })),
+    preHistory: p.pre.attempts.slice(-10).reverse().map(a => ({ ts: a.ts, score: a.score, weak: a.weak })),
+    examHistory: p.exam.attempts.filter(a => a.end).map(a => ({ ts: a.end, score: a.score, passed: a.passed, topics: a.topics })).reverse(),
+  });
+});
+
+app.post('/api/courses/:id/modules/:mid/complete', requireAuth(), (req, res) => {
+  const c = courses.get(req.params.id);
+  if (!c || !hasCourseAccess(req.user, c)) return res.status(403).json({ error: 'No access' });
+  const m = c.modules.find(x => x.id === req.params.mid);
+  if (!m) return res.status(404).json({ error: 'Module not found' });
+  const p = store.progressFor(req.user.id, c.id);
+  if (!p.modules[m.id]) p.modules[m.id] = Date.now();
+  store.save();
+  res.json({ ok: true, done: c.modules.filter(x => p.modules[x.id]).length, total: c.modules.length });
+});
+
+// Pre-quiz: unlimited attempts, graded on the server, full feedback
+app.post('/api/courses/:id/prequiz/start', requireAuth(), (req, res) => {
+  const c = courses.get(req.params.id);
+  if (!c || !hasCourseAccess(req.user, c)) return res.status(403).json({ error: 'No access' });
+  const qs = courses.pickQuestions(c, 'pre', store.db.settings.preQuestions);
+  const keys = courses.makeKeys(qs);
+  const token = crypto.randomBytes(12).toString('hex');
+  const pending = store.db.pending;
+  for (const [k, v] of Object.entries(pending)) if (Date.now() - v.ts > 6 * 3600e3) delete pending[k];
+  pending[token] = { uid: req.user.id, courseId: c.id, qids: qs.map(q => q.id), keys, ts: Date.now() };
+  store.save();
+  res.json({ token, passMark: PRE_PASS, questions: courses.publicQuestions(c, qs.map(q => q.id), keys) });
+});
+
+app.post('/api/courses/:id/prequiz/submit', requireAuth(), (req, res) => {
+  const c = courses.get(req.params.id);
+  const pend = store.db.pending[req.body.token];
+  if (!c || !pend || pend.uid !== req.user.id || pend.courseId !== c.id) return res.status(400).json({ error: 'Quiz session expired. Start the pre-quiz again.' });
+  delete store.db.pending[req.body.token];
+  const r = courses.grade(c, pend.qids, pend.keys, req.body.answers || {});
+  const weak = r.topics.filter(t => t.pct < PRE_PASS).map(t => t.topic);
+  const p = store.progressFor(req.user.id, c.id);
+  const passed = r.score >= PRE_PASS;
+  p.pre.attempts.push({ ts: Date.now(), score: r.score, weak });
+  if (p.pre.attempts.length > 50) p.pre.attempts.shift();
+  p.pre.best = Math.max(p.pre.best || 0, r.score);
+  const first = passed && !p.pre.passed;
+  if (passed) p.pre.passed = true;
+  store.save();
+  if (first) store.audit(req.user, 'prequiz.passed', `${c.title}: ${r.score}%`);
+  const weakModules = c.modules.filter(m => weak.includes(m.topic)).map(m => ({ id: m.id, title: m.title, topic: m.topic }));
+  res.json({ ...r, passed, passMark: PRE_PASS, weak, weakModules });
+});
+
+// Exam: only when the trainer has opened it, one attempt per opening, timed, graded on the server
+app.post('/api/courses/:id/exam/start', requireAuth(), (req, res) => {
+  const c = courses.get(req.params.id);
+  if (!c || !hasCourseAccess(req.user, c)) return res.status(403).json({ error: 'No access' });
+  const p = store.progressFor(req.user.id, c.id);
+  checkExamTimeout(req.user.id, c, p);
+  let a = p.exam.active && p.exam.attempts.find(x => x.id === p.exam.active);
+  if (!a) {
+    const st = examState(req.user, c, p);
+    if (st.status === 'passed') return res.status(400).json({ error: 'You already passed this exam.' });
+    if (st.status === 'needs-prequiz') return res.status(400).json({ error: `Pass the pre-quiz (${PRE_PASS}% or more) first.` });
+    if (st.status !== 'open') return res.status(400).json({ error: 'The exam is not open. Ask your trainer to open it.' });
+    const s = store.db.settings;
+    const qs = courses.pickQuestions(c, 'exam', s.examQuestions);
+    a = { id: crypto.randomBytes(8).toString('hex'), start: Date.now(), deadline: Date.now() + s.examMinutes * 60000, qids: qs.map(q => q.id), keys: courses.makeKeys(qs), answers: {}, openedBy: p.exam.open.byName };
+    p.exam.attempts.push(a);
+    p.exam.active = a.id;
+    store.save();
+    store.audit(req.user, 'exam.started', c.title);
+  }
+  res.json({ attemptId: a.id, deadline: a.deadline, now: Date.now(), passMark: EXAM_PASS, answers: a.answers, questions: courses.publicQuestions(c, a.qids, a.keys) });
+});
+
+app.post('/api/courses/:id/exam/answer', requireAuth(), (req, res) => {
+  const c = courses.get(req.params.id);
+  if (!c) return res.status(404).json({ error: 'Course not found' });
+  const p = store.progressFor(req.user.id, c.id);
+  checkExamTimeout(req.user.id, c, p);
+  const a = p.exam.active && p.exam.attempts.find(x => x.id === p.exam.active);
+  if (!a || a.id !== req.body.attemptId) return res.status(409).json({ error: 'This exam attempt has ended.', ended: true });
+  const { qid, key } = req.body;
+  if (!a.keys[qid] || !a.keys[qid].includes(key)) return res.status(400).json({ error: 'Invalid answer' });
+  a.answers[qid] = key;
+  store.save();
+  res.json({ ok: true, saved: Object.keys(a.answers).length });
+});
+
+app.post('/api/courses/:id/exam/submit', requireAuth(), (req, res) => {
+  const c = courses.get(req.params.id);
+  if (!c) return res.status(404).json({ error: 'Course not found' });
+  const p = store.progressFor(req.user.id, c.id);
+  const active = p.exam.active && p.exam.attempts.find(x => x.id === p.exam.active);
+  let a;
+  if (active && active.id === req.body.attemptId) {
+    for (const [qid, key] of Object.entries(req.body.answers || {})) if (active.keys[qid] && active.keys[qid].includes(key) && Date.now() <= active.deadline + 15000) active.answers[qid] = key;
+    a = finishExam(req.user.id, c, p, Date.now() > active.deadline ? 'time' : 'submitted');
+  } else {
+    a = p.exam.attempts.find(x => x.id === req.body.attemptId && x.end);
+  }
+  if (!a) return res.status(400).json({ error: 'Exam attempt not found' });
+  // Students see their score and topics, not the correct answers (protects the exam pool)
+  res.json({ score: a.score, correct: a.correct, total: a.total, passed: a.passed, passMark: EXAM_PASS, topics: a.topics, endReason: a.endReason });
+});
+
+app.get('/api/docs/:id', requireAuth(), (req, res) => {
+  const d = DOCS.find(x => x.id === req.params.id);
+  if (!d) return res.status(404).send('Not found');
+  if (!hasDocAccess(req.user, d)) return res.status(403).send('No access');
+  const f = path.join(__dirname, 'documents', d.file);
+  if (!fs.existsSync(f)) return res.status(404).send('File missing on the server: ' + d.file);
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `${req.query.download ? 'attachment' : 'inline'}; filename="${d.file}"`);
+  fs.createReadStream(f).pipe(res);
+});
+
+// ---------------------------------------------------------------- staff API (Executive Staff + Academy)
+function studentRow(u) {
+  const per = courses.list.filter(c => hasCourseAccess({ ...u, roles: u.roles.filter(r => !['exec', 'academy'].includes(r)) }, c) || (store.db.progress[u.id] || {})[c.id]).map(c => {
+    const s = courseSummary(u, c);
+    return { id: c.id, short: c.short, modules: s.modules, pre: s.pre, exam: s.exam.status, checkride: s.checkride };
+  });
+  return { ...publicUser(u), notes: u.notes || '', firstSeen: u.firstSeen, lastSeen: u.lastSeen, rolesSyncedAt: u.rolesSyncedAt, courses: per };
+}
+
+app.get('/api/staff/overview', requireAuth('staff'), (req, res) => {
+  const users = Object.values(store.db.users);
+  const students = users.filter(u => ['se', 'me', 'tr'].some(r => u.roles.includes(r)));
+  const ready = [], openExams = [], recent = [];
+  for (const u of students) {
+    for (const c of courses.list) {
+      const p = (store.db.progress[u.id] || {})[c.id];
+      if (!p) continue;
+      const st = examState(u, c, store.progressFor(u.id, c.id));
+      if (st.status === 'waiting') ready.push({ uid: u.id, name: u.displayName, avatar: u.avatar, course: c.short, courseId: c.id, pre: p.pre.best });
+      if (st.status === 'open' || st.status === 'active') openExams.push({ uid: u.id, name: u.displayName, avatar: u.avatar, course: c.short, courseId: c.id, status: st.status, expires: st.open && st.open.expires });
+      for (const a of p.exam.attempts.filter(x => x.end)) recent.push({ uid: u.id, name: u.displayName, avatar: u.avatar, course: c.short, courseId: c.id, score: a.score, passed: a.passed, ts: a.end });
+    }
+  }
+  recent.sort((a, b) => b.ts - a.ts);
+  res.json({
+    counts: {
+      students: students.length,
+      se: students.filter(u => u.roles.includes('se')).length,
+      me: students.filter(u => u.roles.includes('me')).length,
+      tr: students.filter(u => u.roles.includes('tr')).length,
+      ready: ready.length, open: openExams.length,
+    },
+    ready, openExams, recent: recent.slice(0, 15),
+  });
+});
+
+app.get('/api/staff/students', requireAuth('staff'), (req, res) => {
+  const all = Object.values(store.db.users).filter(u => ['se', 'me', 'tr'].some(r => u.roles.includes(r)) || store.db.progress[u.id]);
+  res.json(all.sort((a, b) => a.displayName.localeCompare(b.displayName)).map(studentRow));
+});
+
+app.get('/api/staff/students/:uid', requireAuth('staff'), wrap(async (req, res) => {
+  const u = await syncUser(req.params.uid, !!req.query.sync);
+  if (!u) return res.status(404).json({ error: 'Student not found' });
+  const detail = courses.list.map(c => {
+    const p = store.progressFor(u.id, c.id);
+    checkExamTimeout(u.id, c, p);
+    const s = courseSummary(u, c);
+    return {
+      ...s, studentAccess: hasCourseAccess({ ...u, roles: u.roles.filter(r => !['exec', 'academy'].includes(r)) }, c),
+      typeRatingEnabled: (u.typeRatings || []).includes(c.id),
+      preAttempts: p.pre.attempts.slice(-10).reverse(),
+      examAttempts: p.exam.attempts.filter(a => a.end).map(a => ({ id: a.id, start: a.start, end: a.end, score: a.score, passed: a.passed, topics: a.topics, endReason: a.endReason, openedBy: a.openedBy })).reverse(),
+      moduleList: c.modules.map(m => ({ id: m.id, title: m.title, done: p.modules[m.id] || null })),
+    };
+  });
+  res.json({ student: studentRow(u), courses: detail });
+}));
+
+app.get('/api/staff/students/:uid/attempts/:courseId/:aid', requireAuth('staff'), (req, res) => {
+  const c = courses.get(req.params.courseId);
+  const p = c && (store.db.progress[req.params.uid] || {})[c.id];
+  const a = p && p.exam.attempts.find(x => x.id === req.params.aid && x.end);
+  if (!a) return res.status(404).json({ error: 'Attempt not found' });
+  const r = courses.grade(c, a.qids, a.keys, a.answers || {});
+  res.json({ course: c.title, ...r, start: a.start, end: a.end, passed: a.passed, endReason: a.endReason });
+});
+
+app.post('/api/staff/students/:uid/exam', requireAuth('staff'), (req, res) => {
+  const u = store.db.users[req.params.uid];
+  const c = courses.get(req.body.courseId);
+  if (!u || !c) return res.status(404).json({ error: 'Not found' });
+  const p = store.progressFor(u.id, c.id);
+  if (req.body.action === 'open') {
+    if (!p.pre.passed) return res.status(400).json({ error: `The student has not passed the pre-quiz (${PRE_PASS}%) yet.` });
+    if (p.exam.attempts.some(a => a.passed)) return res.status(400).json({ error: 'The student already passed this exam.' });
+    const days = Math.min(Math.max(parseInt(req.body.days, 10) || store.db.settings.examOpenDays, 1), 60);
+    p.exam.open = { by: req.user.id, byName: req.user.displayName, ts: Date.now(), expires: Date.now() + days * 86400e3 };
+    store.audit(req.user, 'exam.opened', `${u.displayName} - ${c.title} (${days} days)`);
+  } else if (req.body.action === 'close') {
+    p.exam.open = null;
+    store.audit(req.user, 'exam.closed', `${u.displayName} - ${c.title}`);
+  } else if (req.body.action === 'end-active') {
+    if (p.exam.active) finishExam(u.id, c, p, 'ended-by-staff');
+    store.audit(req.user, 'exam.ended', `${u.displayName} - ${c.title}`);
+  } else return res.status(400).json({ error: 'Unknown action' });
+  store.save();
+  res.json({ ok: true });
+});
+
+app.post('/api/staff/students/:uid/typeratings', requireAuth('staff'), (req, res) => {
+  const u = store.db.users[req.params.uid];
+  if (!u) return res.status(404).json({ error: 'Student not found' });
+  const valid = courses.list.filter(c => c.track === 'tr').map(c => c.id);
+  const before = new Set(u.typeRatings || []);
+  u.typeRatings = (req.body.courseIds || []).filter(id => valid.includes(id));
+  const added = u.typeRatings.filter(x => !before.has(x)), removed = [...before].filter(x => !u.typeRatings.includes(x));
+  store.save();
+  const name = id => (courses.get(id) || {}).short || id;
+  if (added.length || removed.length) store.audit(req.user, 'typerating.changed', `${u.displayName}: +[${added.map(name).join(', ')}] -[${removed.map(name).join(', ')}]`);
+  res.json({ ok: true, typeRatings: u.typeRatings });
+});
+
+app.post('/api/staff/students/:uid/checkride', requireAuth('staff'), (req, res) => {
+  const u = store.db.users[req.params.uid];
+  const c = courses.get(req.body.courseId);
+  if (!u || !c) return res.status(404).json({ error: 'Not found' });
+  const p = store.progressFor(u.id, c.id);
+  p.checkride = req.body.result === 'clear' ? null : { result: req.body.result === 'passed' ? 'passed' : 'failed', notes: String(req.body.notes || '').slice(0, 1000), by: req.user.displayName, ts: Date.now() };
+  store.save();
+  store.audit(req.user, 'checkride.' + (req.body.result || 'set'), `${u.displayName} - ${c.title}`);
+  res.json({ ok: true });
+});
+
+app.post('/api/staff/students/:uid/notes', requireAuth('staff'), (req, res) => {
+  const u = store.db.users[req.params.uid];
+  if (!u) return res.status(404).json({ error: 'Student not found' });
+  u.notes = String(req.body.notes || '').slice(0, 4000);
+  store.save();
+  res.json({ ok: true });
+});
+
+// Search Discord members and give or take academy roles through the bot
+app.get('/api/staff/members/search', requireAuth('staff'), wrap(async (req, res) => {
+  const q = String(req.query.q || '').trim();
+  if (q.length < 2) return res.json([]);
+  const list = await discord.searchMembers(q);
+  res.json(list.map(m => ({ ...m, known: !!store.db.users[m.id] })));
+}));
+
+app.post('/api/staff/members/:uid/roles', requireAuth('staff'), wrap(async (req, res) => {
+  const { role, action } = req.body;
+  if (!['se', 'me', 'tr'].includes(role)) {
+    // Only Executive Staff may hand out staff roles
+    if (!(['academy'].includes(role) && isExec(req.user))) return res.status(403).json({ error: 'You cannot change this role.' });
+  }
+  const add = action === 'add';
+  await discord.setRole(req.params.uid, role, add, `vKLM Academy: ${req.user.displayName}`);
+  const m = await discord.getMember(req.params.uid);
+  if (m) upsertUser(m);
+  store.audit(req.user, add ? 'role.added' : 'role.removed', `${m ? m.displayName : req.params.uid}: ${discord.ROLE_LABELS[role]}`);
+  res.json({ ok: true, member: m });
+}));
+
+// ---------------------------------------------------------------- Executive Staff API
+app.get('/api/admin/settings', requireAuth('exec'), (req, res) => {
+  res.json({
+    settings: store.db.settings,
+    courses: courses.list.map(c => ({ id: c.id, title: c.title, short: c.short, track: c.track, enabled: courseEnabled(c), modules: c.modules.length, pre: c.questions.filter(q => q.pool !== 'exam').length, exam: c.questions.filter(q => q.pool !== 'pre').length })),
+    passMarks: { pre: PRE_PASS, exam: EXAM_PASS },
+  });
+});
+
+app.post('/api/admin/settings', requireAuth('exec'), (req, res) => {
+  const s = store.db.settings;
+  const num = (v, lo, hi, d) => { const n = parseInt(v, 10); return Number.isFinite(n) ? Math.min(Math.max(n, lo), hi) : d; };
+  if (req.body.examQuestions !== undefined) s.examQuestions = num(req.body.examQuestions, 5, 50, s.examQuestions);
+  if (req.body.examMinutes !== undefined) s.examMinutes = num(req.body.examMinutes, 5, 180, s.examMinutes);
+  if (req.body.examOpenDays !== undefined) s.examOpenDays = num(req.body.examOpenDays, 1, 60, s.examOpenDays);
+  if (req.body.preQuestions !== undefined) s.preQuestions = num(req.body.preQuestions, 5, 40, s.preQuestions);
+  if (req.body.courses) for (const [id, v] of Object.entries(req.body.courses)) if (courses.get(id)) s.courses[id] = { enabled: !!v.enabled };
+  store.save();
+  store.audit(req.user, 'settings.changed', JSON.stringify(req.body).slice(0, 300));
+  res.json({ ok: true, settings: s });
+});
+
+app.get('/api/admin/status', requireAuth('exec'), wrap(async (req, res) => res.json(await discord.status())));
+
+app.get('/api/admin/audit', requireAuth('exec'), (req, res) => res.json(store.db.audit.slice(0, 300)));
+
+app.post('/api/admin/students/:uid/reset', requireAuth('exec'), (req, res) => {
+  const u = store.db.users[req.params.uid];
+  const c = courses.get(req.body.courseId);
+  if (!u || !c) return res.status(404).json({ error: 'Not found' });
+  if (store.db.progress[u.id]) delete store.db.progress[u.id][c.id];
+  store.save();
+  store.audit(req.user, 'progress.reset', `${u.displayName} - ${c.title}`);
+  res.json({ ok: true });
+});
+
+app.get('/api/admin/export.csv', requireAuth('exec'), (req, res) => {
+  const rows = [['Discord ID', 'Name', 'Roles', 'Course', 'Modules done', 'Modules total', 'Pre-quiz best %', 'Pre-quiz passed', 'Exam status', 'Best exam %', 'Checkride']];
+  for (const u of Object.values(store.db.users)) {
+    for (const c of courses.list) {
+      const p = (store.db.progress[u.id] || {})[c.id];
+      if (!p) continue;
+      const s = courseSummary(u, c);
+      const best = Math.max(-1, ...p.exam.attempts.filter(a => a.end).map(a => a.score));
+      rows.push([u.id, u.displayName, u.roles.join(' '), c.title, s.modules.done, s.modules.total, p.pre.best ?? '', p.pre.passed ? 'yes' : 'no', s.exam.status, best >= 0 ? best : '', p.checkride ? p.checkride.result : '']);
+    }
+  }
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="vklm-academy-export.csv"');
+  res.send('﻿' + csv);
+});
+
+// ---------------------------------------------------------------- pages
+app.get('/academy', (req, res) => res.sendFile(path.join(__dirname, 'public', 'academy.html')));
+app.get('/staff', (req, res) => res.sendFile(path.join(__dirname, 'public', 'staff.html')));
+app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'], maxAge: '1h' }));
+
+app.use((err, req, res, next) => {
+  console.error('[error]', err);
+  if (req.path.startsWith('/api/') || req.method !== 'GET') return res.status(500).json({ error: err.message || 'Server error' });
+  res.status(500).send('Something went wrong: ' + (err.message || 'server error'));
+});
+
+app.listen(PORT, () => {
+  console.log(`vKLM website running on http://localhost:${PORT}`);
+  console.log(`  Lesomgeving: http://localhost:${PORT}/academy`);
+  console.log(`  Staff:       http://localhost:${PORT}/staff`);
+  console.log(`  Courses loaded: ${courses.list.length}, Discord mode: ${discord.isDemo() ? 'DEMO (simulated)' : 'live'}`);
+});
+
+// ---------------------------------------------------------------- demo data
+function seedDemo() {
+  const db = store.db;
+  const people = [
+    ['100000000000000001', 'jeroen.exec', 'Jeroen (Executive Staff)', ['exec']],
+    ['100000000000000002', 'sanne.trainer', 'Sanne (Academy trainer)', ['academy']],
+    ['100000000000000003', 'mila.se', 'Mila de Boer', ['se']],
+    ['100000000000000004', 'daan.seme', 'Daan Visser', ['se', 'me']],
+    ['100000000000000005', 'lotte.tr', 'Lotte Jansen', ['se', 'me', 'tr']],
+    ['100000000000000006', 'noah.new', 'Noah Bakker', []],
+    ['100000000000000007', 'emma.new', 'Emma Smit', []],
+    ['100000000000000008', 'luuk.new', 'Luuk Mulder', []],
+  ];
+  for (const [id, username, displayName, roles] of people) {
+    if (!db.demoMembers[id]) db.demoMembers[id] = { id, username, displayName, avatar: `https://cdn.discordapp.com/embed/avatars/${Number(id.slice(-1)) % 6}.png`, roles };
+  }
+  const lotte = db.users['100000000000000005'];
+  if (!lotte) {
+    upsertUser(db.demoMembers['100000000000000005']);
+    db.users['100000000000000005'].typeRatings = ['tr-a321', 'tr-b737'];
+  }
+  store.save();
+}

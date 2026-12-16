@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="nl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>vKLM Virtual Airline | Onderdeel van JR Sim Solutions</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito (friendly, rounded, highly legible) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        klm: {
+                            blue: '#00A1DE',
+                            dark: '#0082B4',
+                            light: '#E6F6FC',
+                            surface: '#F4FAFD',
+                            navy: '#0B2545',
+                        }
+                    },
+                    boxShadow: {
+                        'pill': '0 10px 30px -5px rgba(0, 161, 222, 0.35)',
+                        'card': '0 10px 30px -10px rgba(11, 37, 69, 0.08)',
+                        'card-hover': '0 20px 40px -12px rgba(0, 161, 222, 0.22)',
+                        'martinair-glow': '0 0 28px -3px rgba(227, 6, 19, 0.38), 0 12px 24px -10px rgba(227, 6, 19, 0.25)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom subtle scrollbar & accessible focus rings */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #F4FAFD;
+            color: #0B2545;
+        }
+        *:focus-visible {
+            outline: 3px solid #00A1DE;
+            outline-offset: 3px;
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-klm-blue selection:text-white">
+
+    <!-- Skip to content link for accessibility -->
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-klm-navy focus:text-white focus:px-5 focus:py-3 focus:rounded-full focus:font-bold">
+        Ga direct naar de inhoud / Skip to content
+    </a>
+
+    <!-- =====================================================================
+         1. ROUNDED KLM-BLUE NAVIGATION MENU BAR (Sticky Top, White vKLM Logo)
+         ===================================================================== -->
+    <header class="sticky top-4 z-40 px-4 sm:px-6 lg:px-10">
+        <nav aria-label="Hoofdnavigatie" class="max-w-6xl mx-auto bg-[#00A1DE] text-white rounded-full shadow-lg px-5 sm:px-8 py-2.5 sm:py-3 flex items-center justify-between gap-4 border border-white/20">
+            <!-- White vKLM Virtual Airline Logo -->
+            <a href="#home" onclick="showMainView('home')" class="flex items-center shrink-0 focus:outline-none group" aria-label="vKLM Virtual Airline Home">
+                <svg class="h-11 sm:h-12 w-auto transition-transform duration-200 group-hover:scale-105" viewBox="0 0 340 135" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="vKLM Virtual Airline Wit Logo">
+                    <!-- Crown Cross -->
+                    <rect x="165" y="4" width="10" height="24" fill="#FFFFFF"/>
+                    <rect x="158" y="11" width="24" height="10" fill="#FFFFFF"/>
+                    <!-- Four Crown Pearls -->
+                    <circle cx="129" cy="36" r="12" fill="#FFFFFF"/>
+                    <circle cx="156" cy="36" r="12" fill="#FFFFFF"/>
+                    <circle cx="184" cy="36" r="12" fill="#FFFFFF"/>
+                    <circle cx="211" cy="36" r="12" fill="#FFFFFF"/>
+                    <!-- Crown Base -->
+                    <rect x="126" y="51" width="88" height="10" rx="1" fill="#FFFFFF"/>
+                    <!-- Bold vKLM Typography -->
+                    <text x="170" y="106" text-anchor="middle" fill="#FFFFFF" font-family="Arial Black, Nunito, sans-serif" font-weight="900" font-size="54" letter-spacing="-1.5">vKLM</text>
+                    <!-- Subtitle -->
+                    <text x="170" y="128" text-anchor="middle" fill="#FFFFFF" font-family="Nunito, Arial, sans-serif" font-weight="700" font-size="16.5" letter-spacing="4.2">VIRTUAL AIRLINE</text>
+                </svg>
+            </a>
+
+            <!-- Desktop Navigation Links -->
+            <div class="hidden lg:flex items-center gap-1 xl:gap-2 font-extrabold text-[15px]">
+                <a href="#operaties" onclick="showMainView('operaties')" class="px-4 py-2 rounded-full hover:bg-white/15 transition-colors" data-nl="Operaties" data-en="Operations">Operaties</a>
+                <a href="#vloot" onclick="showMainView('vloot')" class="px-4 py-2 rounded-full hover:bg-white/15 transition-colors" data-nl="Vloot" data-en="Fleet">Vloot</a>
+                <a href="#rooster" onclick="showMainView('rooster')" class="px-4 py-2 rounded-full hover:bg-white/15 transition-colors" data-nl="Rooster" data-en="Schedule">Rooster</a>
+                <a href="#over-ons" onclick="showMainView('over-ons')" class="px-4 py-2 rounded-full hover:bg-white/15 transition-colors" data-nl="Over Ons" data-en="About Us">Over Ons</a>
+                <a href="/academy" id="nav-lesomgeving-desktop" class="px-4 py-2 rounded-full hover:bg-white/15 transition-colors inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-graduation-cap text-xs"></i>
+                    <span data-nl="Lesomgeving" data-en="Learning Environment">Lesomgeving</span>
+                </a>
+            </div>
+
+            <!-- Right Actions: NL/EN Pill Toggle + White Rounded CTA + Mobile Menu Button -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Interactive NL / EN Language Toggle Pill -->
+                <div class="inline-flex items-center bg-black/15 p-1 rounded-full" role="group" aria-label="Taal selectie / Language selection">
+                    <button type="button" id="btn-lang-nl" onclick="setLanguage('nl')" aria-pressed="true" class="px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-white text-[#00A1DE] shadow-sm transition-all cursor-pointer">
+                        NL
+                    </button>
+                    <button type="button" id="btn-lang-en" onclick="setLanguage('en')" aria-pressed="false" class="px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold text-white hover:bg-white/15 transition-all cursor-pointer">
+                        EN
+                    </button>
+                </div>
+
+                <!-- White Rounded CTA Button -->
+                <button type="button" onclick="openJoinModal()" class="hidden sm:inline-flex items-center gap-2 bg-white text-[#00A1DE] hover:bg-klm-navy hover:text-white font-extrabold text-sm px-5 py-2.5 rounded-full shadow-sm transition-all duration-200 cursor-pointer">
+                    <i class="fa-solid fa-plane-departure text-xs"></i>
+                    <span data-nl="Word Piloot" data-en="Join Us">Word Piloot</span>
+                </button>
+
+                <!-- Mobile Hamburger Button -->
+                <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-expanded="false" aria-controls="mobile-menu" class="lg:hidden w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-colors cursor-pointer" aria-label="Menu openen">
+                    <i id="mobile-menu-icon" class="fa-solid fa-bars text-lg"></i>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Responsive Mobile Menu Drawer -->
+        <div id="mobile-menu" class="hidden lg:hidden max-w-6xl mx-auto mt-2.5 bg-[#00A1DE] text-white rounded-3xl shadow-xl p-5 border border-white/20">
+            <div class="flex flex-col space-y-2 font-extrabold text-base">
+                <a href="#operaties" onclick="closeMobileMenu(); showMainView('operaties');" class="px-4 py-3 rounded-2xl hover:bg-white/15 transition-colors flex items-center gap-3">
+                    <i class="fa-solid fa-compass w-5 text-center"></i>
+                    <span data-nl="Operaties" data-en="Operations">Operaties</span>
+                </a>
+                <a href="#vloot" onclick="closeMobileMenu(); showMainView('vloot');" class="px-4 py-3 rounded-2xl hover:bg-white/15 transition-colors flex items-center gap-3">
+                    <i class="fa-solid fa-plane w-5 text-center"></i>
+                    <span data-nl="Vloot" data-en="Fleet">Vloot</span>
+                </a>
+                <a href="#rooster" onclick="closeMobileMenu(); showMainView('rooster');" class="px-4 py-3 rounded-2xl hover:bg-white/15 transition-colors flex items-center gap-3">
+                    <i class="fa-solid fa-calendar-days w-5 text-center"></i>
+                    <span data-nl="Rooster" data-en="Schedule">Rooster</span>
+                </a>
+                <a href="#over-ons" onclick="closeMobileMenu(); showMainView('over-ons');" class="px-4 py-3 rounded-2xl hover:bg-white/15 transition-colors flex items-center gap-3">
+                    <i class="fa-solid fa-circle-info w-5 text-center"></i>
+                    <span data-nl="Over Ons" data-en="About Us">Over Ons</span>
+                </a>
+                <a href="/academy" id="nav-lesomgeving-mobile" class="w-full text-left px-4 py-3 rounded-2xl hover:bg-white/15 transition-colors flex items-center gap-3">
+                    <i class="fa-solid fa-graduation-cap w-5 text-center"></i>
+                    <span data-nl="Lesomgeving" data-en="Learning Environment">Lesomgeving</span>
+                </a>
+                <div class="pt-2">
+                    <button type="button" onclick="closeMobileMenu(); openJoinModal();" class="w-full flex items-center justify-center gap-2 bg-white text-[#00A1DE] font-extrabold py-3.5 rounded-full shadow-md cursor-pointer">
+                        <i class="fa-solid fa-plane-departure"></i>
+                        <span data-nl="Word Piloot / Aanmelden" data-en="Join Us / Apply">Word Piloot / Aanmelden</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         2. SEPARATE DISCLAIMER CARD (Detached from the Menu Bar, Dynamic NL/EN)
+         ===================================================================== -->
+    <section aria-label="Disclaimer" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 mt-6 sm:mt-8">
+        <div class="bg-white border-2 border-[#00A1DE]/25 rounded-3xl p-4 sm:p-5 shadow-card">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                <!-- Icon & Label Badge -->
+                <div class="flex items-center gap-3 shrink-0">
+                    <div class="w-11 h-11 rounded-2xl bg-[#E6F6FC] text-[#00A1DE] flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <span id="disclaimer-badge" class="inline-block text-xs font-extrabold uppercase tracking-wider text-[#00A1DE] bg-[#E6F6FC] px-3 py-0.5 rounded-full">
+                            Belangrijke Melding
+                        </span>
+                        <h2 class="text-base font-extrabold text-klm-navy mt-0.5">Disclaimer</h2>
+                    </div>
+                </div>
+
+                <!-- Dynamic Language Disclaimer Text -->
+                <div class="text-sm sm:text-base text-slate-700 leading-relaxed border-t sm:border-t-0 sm:border-l border-slate-200 pt-3 sm:pt-0 sm:pl-6">
+                    <p id="disclaimer-body">
+                        <strong class="text-klm-navy">Disclaimer:</strong> vKLM is een non-profit organisatie welke de operaties van KLM Royal Dutch Airlines, KLM Cityhopper en Martinair Cargo simuleert in flight simulator. Wij zijn niet verbonden met KLM en dochter maatschappijen. Mocht u KLM nodig hebben klik dan
+                        <a href="https://www.klm.com/" target="_blank" rel="noopener noreferrer" class="font-extrabold text-[#0082B4] underline decoration-2 underline-offset-2 hover:text-[#00A1DE] transition-colors">hier</a>.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         MAIN CONTENT
+         ===================================================================== -->
+    <main id="main-content">
+
+        <!-- =================================================================
+             LANDING PAGE SECTIONS WRAPPER
+             ================================================================= -->
+        <div id="landing-sections">
+
+        <!-- =================================================================
+             3. HERO SECTION
+             ================================================================= -->
+        <section id="home" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-8 sm:pt-12 pb-12 sm:pb-16">
+            <div class="relative overflow-hidden bg-gradient-to-br from-[#00A1DE] via-[#0092CA] to-[#0073A8] rounded-[2.25rem] p-7 sm:p-12 lg:p-16 text-white shadow-pill">
+                <!-- Decorative soft clouds / circles -->
+                <div class="absolute -top-24 -right-24 w-96 h-96 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="absolute -bottom-28 -left-20 w-80 h-80 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                    <!-- Hero Copy -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-extrabold">
+                            <i class="fa-solid fa-crown text-white"></i>
+                            <span data-nl="Nederlandse Virtual Airline • Powered by vAMSYS" data-en="Dutch Virtual Airline • Powered by vAMSYS">Nederlandse Virtual Airline • Powered by vAMSYS</span>
+                        </div>
+
+                        <h1 class="text-3xl sm:text-5xl lg:text-[3.35rem] font-black leading-tight tracking-tight"
+                            data-nl="Welkom aan boord bij vKLM Virtual Airline"
+                            data-en="Welcome aboard vKLM Virtual Airline">
+                            Welkom aan boord bij vKLM Virtual Airline
+                        </h1>
+
+                        <p class="text-lg sm:text-xl text-white/95 font-medium leading-relaxed max-w-2xl"
+                           data-nl="Ervaar de wereldwijde Nederlandse luchtvaart vanuit je eigen cockpit. Wij bootsen de echte operaties van KLM Royal Dutch Airlines, KLM Cityhopper en Martinair Cargo na met passie, realisme en een vriendelijke community."
+                           data-en="Experience worldwide Dutch aviation right from your home cockpit. We simulate the real-world operations of KLM Royal Dutch Airlines, KLM Cityhopper, and Martinair Cargo with passion, realism, and a welcoming community.">
+                            Ervaar de wereldwijde Nederlandse luchtvaart vanuit je eigen cockpit. Wij bootsen de echte operaties van KLM Royal Dutch Airlines, KLM Cityhopper en Martinair Cargo na met passie, realisme en een vriendelijke community.
+                        </p>
+
+                        <!-- Action Buttons -->
+                        <div class="flex flex-wrap items-center gap-4 pt-2">
+                            <button type="button" onclick="openJoinModal()" class="inline-flex items-center gap-3 bg-white text-[#00A1DE] hover:bg-klm-navy hover:text-white font-extrabold text-base sm:text-lg px-7 py-4 rounded-full shadow-lg transition-all duration-200 cursor-pointer">
+                                <i class="fa-solid fa-id-card"></i>
+                                <span data-nl="Gratis Aanmelden" data-en="Join for Free">Gratis Aanmelden</span>
+                            </button>
+                            <a href="#operaties" class="inline-flex items-center gap-3 bg-white/15 hover:bg-white/25 text-white border-2 border-white/40 font-extrabold text-base sm:text-lg px-7 py-4 rounded-full transition-all duration-200">
+                                <i class="fa-solid fa-compass"></i>
+                                <span data-nl="Ontdek Operaties" data-en="Explore Operations">Ontdek Operaties</span>
+                            </a>
+                        </div>
+
+                        <!-- Key Highlights Pills -->
+                        <div class="flex flex-wrap gap-3 pt-3 text-sm font-bold">
+                            <span class="bg-black/15 px-4 py-2 rounded-full flex items-center gap-2">
+                                <i class="fa-solid fa-location-dot"></i> Hub: Amsterdam Schiphol (EHAM)
+                            </span>
+                            <span class="bg-black/15 px-4 py-2 rounded-full flex items-center gap-2">
+                                <i class="fa-solid fa-headset"></i> VATSIM & IVAO Welkom
+                            </span>
+                            <span class="bg-black/15 px-4 py-2 rounded-full flex items-center gap-2">
+                                <i class="fa-solid fa-heart"></i> 100% Non-Profit
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Hero Right: Interactive Live-Style Hub Card -->
+                    <div class="lg:col-span-5">
+                        <div class="bg-white text-klm-navy rounded-[2rem] p-6 sm:p-7 shadow-2xl animate-float">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 rounded-2xl bg-[#E6F6FC] text-[#00A1DE] flex items-center justify-center text-xl">
+                                        <i class="fa-solid fa-tower-broadcast"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-extrabold uppercase tracking-wider text-[#00A1DE]" data-nl="Thuisbasis" data-en="Home Hub">Thuisbasis</p>
+                                        <h2 class="text-lg font-black">Amsterdam Schiphol (EHAM)</h2>
+                                    </div>
+                                </div>
+                                <span class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                                    <span data-nl="Actief" data-en="Active">Actief</span>
+                                </span>
+                            </div>
+
+                            <!-- Quick Stats Grid -->
+                            <div class="grid grid-cols-2 gap-3.5 mb-5">
+                                <div class="bg-[#F4FAFD] rounded-2xl p-4">
+                                    <p class="text-2xl sm:text-3xl font-black text-[#00A1DE]">4</p>
+                                    <p class="text-xs sm:text-sm font-bold text-slate-600" data-nl="Divisies & Academy" data-en="Divisions & Academy">Divisies & Academy</p>
+                                </div>
+                                <div class="bg-[#F4FAFD] rounded-2xl p-4">
+                                    <p class="text-2xl sm:text-3xl font-black text-[#00A1DE]">165+</p>
+                                    <p class="text-xs sm:text-sm font-bold text-slate-600" data-nl="Echte Bestemmingen" data-en="Real Destinations">Echte Bestemmingen</p>
+                                </div>
+                                <div class="bg-[#F4FAFD] rounded-2xl p-4">
+                                    <p class="text-2xl sm:text-3xl font-black text-[#00A1DE]">18</p>
+                                    <p class="text-xs sm:text-sm font-bold text-slate-600" data-nl="Vliegtuigtypes" data-en="Aircraft Types">Vliegtuigtypes</p>
+                                </div>
+                                <div class="bg-[#F4FAFD] rounded-2xl p-4">
+                                    <p class="text-2xl sm:text-3xl font-black text-[#00A1DE]">24/7</p>
+                                    <p class="text-xs sm:text-sm font-bold text-slate-600" data-nl="Pegasus ACARS Tracking" data-en="Pegasus ACARS Tracking">Pegasus ACARS Tracking</p>
+                                </div>
+                            </div>
+
+                            <!-- Supported Sims & vAMSYS Platform -->
+                            <div class="bg-slate-50 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold text-slate-600">
+                                <span class="flex items-center gap-1.5 text-[#0082B4]">
+                                    <i class="fa-solid fa-satellite-dish"></i> vAMSYS & Pegasus
+                                </span>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="bg-white px-2.5 py-1 rounded-full shadow-xs border border-slate-200">MSFS 20/24</span>
+                                    <span class="bg-white px-2.5 py-1 rounded-full shadow-xs border border-slate-200">X-Plane</span>
+                                    <span class="bg-white px-2.5 py-1 rounded-full shadow-xs border border-slate-200">P3D</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             4. ONZE OPERATIES / OUR OPERATIONS (KLM, Cityhopper, Martinair, Flight Academy)
+             ================================================================= -->
+        <section id="operaties" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="inline-block bg-[#E6F6FC] text-[#00A1DE] font-extrabold text-sm px-4 py-1.5 rounded-full mb-3"
+                      data-nl="Vier Onderdelen, Eén Familie"
+                      data-en="Four Branches, One Family">
+                    Vier Onderdelen, Eén Familie
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-black text-klm-navy mb-4"
+                    data-nl="Onze Gesimuleerde Operaties"
+                    data-en="Our Simulated Operations">
+                    Onze Gesimuleerde Operaties
+                </h2>
+                <p class="text-slate-600 text-base sm:text-lg leading-relaxed"
+                   data-nl="Van je eerste lesvlucht op Groningen Airport Eelde tot intercontinentale vluchten en zwaar vrachtvervoer vanaf Schiphol: kies per vlucht jouw favoriete operatie!"
+                   data-en="From your first training flight at Groningen Airport Eelde to intercontinental flights and heavy cargo operations from Schiphol: pick your favorite operation for every flight!">
+                    Van je eerste lesvlucht op Groningen Airport Eelde tot intercontinentale vluchten en zwaar vrachtvervoer vanaf Schiphol: kies per vlucht jouw favoriete operatie!
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Card 1: KLM Royal Dutch Airlines -->
+                <article class="bg-white rounded-[2rem] p-6 shadow-card hover:shadow-card-hover transition-all duration-300 border border-slate-100 flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-12 h-12 rounded-2xl bg-[#00A1DE] text-white flex items-center justify-center text-xl shadow-md group-hover:scale-105 transition-transform">
+                                <i class="fa-solid fa-earth-americas"></i>
+                            </div>
+                            <span class="bg-[#E6F6FC] text-[#0082B4] font-extrabold text-xs px-3 py-1 rounded-full">
+                                Callsign: KLM
+                            </span>
+                        </div>
+                        <h3 class="text-xl font-black text-klm-navy mb-2.5">KLM Royal Dutch Airlines</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-5"
+                           data-nl="Vlieg middellange en intercontinentale routes vanuit Schiphol naar Amerika, Azië, Afrika en Europese hoofdsteden met de 777, 787 Dreamliner, A330, A350 en 737/A321neo."
+                           data-en="Fly medium-haul and intercontinental routes from Schiphol to the Americas, Asia, Africa, and European capitals aboard the 777, 787 Dreamliner, A330, A350, and 737/A321neo.">
+                            Vlieg middellange en intercontinentale routes vanuit Schiphol naar Amerika, Azië, Afrika en Europese hoofdsteden met de 777, 787 Dreamliner, A330, A350 en 737/A321neo.
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-extrabold text-[#00A1DE]">
+                        <span data-nl="Long-haul & Europa" data-en="Long-haul & Europe">Long-haul & Europa</span>
+                        <a href="#vloot" onclick="filterFleet('klm')" class="inline-flex items-center gap-1.5 hover:underline">
+                            <span data-nl="Bekijk vloot" data-en="View fleet">Bekijk vloot</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Card 2: Cityhopper -->
+                <article class="bg-white rounded-[2rem] p-6 shadow-card hover:shadow-card-hover transition-all duration-300 border border-slate-100 flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-12 h-12 rounded-2xl bg-[#0082B4] text-white flex items-center justify-center text-xl shadow-md group-hover:scale-105 transition-transform">
+                                <i class="fa-solid fa-plane-up"></i>
+                            </div>
+                            <span class="bg-[#E6F6FC] text-[#0082B4] font-extrabold text-xs px-3 py-1 rounded-full">
+                                Callsign: CITY
+                            </span>
+                        </div>
+                        <h3 class="text-xl font-black text-klm-navy mb-2.5">KLM Cityhopper</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-5"
+                           data-nl="Ideaal voor korte, dynamische vluchten! Verbind regionale Europese luchthavens zoals London City, Billund en Bergen met Schiphol in de Embraer E175, E190 en E195-E2."
+                           data-en="Ideal for short, dynamic hops! Connect regional European airports like London City, Billund, and Bergen with Schiphol aboard the Embraer E175, E190, and E195-E2.">
+                            Ideaal voor korte, dynamische vluchten! Verbind regionale Europese luchthavens zoals London City, Billund en Bergen met Schiphol in de Embraer E175, E190 en E195-E2.
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-extrabold text-[#00A1DE]">
+                        <span data-nl="Regionaal Europa" data-en="Regional Europe">Regionaal Europa</span>
+                        <a href="#vloot" onclick="filterFleet('cityhopper')" class="inline-flex items-center gap-1.5 hover:underline">
+                            <span data-nl="Bekijk vloot" data-en="View fleet">Bekijk vloot</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Card 3: Martinair Cargo -->
+                <article class="bg-white rounded-[2rem] p-6 shadow-martinair-glow transition-all duration-300 border border-[#E30613]/30 flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-12 h-12 rounded-2xl bg-[#E30613] text-white flex items-center justify-center text-xl shadow-md group-hover:scale-105 transition-transform">
+                                <i class="fa-solid fa-boxes-stacked"></i>
+                            </div>
+                            <span class="bg-red-50 text-[#E30613] font-extrabold text-xs px-3 py-1 rounded-full">
+                                Callsign: MARTINAIR
+                            </span>
+                        </div>
+                        <h3 class="text-xl font-black text-klm-navy mb-2.5">Martinair Cargo</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-5"
+                           data-nl="Houd je van zwaar vrachtvervoer? Bestuur de iconische Boeing 747-400BCF/ERF vrachtjagers van Martinair vanuit Schiphol naar Miami, Quito, Nairobi en Hong Kong."
+                           data-en="Love heavy freight operations? Command Martinair's iconic Boeing 747-400BCF/ERF freighters from Schiphol to Miami, Quito, Nairobi, and Hong Kong.">
+                            Houd je van zwaar vrachtvervoer? Bestuur de iconische Boeing 747-400BCF/ERF vrachtjagers van Martinair vanuit Schiphol naar Miami, Quito, Nairobi en Hong Kong.
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-extrabold text-[#E30613]">
+                        <span data-nl="Wereldwijde Vracht" data-en="Global Freight">Wereldwijde Vracht</span>
+                        <a href="#vloot" onclick="filterFleet('martinair')" class="inline-flex items-center gap-1.5 hover:underline">
+                            <span data-nl="Bekijk vloot" data-en="View fleet">Bekijk vloot</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Card 4: KLM Flight Academy -->
+                <article class="bg-white rounded-[2rem] p-6 shadow-card hover:shadow-card-hover transition-all duration-300 border-2 border-[#00A1DE] flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-12 h-12 rounded-2xl bg-[#00A1DE] text-white flex items-center justify-center text-xl shadow-md group-hover:scale-105 transition-transform">
+                                <i class="fa-solid fa-graduation-cap"></i>
+                            </div>
+                            <span class="bg-[#E6F6FC] text-[#00A1DE] font-extrabold text-xs px-3 py-1 rounded-full">
+                                Flight Academy
+                            </span>
+                        </div>
+                        <h3 class="text-xl font-black text-klm-navy mb-2.5">KLM Flight Academy</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-5"
+                           data-nl="Leer VFR- en IFR-vliegen vanaf Groningen Airport Eelde (EHGG) in onze moderne lesvliegtuigen: de Diamond DA40 NG en Diamond DA42 NG."
+                           data-en="Master VFR and IFR flying from Groningen Airport Eelde (EHGG) in our modern training aircraft: the Diamond DA40 NG and Diamond DA42 NG.">
+                            Leer VFR- en IFR-vliegen vanaf Groningen Airport Eelde (EHGG) in onze moderne lesvliegtuigen: de Diamond DA40 NG en Diamond DA42 NG.
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-extrabold text-[#00A1DE]">
+                        <a href="/academy" class="inline-flex items-center gap-1.5 hover:underline"><i class="fa-solid fa-graduation-cap"></i> <span data-nl="Naar lesomgeving" data-en="Learning environment">Naar lesomgeving</span></a>
+                        <a href="#vloot" onclick="filterFleet('academy')" class="inline-flex items-center gap-1.5 hover:underline">
+                            <span data-nl="Bekijk lesvloot" data-en="View trainers">Bekijk lesvloot</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             5. INTERACTIVE FLEET & LIVE SCHEDULE EXPLORER
+             ================================================================= -->
+        <section id="vloot" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16">
+            <div class="bg-white rounded-[2.25rem] p-6 sm:p-10 lg:p-12 shadow-card border border-slate-100">
+                <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-6 mb-8">
+                    <div>
+                        <span class="inline-block bg-[#E6F6FC] text-[#00A1DE] font-extrabold text-sm px-4 py-1.5 rounded-full mb-3"
+                              data-nl="Moderne & Realistische Vloot"
+                              data-en="Modern & Realistic Fleet">
+                            Moderne & Realistische Vloot
+                        </span>
+                        <h2 class="text-3xl sm:text-4xl font-black text-klm-navy"
+                            data-nl="Onze Toestellen"
+                            data-en="Our Aircraft Fleet">
+                            Onze Toestellen
+                        </h2>
+                    </div>
+
+                    <!-- Filter Buttons with Small Crisp Inline SVG Logos -->
+                    <div class="flex flex-wrap gap-2.5" role="group" aria-label="Filter vloot op divisie">
+                        <button type="button" onclick="filterFleet('all')" data-filter="all" class="fleet-filter-btn inline-flex items-center gap-2 bg-[#00A1DE] text-white font-extrabold text-sm px-4 py-2.5 rounded-full transition-all cursor-pointer shadow-sm">
+                            <i class="fa-solid fa-layer-group text-xs"></i>
+                            <span data-nl="Alle (18)" data-en="All (18)">Alle (18)</span>
+                        </button>
+
+                        <button type="button" onclick="filterFleet('klm')" data-filter="klm" class="fleet-filter-btn inline-flex items-center gap-2 bg-[#F4FAFD] text-klm-navy hover:bg-[#E6F6FC] font-extrabold text-sm px-4 py-2.5 rounded-full transition-all cursor-pointer">
+                            <!-- Small KLM Crown + KLM SVG -->
+                            <svg class="h-4 w-auto shrink-0" viewBox="0 0 120 75" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <rect x="57" y="2" width="6" height="14" fill="currentColor"/>
+                                <rect x="53" y="6" width="14" height="6" fill="currentColor"/>
+                                <circle cx="36" cy="21" r="6.5" fill="currentColor"/>
+                                <circle cx="52" cy="21" r="6.5" fill="currentColor"/>
+                                <circle cx="68" cy="21" r="6.5" fill="currentColor"/>
+                                <circle cx="84" cy="21" r="6.5" fill="currentColor"/>
+                                <rect x="34" y="30" width="52" height="6" fill="currentColor"/>
+                                <text x="60" y="66" text-anchor="middle" fill="currentColor" font-family="Arial Black, sans-serif" font-weight="900" font-size="34">KLM</text>
+                            </svg>
+                            <span>KLM (11)</span>
+                        </button>
+
+                        <button type="button" onclick="filterFleet('cityhopper')" data-filter="cityhopper" class="fleet-filter-btn inline-flex items-center gap-2 bg-[#F4FAFD] text-klm-navy hover:bg-[#E6F6FC] font-extrabold text-sm px-4 py-2.5 rounded-full transition-all cursor-pointer">
+                            <!-- Small KLM Cityhopper SVG -->
+                            <svg class="h-4 w-auto shrink-0" viewBox="0 0 250 75" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <rect x="42" y="2" width="5" height="13" fill="currentColor"/>
+                                <rect x="38" y="6" width="13" height="5" fill="currentColor"/>
+                                <circle cx="24" cy="20" r="5.5" fill="currentColor"/>
+                                <circle cx="38" cy="20" r="5.5" fill="currentColor"/>
+                                <circle cx="52" cy="20" r="5.5" fill="currentColor"/>
+                                <circle cx="66" cy="20" r="5.5" fill="currentColor"/>
+                                <rect x="22" y="28" width="46" height="5" fill="currentColor"/>
+                                <text x="45" y="62" text-anchor="middle" fill="currentColor" font-family="Arial Black, sans-serif" font-weight="900" font-size="29">KLM</text>
+                                <text x="166" y="61" text-anchor="middle" fill="currentColor" font-family="Nunito, Arial, sans-serif" font-weight="700" font-size="27">cityhopper</text>
+                            </svg>
+                            <span>Cityhopper (3)</span>
+                        </button>
+
+                        <button type="button" onclick="filterFleet('martinair')" data-filter="martinair" class="fleet-filter-btn inline-flex items-center gap-2 bg-[#F4FAFD] text-klm-navy hover:bg-red-50 font-extrabold text-sm px-4 py-2.5 rounded-full transition-all cursor-pointer">
+                            <!-- Small Martinair Chevrons SVG -->
+                            <svg class="h-4 w-auto shrink-0" viewBox="0 0 68 52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="M24 6H35L17 26L35 46H24L6 26L24 6Z" fill="#E30613"/>
+                                <path d="M40 6H51L33 26H22L40 6Z" fill="#E30613"/>
+                                <path d="M56 6H67L49 26H38L56 6Z" fill="#E30613"/>
+                            </svg>
+                            <span>Martinair (2)</span>
+                        </button>
+
+                        <button type="button" onclick="filterFleet('academy')" data-filter="academy" class="fleet-filter-btn inline-flex items-center gap-2 bg-[#F4FAFD] text-klm-navy hover:bg-[#E6F6FC] font-extrabold text-sm px-4 py-2.5 rounded-full transition-all cursor-pointer">
+                            <!-- Small KLM Flight Academy Crown SVG -->
+                            <svg class="h-4 w-auto shrink-0" viewBox="0 0 120 88" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <rect x="57" y="2" width="6" height="13" fill="currentColor"/>
+                                <rect x="53" y="6" width="14" height="5" fill="currentColor"/>
+                                <circle cx="36" cy="20" r="6" fill="currentColor"/>
+                                <circle cx="52" cy="20" r="6" fill="currentColor"/>
+                                <circle cx="68" cy="20" r="6" fill="currentColor"/>
+                                <circle cx="84" cy="20" r="6" fill="currentColor"/>
+                                <rect x="34" y="28" width="52" height="5.5" fill="currentColor"/>
+                                <text x="60" y="60" text-anchor="middle" fill="currentColor" font-family="Arial Black, sans-serif" font-weight="900" font-size="30">KLM</text>
+                                <text x="60" y="80" text-anchor="middle" fill="currentColor" font-family="Nunito, Arial, sans-serif" font-weight="800" font-size="14">Flight Academy</text>
+                            </svg>
+                            <span>Flight Academy (2)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Fleet Grid (Populated via JS for smooth filtering & bilingual support) -->
+                <div id="fleet-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Rendered dynamically -->
+                </div>
+
+                <!-- Simulated Schiphol Departure Board -->
+                <div id="rooster" class="mt-12 pt-10 border-t border-slate-100 scroll-mt-28">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-2xl bg-[#00A1DE] text-white flex items-center justify-center">
+                                <i class="fa-solid fa-plane-departure"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-black text-klm-navy" data-nl="Voorbeeld Dienstregeling vanaf Schiphol (EHAM)" data-en="Sample Timetable from Schiphol (EHAM)">
+                                    Voorbeeld Dienstregeling vanaf Schiphol (EHAM)
+                                </h3>
+                                <p class="text-sm text-slate-500" data-nl="Dagelijks gesynchroniseerd met echte luchtvaartdata" data-en="Synchronized daily with real-world aviation schedules">
+                                    Dagelijks gesynchroniseerd met echte luchtvaartdata
+                                </p>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center gap-2 text-xs font-extrabold text-[#0082B4] bg-[#E6F6FC] px-3.5 py-1.5 rounded-full self-start sm:self-auto">
+                            <i class="fa-solid fa-clock"></i> SimBrief Integratie
+                        </span>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-[#F4FAFD] text-klm-navy text-xs uppercase tracking-wider font-extrabold border-b border-slate-200">
+                                    <th class="py-3.5 px-4" data-nl="Vlucht" data-en="Flight">Vlucht</th>
+                                    <th class="py-3.5 px-4" data-nl="Divisie" data-en="Division">Divisie</th>
+                                    <th class="py-3.5 px-4" data-nl="Bestemming" data-en="Destination">Bestemming</th>
+                                    <th class="py-3.5 px-4" data-nl="Toestel" data-en="Aircraft">Toestel</th>
+                                    <th class="py-3.5 px-4" data-nl="Duur" data-en="Duration">Duur</th>
+                                    <th class="py-3.5 px-4 text-right" data-nl="Actie" data-en="Action">Actie</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm font-semibold">
+                                <tr class="hover:bg-[#F4FAFD]/70 transition-colors">
+                                    <td class="py-3.5 px-4 font-black text-[#00A1DE]">KL601</td>
+                                    <td class="py-3.5 px-4">KLM Royal Dutch Airlines</td>
+                                    <td class="py-3.5 px-4">Los Angeles (KLAX)</td>
+                                    <td class="py-3.5 px-4"><span class="bg-slate-100 px-2.5 py-1 rounded-full text-xs font-extrabold">B789</span></td>
+                                    <td class="py-3.5 px-4">10u 55m</td>
+                                    <td class="py-3.5 px-4 text-right">
+                                        <button type="button" onclick="openJoinModal('KL601 (EHAM - KLAX)')" class="text-xs font-extrabold bg-[#E6F6FC] text-[#0082B4] hover:bg-[#00A1DE] hover:text-white px-3.5 py-1.5 rounded-full transition-colors cursor-pointer" data-nl="Boek Vlucht" data-en="Book Flight">Boek Vlucht</button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-[#F4FAFD]/70 transition-colors">
+                                    <td class="py-3.5 px-4 font-black text-[#0082B4]">KL1009</td>
+                                    <td class="py-3.5 px-4">KLM Cityhopper</td>
+                                    <td class="py-3.5 px-4">London City (EGLC)</td>
+                                    <td class="py-3.5 px-4"><span class="bg-slate-100 px-2.5 py-1 rounded-full text-xs font-extrabold">E190</span></td>
+                                    <td class="py-3.5 px-4">01u 05m</td>
+                                    <td class="py-3.5 px-4 text-right">
+                                        <button type="button" onclick="openJoinModal('KL1009 (EHAM - EGLC)')" class="text-xs font-extrabold bg-[#E6F6FC] text-[#0082B4] hover:bg-[#00A1DE] hover:text-white px-3.5 py-1.5 rounded-full transition-colors cursor-pointer" data-nl="Boek Vlucht" data-en="Book Flight">Boek Vlucht</button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-[#F4FAFD]/70 transition-colors">
+                                    <td class="py-3.5 px-4 font-black text-klm-navy">MP6111</td>
+                                    <td class="py-3.5 px-4">Martinair Cargo</td>
+                                    <td class="py-3.5 px-4">Miami Intl (KMIA)</td>
+                                    <td class="py-3.5 px-4"><span class="bg-slate-100 px-2.5 py-1 rounded-full text-xs font-extrabold">B744F</span></td>
+                                    <td class="py-3.5 px-4">09u 40m</td>
+                                    <td class="py-3.5 px-4 text-right">
+                                        <button type="button" onclick="openJoinModal('MP6111 (EHAM - KMIA)')" class="text-xs font-extrabold bg-[#E6F6FC] text-[#0082B4] hover:bg-[#00A1DE] hover:text-white px-3.5 py-1.5 rounded-full transition-colors cursor-pointer" data-nl="Boek Vlucht" data-en="Book Flight">Boek Vlucht</button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-[#F4FAFD]/70 transition-colors">
+                                    <td class="py-3.5 px-4 font-black text-[#00A1DE]">KL1699</td>
+                                    <td class="py-3.5 px-4">KLM Royal Dutch Airlines</td>
+                                    <td class="py-3.5 px-4">Madrid Barajas (LEMD)</td>
+                                    <td class="py-3.5 px-4"><span class="bg-slate-100 px-2.5 py-1 rounded-full text-xs font-extrabold">A21N</span></td>
+                                    <td class="py-3.5 px-4">02u 35m</td>
+                                    <td class="py-3.5 px-4 text-right">
+                                        <button type="button" onclick="openJoinModal('KL1699 (EHAM - LEMD)')" class="text-xs font-extrabold bg-[#E6F6FC] text-[#0082B4] hover:bg-[#00A1DE] hover:text-white px-3.5 py-1.5 rounded-full transition-colors cursor-pointer" data-nl="Boek Vlucht" data-en="Book Flight">Boek Vlucht</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             6. OVER ONS & JR SIM SOLUTIONS (Accessible, Friendly & Professional)
+             ================================================================= -->
+        <section id="over-ons" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-6 space-y-6">
+                    <span class="inline-block bg-[#E6F6FC] text-[#00A1DE] font-extrabold text-sm px-4 py-1.5 rounded-full"
+                          data-nl="Toegankelijk voor Iedereen"
+                          data-en="Accessible for Everyone">
+                        Toegankelijk voor Iedereen
+                    </span>
+                    <h2 class="text-3xl sm:text-4xl font-black text-klm-navy leading-tight"
+                        data-nl="Waarom vliegen bij vKLM?"
+                        data-en="Why fly with vKLM?">
+                        Waarom vliegen bij vKLM?
+                    </h2>
+                    <p class="text-slate-600 text-base sm:text-lg leading-relaxed"
+                       data-nl="Of je nu net je eerste landing in Microsoft Flight Simulator hebt gemaakt of al duizenden uren op VATSIM vliegt: bij vKLM voel je je direct thuis. Wij maken gebruik van het betrouwbare vAMSYS-platform in combinatie met Pegasus ACARS voor een moderne, gebruiksvriendelijke en realistische vliegervaring."
+                       data-en="Whether you just completed your first landing in Microsoft Flight Simulator or already have thousands of hours on VATSIM: you'll feel right at home at vKLM. We operate on the reliable vAMSYS platform paired with Pegasus ACARS for a modern, user-friendly, and realistic flight experience.">
+                        Of je nu net je eerste landing in Microsoft Flight Simulator hebt gemaakt of al duizenden uren op VATSIM vliegt: bij vKLM voel je je direct thuis. Wij maken gebruik van het betrouwbare vAMSYS-platform in combinatie met Pegasus ACARS voor een moderne, gebruiksvriendelijke en realistische vliegervaring.
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                        <div class="bg-white rounded-3xl p-5 shadow-card border border-slate-100">
+                            <div class="w-10 h-10 rounded-2xl bg-[#E6F6FC] text-[#00A1DE] flex items-center justify-center text-lg mb-3">
+                                <i class="fa-solid fa-handshake-angle"></i>
+                            </div>
+                            <h3 class="font-black text-klm-navy mb-1" data-nl="Vriendelijke Community" data-en="Friendly Community">Vriendelijke Community</h3>
+                            <p class="text-sm text-slate-600" data-nl="Geen strenge drempels, wel behulpzame mede-piloten en gezellige groepsvluchten." data-en="No intimidating barriers—just helpful fellow pilots and fun group flights.">
+                                Geen strenge drempels, wel behulpzame mede-piloten en gezellige groepsvluchten.
+                            </p>
+                        </div>
+
+                        <div class="bg-white rounded-3xl p-5 shadow-card border border-slate-100">
+                            <div class="w-10 h-10 rounded-2xl bg-[#E6F6FC] text-[#00A1DE] flex items-center justify-center text-lg mb-3">
+                                <i class="fa-solid fa-satellite-dish"></i>
+                            </div>
+                            <h3 class="font-black text-klm-navy mb-1" data-nl="vAMSYS & Pegasus ACARS" data-en="vAMSYS & Pegasus ACARS">vAMSYS & Pegasus ACARS</h3>
+                            <p class="text-sm text-slate-600" data-nl="Boek vluchten via vAMSYS, genereer je SimBrief-plan met één klik en registreer elke vlucht live met Pegasus." data-en="Book flights via vAMSYS, generate your SimBrief plan in one click, and log every flight live with Pegasus.">
+                                Boek vluchten via vAMSYS, genereer je SimBrief-plan met één klik en registreer elke vlucht live met Pegasus.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: vAMSYS Crew Center & Ready to Fly CTA Card -->
+                <div class="lg:col-span-6">
+                    <div class="bg-white rounded-[2.25rem] p-8 sm:p-10 shadow-card border-2 border-[#00A1DE]/20">
+                        <div class="inline-flex items-center gap-2 bg-klm-navy text-white text-xs font-extrabold px-4 py-1.5 rounded-full mb-5">
+                            <i class="fa-solid fa-tower-control text-[#00A1DE]"></i>
+                            <span>vAMSYS Pilot Portal &bull; Pegasus ACARS</span>
+                        </div>
+                        <h3 class="text-2xl sm:text-3xl font-black text-klm-navy mb-4"
+                            data-nl="Klaar voor vertrek vanaf Gate D?"
+                            data-en="Ready for departure from Gate D?">
+                            Klaar voor vertrek vanaf Gate D?
+                        </h3>
+                        <ul class="space-y-3.5 text-slate-700 font-semibold mb-8">
+                            <li class="flex items-center gap-3">
+                                <span class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-check"></i></span>
+                                <span data-nl="Volledig gratis lidmaatschap (non-profit)" data-en="Completely free membership (non-profit)">Volledig gratis lidmaatschap (non-profit)</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <span class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-check"></i></span>
+                                <span data-nl="Naadloze koppeling met vAMSYS, Pegasus ACARS & SimBrief" data-en="Seamless integration with vAMSYS, Pegasus ACARS & SimBrief">Naadloze koppeling met vAMSYS, Pegasus ACARS & SimBrief</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <span class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-check"></i></span>
+                                <span data-nl="Direct toegang tot KLM, Cityhopper én Martinair Cargo" data-en="Instant access to KLM, Cityhopper, and Martinair Cargo">Direct toegang tot KLM, Cityhopper én Martinair Cargo</span>
+                            </li>
+                        </ul>
+
+                        <button type="button" onclick="openJoinModal()" class="w-full flex items-center justify-center gap-3 bg-[#00A1DE] hover:bg-[#0082B4] text-white font-extrabold text-lg px-8 py-4 rounded-full shadow-pill transition-all duration-200 cursor-pointer">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span data-nl="Start Jouw Piloot Carrière" data-en="Start Your Pilot Career">Start Jouw Piloot Carrière</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         7. FOOTER (Blue vKLM Logo, vAMSYS & Subtle JR Sim Solutions Ownership)
+         ===================================================================== -->
+    <footer class="bg-white border-t border-slate-200/80 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-slate-100">
+                <!-- Brand Column with Blue Logo -->
+                <div class="md:col-span-5 space-y-4">
+                    <a href="#home" class="inline-block" aria-label="vKLM Virtual Airline">
+                        <svg class="h-14 w-auto" viewBox="0 0 340 135" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="vKLM Virtual Airline Blauw Logo">
+                            <rect x="165" y="4" width="10" height="24" fill="#00A1DE"/>
+                            <rect x="158" y="11" width="24" height="10" fill="#00A1DE"/>
+                            <circle cx="129" cy="36" r="12" fill="#00A1DE"/>
+                            <circle cx="156" cy="36" r="12" fill="#00A1DE"/>
+                            <circle cx="184" cy="36" r="12" fill="#00A1DE"/>
+                            <circle cx="211" cy="36" r="12" fill="#00A1DE"/>
+                            <rect x="126" y="51" width="88" height="10" rx="1" fill="#00A1DE"/>
+                            <text x="170" y="106" text-anchor="middle" fill="#00A1DE" font-family="Arial Black, Nunito, sans-serif" font-weight="900" font-size="54" letter-spacing="-1.5">vKLM</text>
+                            <text x="170" y="128" text-anchor="middle" fill="#00A1DE" font-family="Nunito, Arial, sans-serif" font-weight="700" font-size="16.5" letter-spacing="4.2">VIRTUAL AIRLINE</text>
+                        </svg>
+                    </a>
+                    <p class="text-slate-600 text-sm leading-relaxed max-w-md"
+                       data-nl="Nederlandse virtual airline voor flight simulator enthousiastelingen, draaiend op het vAMSYS-platform met Pegasus ACARS."
+                       data-en="Dutch virtual airline for flight simulator enthusiasts, powered by the vAMSYS platform and Pegasus ACARS.">
+                        Nederlandse virtual airline voor flight simulator enthousiastelingen, draaiend op het vAMSYS-platform met Pegasus ACARS.
+                    </p>
+                    <div class="inline-flex items-center gap-2 bg-[#F4FAFD] border border-[#00A1DE]/20 px-4 py-2 rounded-full text-xs font-extrabold text-klm-navy">
+                        <i class="fa-solid fa-satellite-dish text-[#00A1DE]"></i>
+                        <span>Powered by vAMSYS &amp; Pegasus ACARS</span>
+                    </div>
+                </div>
+
+                <!-- Navigation Column -->
+                <div class="md:col-span-3 space-y-3">
+                    <h3 class="font-black text-klm-navy text-base" data-nl="Navigatie" data-en="Navigation">Navigatie</h3>
+                    <ul class="space-y-2 text-sm font-bold text-slate-600">
+                        <li><a href="#home" onclick="showMainView('home')" class="hover:text-[#00A1DE] transition-colors" data-nl="Home" data-en="Home">Home</a></li>
+                        <li><a href="#operaties" onclick="showMainView('operaties')" class="hover:text-[#00A1DE] transition-colors" data-nl="Operaties" data-en="Operations">Operaties</a></li>
+                        <li><a href="#vloot" onclick="showMainView('vloot')" class="hover:text-[#00A1DE] transition-colors" data-nl="Vloot & Dienstregeling" data-en="Fleet & Timetable">Vloot & Dienstregeling</a></li>
+                        <li><a href="#over-ons" onclick="showMainView('over-ons')" class="hover:text-[#00A1DE] transition-colors" data-nl="Over Ons" data-en="About Us">Over Ons</a></li>
+                        <li><a href="/academy" class="hover:text-[#00A1DE] transition-colors" data-nl="Lesomgeving" data-en="Learning Environment">Lesomgeving</a></li>
+                    </ul>
+                </div>
+
+                <!-- Divisions Column -->
+                <div class="md:col-span-4 space-y-3">
+                    <h3 class="font-black text-klm-navy text-base" data-nl="Gesimuleerde Maatschappijen" data-en="Simulated Airlines">Gesimuleerde Maatschappijen</h3>
+                    <ul class="space-y-2 text-sm font-bold text-slate-600">
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-plane text-[#00A1DE]"></i> KLM Royal Dutch Airlines (KLM)</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-plane text-[#00A1DE]"></i> KLM Cityhopper (KLC)</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-plane text-[#00A1DE]"></i> Martinair Cargo (MPH)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Footer Copyright & Subtle Ownership Line (No duplicate disclaimer) -->
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 font-semibold">
+                <p>
+                    &copy; <span id="year"></span> vKLM Virtual Airline. <span data-nl="Alle rechten voorbehouden." data-en="All rights reserved.">Alle rechten voorbehouden.</span>
+                </p>
+                <div class="flex flex-col sm:flex-row items-center gap-2 sm:gap-5">
+                    <p data-nl="Eigendom van JR Sim Solutions • Systeem: vAMSYS & Pegasus ACARS" data-en="Owned by JR Sim Solutions • System: vAMSYS & Pegasus ACARS">
+                        Eigendom van JR Sim Solutions &bull; Systeem: vAMSYS &amp; Pegasus ACARS
+                    </p>
+                    <a href="/staff" class="inline-flex items-center gap-1.5 bg-[#F4FAFD] border border-[#00A1DE]/20 hover:bg-[#E6F6FC] px-3.5 py-1.5 rounded-full font-extrabold text-[#0082B4] transition-colors">
+                        <i class="fa-solid fa-user-shield"></i> <span data-nl="Staff login" data-en="Staff login">Staff login</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         8. INTERACTIVE PILOT REGISTRATION MODAL (Accessible, No alert())
+         ===================================================================== -->
+    <div id="join-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-klm-navy/60 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="bg-white rounded-[2rem] max-w-lg w-full p-6 sm:p-8 shadow-2xl relative animate-[fadeIn_0.2s_ease-out]">
+            <button type="button" onclick="closeJoinModal()" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-klm-navy flex items-center justify-center transition-colors cursor-pointer" aria-label="Sluiten">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div id="modal-form-container">
+                <div class="inline-flex items-center gap-2 bg-[#E6F6FC] text-[#00A1DE] font-extrabold text-xs px-3.5 py-1.5 rounded-full mb-3">
+                    <i class="fa-solid fa-id-badge"></i>
+                    <span>vAMSYS &bull; vKLM Crew Center</span>
+                </div>
+                <h2 id="modal-title" class="text-2xl sm:text-3xl font-black text-klm-navy mb-2"
+                    data-nl="Aanmelden als vKLM Piloot"
+                    data-en="Apply as a vKLM Pilot">
+                    Aanmelden als vKLM Piloot
+                </h2>
+                <p class="text-sm text-slate-600 mb-6"
+                   data-nl="Vul je gegevens in om jouw vAMSYS-pilotenaccount en toegang tot Pegasus ACARS aan te vragen. Gratis & vrijblijvend!"
+                   data-en="Fill in your details to request your vAMSYS pilot account and Pegasus ACARS access. Free & non-profit!">
+                    Vul je gegevens in om jouw vAMSYS-pilotenaccount en toegang tot Pegasus ACARS aan te vragen. Gratis & vrijblijvend!
+                </p>
+
+                <form id="pilot-form" onsubmit="handlePilotSubmit(event)" class="space-y-4">
+                    <div>
+                        <label for="pilot-name" class="block text-sm font-extrabold text-klm-navy mb-1" data-nl="Voor- en achternaam" data-en="Full Name">Voor- en achternaam</label>
+                        <input type="text" id="pilot-name" required placeholder="Jan de Vries" class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-[#00A1DE] outline-none font-semibold">
+                    </div>
+
+                    <div>
+                        <label for="pilot-email" class="block text-sm font-extrabold text-klm-navy mb-1" data-nl="E-mailadres" data-en="Email Address">E-mailadres</label>
+                        <input type="email" id="pilot-email" required placeholder="piloot@voorbeeld.nl" class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-[#00A1DE] outline-none font-semibold">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="pilot-sim" class="block text-sm font-extrabold text-klm-navy mb-1" data-nl="Favoriete Simulator" data-en="Primary Simulator">Favoriete Simulator</label>
+                            <select id="pilot-sim" class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-[#00A1DE] outline-none font-semibold bg-white">
+                                <option value="MSFS 2024">MSFS 2024</option>
+                                <option value="MSFS 2020">MSFS 2020</option>
+                                <option value="X-Plane 12">X-Plane 12</option>
+                                <option value="Prepar3D">Prepar3D</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="pilot-division" class="block text-sm font-extrabold text-klm-navy mb-1" data-nl="Voorkeursdivisie" data-en="Preferred Division">Voorkeursdivisie</label>
+                            <select id="pilot-division" class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-[#00A1DE] outline-none font-semibold bg-white">
+                                <option value="Alle / All">Alle Divisies</option>
+                                <option value="KLM">KLM Royal Dutch Airlines</option>
+                                <option value="Cityhopper">Cityhopper</option>
+                                <option value="Martinair">Martinair Cargo</option>
+                                <option value="Flight Academy">KLM Flight Academy</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="selected-flight-box" class="hidden bg-[#E6F6FC] text-[#0082B4] px-4 py-2.5 rounded-2xl text-xs font-extrabold">
+                        <i class="fa-solid fa-plane mr-1"></i> <span id="selected-flight-text"></span>
+                    </div>
+
+                    <button type="submit" class="w-full bg-[#00A1DE] hover:bg-[#0082B4] text-white font-extrabold text-base py-3.5 rounded-full shadow-pill transition-all cursor-pointer mt-2">
+                        <span data-nl="Aanmelding Versturen" data-en="Submit Application">Aanmelding Versturen</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Success Message Box (Replaces any browser alert) -->
+            <div id="modal-success-container" class="hidden text-center py-6 space-y-4">
+                <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <h3 class="text-2xl font-black text-klm-navy" data-nl="Welkom bij vKLM!" data-en="Welcome to vKLM!">Welkom bij vKLM!</h3>
+                <p id="success-summary" class="text-slate-600 text-sm leading-relaxed"></p>
+                <button type="button" onclick="closeJoinModal()" class="bg-[#00A1DE] text-white font-extrabold px-8 py-3 rounded-full hover:bg-[#0082B4] transition-colors cursor-pointer">
+                    <span data-nl="Sluiten" data-en="Close">Sluiten</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT: Fleet Data, Bilingual Switcher (NL/EN), Modal & Menu Logic
+         ===================================================================== -->
+    <script>
+        // Current active language ('nl' default)
+        let currentLang = 'nl';
+        let currentFleetFilter = 'all';
+
+        // Crisp Inline Brand SVGs matching the uploaded artwork
+        const brandSvgs = {
+            klm: `
+                <svg class="h-7 w-auto" viewBox="0 0 130 78" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="KLM Logo">
+                    <rect x="62" y="2" width="6" height="14" fill="#00A1DE"/>
+                    <rect x="58" y="6" width="14" height="6" fill="#00A1DE"/>
+                    <circle cx="40" cy="22" r="7" fill="#00A1DE"/>
+                    <circle cx="56" cy="22" r="7" fill="#00A1DE"/>
+                    <circle cx="74" cy="22" r="7" fill="#00A1DE"/>
+                    <circle cx="90" cy="22" r="7" fill="#00A1DE"/>
+                    <rect x="38" y="31" width="54" height="6" fill="#00A1DE"/>
+                    <text x="65" y="69" text-anchor="middle" fill="#00A1DE" font-family="Arial Black, Nunito, sans-serif" font-weight="900" font-size="35" letter-spacing="-1">KLM</text>
+                </svg>
+            `,
+            cityhopper: `
+                <svg class="h-7 w-auto" viewBox="0 0 285 78" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="KLM Cityhopper Logo">
+                    <rect x="47" y="2" width="6" height="14" fill="#4BA6DD"/>
+                    <rect x="43" y="6" width="14" height="6" fill="#4BA6DD"/>
+                    <circle cx="25" cy="22" r="7" fill="#4BA6DD"/>
+                    <circle cx="41" cy="22" r="7" fill="#4BA6DD"/>
+                    <circle cx="59" cy="22" r="7" fill="#4BA6DD"/>
+                    <circle cx="75" cy="22" r="7" fill="#4BA6DD"/>
+                    <rect x="23" y="31" width="54" height="6" fill="#4BA6DD"/>
+                    <text x="50" y="69" text-anchor="middle" fill="#4BA6DD" font-family="Arial Black, Nunito, sans-serif" font-weight="900" font-size="35" letter-spacing="-1">KLM</text>
+                    <text x="192" y="68" text-anchor="middle" fill="#4BA6DD" font-family="Nunito, Arial, sans-serif" font-weight="700" font-size="33">cityhopper</text>
+                </svg>
+            `,
+            martinair: `
+                <svg class="h-7 w-auto" viewBox="0 0 275 60" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Martinair Logo">
+                    <!-- Three Red Chevrons -->
+                    <path d="M26 7H39L19 30L39 53H26L6 30L26 7Z" fill="#E30613"/>
+                    <path d="M44 7H57L37 30H24L44 7Z" fill="#E30613"/>
+                    <path d="M62 7H75L55 30H42L62 7Z" fill="#E30613"/>
+                    <!-- Dark Navy Martinair Wordmark -->
+                    <text x="84" y="45" fill="#173058" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="39" letter-spacing="-0.8">Martinair</text>
+                </svg>
+            `,
+            academy: `
+                <svg class="h-9 w-auto" viewBox="0 0 165 98" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="KLM Flight Academy Logo">
+                    <rect x="79.5" y="2" width="6" height="14" fill="#00A1DE"/>
+                    <rect x="75.5" y="6" width="14" height="6" fill="#00A1DE"/>
+                    <circle cx="57" cy="21" r="6.5" fill="#00A1DE"/>
+                    <circle cx="73" cy="21" r="6.5" fill="#00A1DE"/>
+                    <circle cx="92" cy="21" r="6.5" fill="#00A1DE"/>
+                    <circle cx="108" cy="21" r="6.5" fill="#00A1DE"/>
+                    <rect x="55" y="30" width="55" height="6" fill="#00A1DE"/>
+                    <text x="82.5" y="66" text-anchor="middle" fill="#00A1DE" font-family="Arial Black, Nunito, sans-serif" font-weight="900" font-size="34" letter-spacing="-1">KLM</text>
+                    <text x="82.5" y="90" text-anchor="middle" fill="#00A1DE" font-family="Nunito, Arial, sans-serif" font-weight="700" font-size="20">Flight Academy</text>
+                </svg>
+            `
+        };
+
+        // Complete Fleet Database (18 aircraft across KLM, Cityhopper, Martinair, Flight Academy)
+        const fleetData = [
+            // --- KLM Royal Dutch Airlines (11) ---
+            {
+                name: 'Airbus A321-232NX',
+                icao: 'A21N',
+                division: 'klm',
+                divisionLabelNl: 'KLM',
+                divisionLabelEn: 'KLM',
+                haulNl: 'Korte & middellange afstand',
+                haulEn: 'Short & medium-haul',
+                regionNl: 'Europa & Middellandse Zee',
+                regionEn: 'Europe & Mediterranean',
+                hub: 'EHAM',
+                badgeColor: 'bg-[#00A1DE] text-white',
+                cardStyle: 'bg-[#F4FAFD] hover:bg-white border border-slate-200/80 hover:border-[#00A1DE]/40 hover:shadow-card'
+            },
+            {
+                name: 'Airbus A330-203',
+                icao: 'A332',
+                division: 'klm',
+                divisionLabelNl: 'KLM',
+                divisionLabelEn: 'KLM',
+                haulNl: 'Lange afstand (Widebody)',
+                haulEn: 'Long-haul (Widebody)',
+                regionNl: 'Noord-Amerika, Cariben & Midden-Oosten',
+                regionEn: 'North America, Caribbean & Middle East',
+                hub: 'EHAM',
+                badgeColor: 'bg-[#00A1DE] text-white',
+                cardStyle: 'bg-[#F4FAFD] hover:bg-white border border-slate-200/80 hover:border-[#00A1DE]/40 hover:shadow-card'
+            },
+            {
+                name: 'Airbus A330-303',
+                icao: 'A333',
+                division: 'klm',
+                divisionLabelNl: 'KLM',
+                divisionLabelEn: 'KLM',
+                haulNl: 'Lange afstand (Widebody)',
+                haulEn: 'Long-haul (Widebody)',
+                regionNl: 'Noord-Amerika & Afrika',
+                regionEn: 'North America & Africa',
+                hub: 'EHAM',
+                badgeColor: 'bg-[#00A1DE] text-white',
+                cardStyle: 'bg-[#F4FAFD] hover:bg-white border border-slate-200/80 hover:border-[#00A1DE]/40 hover:shadow-card'
+            },
+            {
+                name: 'Airbus A350-941',
+                icao: 'A359',
+                division: 'klm',
+                divisionLabelNl: 'KLM',
+                divisionLabelEn: 'KLM',
+                haulNl: 'Nieuwste generatie lange afstand',
+                haulEn: 'Next-gen long-haul flagship',
+                regionNl: 'Wereldwijde intercontinentale routes',
+                regionEn: 'Global intercontinental routes',
+                hub: 'EHAM',
+                badgeColor: 'bg-[#00A1DE] text-white',
+                cardStyle: 'bg-[#F4FAFD] hover:bg-white border border-slate-200/80 hover:border-[#00A1DE]/40 hover:shadow-card'
+            },
+            {
+                name: 'Boeing 737-7K2(WL)',
+                icao: 'B737',
+                division: 'klm',
+                divisionLabelNl: 'KLM',
+                divisionLabelEn: 'KLM',
+                haulNl: 'Korte & middellange afstand',
+                haulEn: 'Short & medium-haul',
+                regionNl: 'Europese bestemmingen',
+                regionEn: 'European destinations',
+                hub: 'EHAM',
+                badgeColor: 'bg-[#00A1DE] text-white',
+                cardStyle: 'bg-[#F4FAFD] hover:bg-white border border-slate-200/80 hover:border-[#00A1DE]/40 hover:shadow-card'
+            },
+            {
+                name: 'Boeing 737-8K2(WL)',
+                icao: 'B738',
+                division: 'klm',
+                divisionLabelNl: 'KLM',
+                divisionLabelEn: 'KLM',
+                haulNl: 'Korte & middellange afstand',
+                haulEn: 'Short & medium-haul',
+                regionNl: 'Geheel Europa & Noord-Afrika',
+                regionEn: 'All across Europe & North Africa',
+                hub: 'EHAM',
+                badgeColor: 'bg-[#00A1DE] text-white',
+                cardStyle: 'bg-[#F4FAFD] hover:bg-white border border-slate-200/80 hover:border-[#00A1DE]/40 hover:shadow-card'
+            },
+            {
+                name: 'Boeing 737-9K2(WL)',
+                icao: 'B739',
+                division: 'klm',
+                divisionLabelNl: 'KLM',
+                divisionLabelEn: 'KLM',
+                haulNl: 'Middellange afstand (Hoge capaciteit)',
+                haulEn: 'Medium-haul (High capacity)',
+                regionNl: 'Drukke Europese hoofdsteden',
+                regionEn: 'High-density European capitals',
+                hub: 'EHAM',
+                badgeColor: 'bg-[#00A1DE] text-white',
+                cardStyle: 'bg-[#F4FAFD] hover:bg-white border border-slate-200/80 hover:border-[#00A1DE]/40 hover:shadow-card'
+            },
+            {
+                name: 'Boeing 777-206ER',
+                icao: 'B772',
+                division: 'klm',
+                divisionLabelNl: 'KLM',
+                divisionLabelEn: 'KLM',
+                haulNl: 'Intercontinentaal (Long-haul)',
+                haulEn: 'Intercontinental (Long-haul)',
+                regionNl: 'Azië, Amerika & Afrika',
+                regionEn: 'Asia, Americas & Africa',
+                hub: 'EHAM',
+                badgeColor: 'bg-[#00A1DE] text-white',
+                cardStyle: 'bg-[#F4FAFD] hover:bg-white border border-slate-200/80 hover:border-[#00A1DE]/40 hover:shadow-card'
+            },
+            {
+                name: 'Boeing 777-306ER',
+                icao: 'B77W',
+                division: 'klm',
+                divisionLabelNl: 'KLM',
+                divisionLabelEn: 'KLM',
+                haulNl: 'Vlaggenschip lange afstand',
+                haulEn: 'Flagship long-haul airliner',
+                regionNl: 'Wereldwijde langeafstandsroutes',
+                regionEn: 'Worldwide long-haul trunk routes',
+                hub: 'EHAM',
+                badgeColor: 'bg-[#00A1DE] text-white',
+                cardStyle: 'bg-[#F4FAFD] hover:bg-white border border-slate-200/80 hover:border-[#00A1DE]/40 hover:shadow-card'
+            },
+            {
+                name: 'Boeing 787-9 Dreamliner',
+                icao: 'B789',
+                division: 'klm',
+                divisionLabelNl: 'KLM',
+                divisionLabelEn: 'KLM',
+                haulNl: 'Intercontinentale Dreamliner',
+                haulEn: 'Intercontinental Dreamliner',
+                regionNl: 'Noord- & Zuid-Amerika, Azië',
+                regionEn: 'North & South America, Asia',
+                hub: 'EHAM',
+                badgeColor: 'bg-[#00A1DE] text-white',
+                cardStyle: 'bg-[#F4FAFD] hover:bg-white border border-slate-200/80 hover:border-[#00A1DE]/40 hover:shadow-card'
+            },
+            {
+                name: 'Boeing 787-10 Dreamliner',
+                icao: 'B78X',
+                division: 'klm',
+                divisionLabelNl: 'KLM',
+                divisionLabelEn: 'KLM',
+                haulNl: 'Intercontinentale Dreamliner',
+                haulEn: 'Intercontinental Dreamliner',
+                regionNl: 'Amerika, Afrika & Midden-Oosten',
+                regionEn: 'Americas, Africa & Middle East',
+                hub: 'EHAM',
+                badgeColor: 'bg-[#00A1DE] text-white',
+                cardStyle: 'bg-[#F4FAFD] hover:bg-white border border-slate-200/80 hover:border-[#00A1DE]/40 hover:shadow-card'
+            },
+
+            // --- Cityhopper (3) - Explicitly states ONLY "Cityhopper" ---
+            {
+                name: 'Embraer E175STD',
+                icao: 'E75L',
+                division: 'cityhopper',
+                divisionLabelNl: 'Cityhopper',
+                divisionLabelEn: 'Cityhopper',
+                haulNl: 'Toestel van Cityhopper • Regionale jet',
+                haulEn: 'Cityhopper aircraft • Regional jet',
+                regionNl: 'VK, Scandinavië & Centraal-Europa',
+                regionEn: 'UK, Scandinavia & Central Europe',
+                hub: 'EHAM',
+                badgeColor: 'bg-[#4BA6DD] text-white',
+                cardStyle: 'bg-[#F4FAFD] hover:bg-white border border-slate-200/80 hover:border-[#4BA6DD]/50 hover:shadow-card'
+            },
+            {
+                name: 'Embraer E190STD',
+                icao: 'E190',
+                division: 'cityhopper',
+                divisionLabelNl: 'Cityhopper',
+                divisionLabelEn: 'Cityhopper',
+                haulNl: 'Toestel van Cityhopper • Europese feeder',
+                haulEn: 'Cityhopper aircraft • European feeder',
+                regionNl: 'Europese regio- en hubvluchten',
+                regionEn: 'European regional & hub feeder routes',
+                hub: 'EHAM',
+                badgeColor: 'bg-[#4BA6DD] text-white',
+                cardStyle: 'bg-[#F4FAFD] hover:bg-white border border-slate-200/80 hover:border-[#4BA6DD]/50 hover:shadow-card'
+            },
+            {
+                name: 'Embraer E195-E2',
+                icao: 'E295',
+                division: 'cityhopper',
+                divisionLabelNl: 'Cityhopper',
+                divisionLabelEn: 'Cityhopper',
+                haulNl: 'Toestel van Cityhopper • Nieuwste generatie',
+                haulEn: 'Cityhopper aircraft • Next-generation jet',
+                regionNl: 'Europese bestemmingen vanuit EHAM',
+                regionEn: 'European destinations from EHAM',
+                hub: 'EHAM',
+                badgeColor: 'bg-[#4BA6DD] text-white',
+                cardStyle: 'bg-[#F4FAFD] hover:bg-white border border-slate-200/80 hover:border-[#4BA6DD]/50 hover:shadow-card'
+            },
+
+            // --- Martinair Cargo (2) - Red Glow + Martinair Label & Logo ---
+            {
+                name: 'Boeing 747-400ERF',
+                icao: 'B744',
+                division: 'martinair',
+                divisionLabelNl: 'Martinair',
+                divisionLabelEn: 'Martinair',
+                haulNl: 'Geopereerd door Martinair • Vrachtvervoer (ERF)',
+                haulEn: 'Operated by Martinair • Heavy freighter (ERF)',
+                regionNl: 'Amerika, Afrika & Azië Cargo',
+                regionEn: 'Americas, Africa & Asia Cargo',
+                hub: 'EHAM',
+                badgeColor: 'bg-[#E30613] text-white',
+                cardStyle: 'bg-white border-2 border-[#E30613]/40 shadow-martinair-glow'
+            },
+            {
+                name: 'Boeing 747-400(BCF)',
+                icao: 'B744',
+                division: 'martinair',
+                divisionLabelNl: 'Martinair',
+                divisionLabelEn: 'Martinair',
+                haulNl: 'Geopereerd door Martinair • Vrachtvervoer (BCF)',
+                haulEn: 'Operated by Martinair • Heavy freighter (BCF)',
+                regionNl: 'Wereldwijde vrachtnetwerken',
+                regionEn: 'Global cargo networks',
+                hub: 'EHAM',
+                badgeColor: 'bg-[#E30613] text-white',
+                cardStyle: 'bg-white border-2 border-[#E30613]/40 shadow-martinair-glow'
+            },
+
+            // --- KLM Flight Academy (2) - Blue Border + "Flight Academy" Flag & Logo ---
+            {
+                name: 'Diamond DA40 NG',
+                icao: 'DA40',
+                division: 'academy',
+                divisionLabelNl: 'Flight Academy',
+                divisionLabelEn: 'Flight Academy',
+                haulNl: 'Lesvliegtuig • KLM Flight Academy (SEP)',
+                haulEn: 'Training aircraft • KLM Flight Academy (SEP)',
+                regionNl: 'VFR & Basis Vliegopleiding (Eelde)',
+                regionEn: 'VFR & Basic Flight Training (Eelde)',
+                hub: 'EHGG',
+                badgeColor: 'bg-[#00A1DE] text-white',
+                cardStyle: 'bg-white border-2 border-[#00A1DE] shadow-card'
+            },
+            {
+                name: 'Diamond DA42 NG',
+                icao: 'DA42',
+                division: 'academy',
+                divisionLabelNl: 'Flight Academy',
+                divisionLabelEn: 'Flight Academy',
+                haulNl: 'Lesvliegtuig • KLM Flight Academy (MEP/IR)',
+                haulEn: 'Training aircraft • KLM Flight Academy (MEP/IR)',
+                regionNl: 'Multi-Engine & Instrument Rating (Eelde)',
+                regionEn: 'Multi-Engine & Instrument Rating (Eelde)',
+                hub: 'EHGG',
+                badgeColor: 'bg-[#00A1DE] text-white',
+                cardStyle: 'bg-white border-2 border-[#00A1DE] shadow-card'
+            }
+        ];
+
+        // Render Fleet Cards
+        function renderFleet(filter = 'all') {
+            const grid = document.getElementById('fleet-grid');
+            if (!grid) return;
+
+            const filtered = filter === 'all'
+                ? fleetData
+                : fleetData.filter(item => item.division === filter);
+
+            grid.innerHTML = filtered.map(aircraft => `
+                <div class="${aircraft.cardStyle} rounded-3xl p-6 transition-all duration-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="${aircraft.badgeColor} inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full">
+                                ${aircraft.division === 'academy' ? '<i class="fa-solid fa-flag text-[10px]"></i>' : ''}
+                                ${currentLang === 'nl' ? aircraft.divisionLabelNl : aircraft.divisionLabelEn}
+                            </span>
+                            <span class="bg-white text-klm-navy border border-slate-200 text-xs font-black px-3 py-1 rounded-full">
+                                ICAO: ${aircraft.icao}
+                            </span>
+                        </div>
+
+                        <!-- Brand SVG Logo on Card -->
+                        <div class="mb-3 min-h-[2.25rem] flex items-center">
+                            ${brandSvgs[aircraft.division] || ''}
+                        </div>
+
+                        <h3 class="text-xl font-black text-klm-navy mb-1.5">${aircraft.name}</h3>
+                        <p class="text-sm font-semibold text-slate-600 mb-4">
+                            ${currentLang === 'nl' ? aircraft.haulNl : aircraft.haulEn}
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-200/70 flex items-center justify-between text-xs font-extrabold text-slate-600 gap-2">
+                        <span><i class="fa-solid fa-route text-[#00A1DE] mr-1"></i> ${currentLang === 'nl' ? aircraft.regionNl : aircraft.regionEn}</span>
+                        <span class="text-[#0082B4] shrink-0">${aircraft.hub}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Filter Fleet Handler
+        function filterFleet(category) {
+            currentFleetFilter = category;
+            document.querySelectorAll('.fleet-filter-btn').forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.className = 'fleet-filter-btn inline-flex items-center gap-2 bg-[#00A1DE] text-white font-extrabold text-sm px-4 py-2.5 rounded-full transition-all cursor-pointer shadow-sm';
+                } else {
+                    const hoverBg = btn.dataset.filter === 'martinair' ? 'hover:bg-red-50' : 'hover:bg-[#E6F6FC]';
+                    btn.className = `fleet-filter-btn inline-flex items-center gap-2 bg-[#F4FAFD] text-klm-navy ${hoverBg} font-extrabold text-sm px-4 py-2.5 rounded-full transition-all cursor-pointer`;
+                }
+            });
+            renderFleet(category);
+        }
+
+        // Update Disclaimer Content Based on Active Language (NL / EN)
+        function updateDisclaimerLanguage(lang) {
+            const badge = document.getElementById('disclaimer-badge');
+            const topBody = document.getElementById('disclaimer-body');
+
+            const dutchHtml = `
+                <strong class="text-klm-navy">Disclaimer:</strong> vKLM is een non-profit organisatie welke de operaties van KLM Royal Dutch Airlines, KLM Cityhopper en Martinair Cargo simuleert in flight simulator. Wij zijn niet verbonden met KLM en dochter maatschappijen. Mocht u KLM nodig hebben klik dan
+                <a href="https://www.klm.com/" target="_blank" rel="noopener noreferrer" class="font-extrabold text-[#0082B4] underline decoration-2 underline-offset-2 hover:text-[#00A1DE] transition-colors">hier</a>.
+            `;
+
+            const englishHtml = `
+                <strong class="text-klm-navy">Disclaimer:</strong> vKLM is a non-profit organization that simulates the operations of KLM Royal Dutch Airlines, KLM Cityhopper, and Martinair Cargo in flight simulators. We are not affiliated with KLM or its subsidiaries. If you need KLM, please click
+                <a href="https://www.klm.com/" target="_blank" rel="noopener noreferrer" class="font-extrabold text-[#0082B4] underline decoration-2 underline-offset-2 hover:text-[#00A1DE] transition-colors">here</a>.
+            `;
+
+            if (badge) {
+                badge.textContent = lang === 'nl' ? 'Belangrijke Melding' : 'Important Notice';
+            }
+            if (topBody) {
+                topBody.innerHTML = lang === 'nl' ? dutchHtml : englishHtml;
+            }
+        }
+
+        // Language Switcher (NL / EN) - the choice is shared with the Lesomgeving and Staff pages
+        function setLanguage(lang) {
+            currentLang = lang;
+            try { localStorage.setItem('vklm_lang', lang); } catch (e) {}
+            document.documentElement.lang = lang;
+
+            const btnNl = document.getElementById('btn-lang-nl');
+            const btnEn = document.getElementById('btn-lang-en');
+
+            if (lang === 'nl') {
+                btnNl.className = 'px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-white text-[#00A1DE] shadow-sm transition-all cursor-pointer';
+                btnNl.setAttribute('aria-pressed', 'true');
+                btnEn.className = 'px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold text-white hover:bg-white/15 transition-all cursor-pointer';
+                btnEn.setAttribute('aria-pressed', 'false');
+            } else {
+                btnEn.className = 'px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-white text-[#00A1DE] shadow-sm transition-all cursor-pointer';
+                btnEn.setAttribute('aria-pressed', 'true');
+                btnNl.className = 'px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold text-white hover:bg-white/15 transition-all cursor-pointer';
+                btnNl.setAttribute('aria-pressed', 'false');
+            }
+
+            // Update all elements with data-nl / data-en attributes
+            document.querySelectorAll('[data-nl][data-en]').forEach(el => {
+                el.textContent = el.getAttribute(`data-${lang}`);
+            });
+
+            // Sync disclaimer & fleet cards to selected language
+            updateDisclaimerLanguage(lang);
+            renderFleet(currentFleetFilter);
+        }
+
+        // Mobile Menu Controls
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const btn = document.getElementById('mobile-menu-btn');
+            const icon = document.getElementById('mobile-menu-icon');
+            const isHidden = menu.classList.contains('hidden');
+
+            if (isHidden) {
+                menu.classList.remove('hidden');
+                btn.setAttribute('aria-expanded', 'true');
+                icon.classList.replace('fa-bars', 'fa-xmark');
+            } else {
+                menu.classList.add('hidden');
+                btn.setAttribute('aria-expanded', 'false');
+                icon.classList.replace('fa-xmark', 'fa-bars');
+            }
+        }
+
+        function closeMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const btn = document.getElementById('mobile-menu-btn');
+            const icon = document.getElementById('mobile-menu-icon');
+            menu.classList.add('hidden');
+            btn.setAttribute('aria-expanded', 'false');
+            icon.classList.replace('fa-xmark', 'fa-bars');
+        }
+
+        // Pilot Modal Controls
+        function openJoinModal(selectedFlight = '') {
+            const modal = document.getElementById('join-modal');
+            const formContainer = document.getElementById('modal-form-container');
+            const successContainer = document.getElementById('modal-success-container');
+            const flightBox = document.getElementById('selected-flight-box');
+            const flightText = document.getElementById('selected-flight-text');
+
+            formContainer.classList.remove('hidden');
+            successContainer.classList.add('hidden');
+
+            if (selectedFlight) {
+                flightBox.classList.remove('hidden');
+                flightText.textContent = currentLang === 'nl'
+                    ? `Geselecteerde eerste vlucht: ${selectedFlight}`
+                    : `Selected first flight: ${selectedFlight}`;
+            } else {
+                flightBox.classList.add('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeJoinModal() {
+            const modal = document.getElementById('join-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handlePilotSubmit(event) {
+            event.preventDefault();
+            const name = document.getElementById('pilot-name').value.trim();
+            const sim = document.getElementById('pilot-sim').value;
+            const randomCallsign = 'KLM' + Math.floor(100 + Math.random() * 899);
+
+            const summary = document.getElementById('success-summary');
+            if (currentLang === 'nl') {
+                summary.textContent = `Bedankt ${name}! Jouw aanvraag voor ${sim} is ontvangen. Je kunt nu inloggen op het vAMSYS Crew Center en Pegasus ACARS koppelen met je voorlopige callsign ${randomCallsign}.`;
+            } else {
+                summary.textContent = `Thank you ${name}! Your application for ${sim} has been received. You can now log in to the vAMSYS Crew Center and connect Pegasus ACARS using your provisional callsign ${randomCallsign}.`;
+            }
+
+            document.getElementById('modal-form-container').classList.add('hidden');
+            document.getElementById('modal-success-container').classList.remove('hidden');
+            document.getElementById('pilot-form').reset();
+        }
+
+        // The Lesomgeving (learning environment) is its own page now
+        function showAcademyView() { window.location.href = '/academy'; }
+        function showMainView(targetSectionId = 'home') {
+            if (targetSectionId === 'home') { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+            const targetEl = document.getElementById(targetSectionId);
+            if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Close modal on Escape key or backdrop click
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeJoinModal();
+        });
+        document.getElementById('join-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'join-modal') closeJoinModal();
+        });
+
+        // Initialize on load
+        document.getElementById('year').textContent = new Date().getFullYear();
+        updateDisclaimerLanguage('nl');
+        renderFleet('all');
+        try { if (localStorage.getItem('vklm_lang') === 'en') setLanguage('en'); } catch (e) {}
+    </script>
+</body>
+</html>

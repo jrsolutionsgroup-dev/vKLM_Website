@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo login | vKLM</title>
+  <script src="https://cdn.tailwindcss.com"></script><script src="/assets/tw-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/assets/academy.css">
+</head>
+<body class="antialiased">
+  <main class="max-w-3xl mx-auto px-4 py-12">
+    <div class="bg-white rounded-[2.25rem] p-8 sm:p-10 shadow-card border-2 border-amber-300">
+      <span class="inline-flex items-center gap-2 bg-amber-100 text-amber-900 font-extrabold text-xs px-3 py-1 rounded-full mb-3"><i class="fa-solid fa-flask"></i> DEMO_MODE=true</span>
+      <h1 class="text-3xl font-black text-klm-navy mb-2">Demo login</h1>
+      <p class="text-slate-600 font-semibold mb-6">Discord wordt gesimuleerd. Kies een testaccount om de lesomgeving en het staff-scherm te bekijken met de rechten van die rol. In productie (DEMO_MODE=false) log je hier in met je echte Discord-account.</p>
+      <div id="list" class="space-y-3"></div>
+    </div>
+  </main>
+  <script>
+    const next = new URLSearchParams(location.search).get('next') || '/academy';
+    const labels = { exec: 'Executive Staff', academy: 'Academy', se: 'Single Engine Rating', me: 'Multi Engine Rating', tr: 'Type Rating' };
+    fetch('/api/demo/members').then(r => r.json()).then(list => {
+      document.getElementById('list').innerHTML = list.map(m => `
+        <button data-id="${m.id}" class="w-full flex items-center gap-4 text-left bg-klm-surface hover:bg-klm-light border-2 border-transparent hover:border-[#00A1DE] rounded-2xl p-4 transition-all cursor-pointer">
+          <img src="${m.avatar}" class="w-12 h-12 rounded-full" alt="">
+          <span class="flex-1"><span class="block font-black text-klm-navy">${m.displayName}</span>
+          <span class="flex flex-wrap gap-1.5 mt-1">${m.roles.length ? m.roles.map(r => `<span class="bg-white text-[#0082B4] text-xs font-extrabold px-2.5 py-0.5 rounded-full border border-slate-200">${labels[r]}</span>`).join('') : '<span class="text-xs font-bold text-slate-400">Geen academy-rol</span>'}</span></span>
+          <i class="fa-solid fa-arrow-right-to-bracket text-[#00A1DE] text-xl"></i></button>`).join('');
+      document.querySelectorAll('[data-id]').forEach(b => b.onclick = async () => {
+        const r = await fetch('/auth/demo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: b.dataset.id, next }) });
+        const d = await r.json(); location.href = d.next || '/academy';
+      });
+    });
+  </script>
+</body>
+</html>

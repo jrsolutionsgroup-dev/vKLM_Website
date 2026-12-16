@@ -1,0 +1,19 @@
+{
+  "name": "vklm-website-academy",
+  "version": "1.0.0",
+  "description": "vKLM Virtual Airline website with the vKLM Flight Academy learning environment and staff backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node -e \"require('./lib/courses').load().forEach(c=>console.log(c.id, c.modules.length+' modules', c.questions.length+' questions'))\""
+  },
+  "dependencies": {
+    "cookie-session": "^2.1.1",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.3"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}

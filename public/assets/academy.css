@@ -1,0 +1,40 @@
+body { font-family: 'Nunito', sans-serif; background-color: #F4FAFD; color: #0B2545; }
+*:focus-visible { outline: 3px solid #00A1DE; outline-offset: 3px; }
+[x-cloak], .hidden-force { display: none !important; }
+.fade-in { animation: fadeIn .25s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Theory content */
+.prose-vklm p { margin: 0 0 .85rem; line-height: 1.7; }
+.prose-vklm ul { list-style: none; padding: 0; margin: 0 0 .85rem; }
+.prose-vklm ul li { position: relative; padding-left: 1.4rem; margin-bottom: .45rem; line-height: 1.6; }
+.prose-vklm ul li::before { content: ''; position: absolute; left: .2rem; top: .6rem; width: .5rem; height: .5rem; border-radius: 9999px; background: #00A1DE; }
+.prose-vklm b, .prose-vklm strong { color: #0B2545; font-weight: 800; }
+
+/* Flip cards */
+.flip { perspective: 1000px; cursor: pointer; }
+.flip-inner { position: relative; width: 100%; height: 100%; transition: transform .5s; transform-style: preserve-3d; }
+.flip.flipped .flip-inner { transform: rotateY(180deg); }
+.flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 1.5rem; display: flex; align-items: center; justify-content: center; text-align: center; padding: 1rem 1.1rem; }
+.flip-back { transform: rotateY(180deg); }
+
+/* Score ring */
+.ring-track { stroke: #E6F6FC; }
+.ring-value { transition: stroke-dashoffset 1s ease-out; }
+
+/* Tables */
+.tbl { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.tbl th { background: #00A1DE; color: #fff; text-align: left; font-weight: 800; padding: .6rem .8rem; }
+.tbl td { padding: .55rem .8rem; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+.tbl tr:nth-child(even) td { background: #F4FAFD; }
+
+/* Quiz options */
+.opt { transition: all .15s; }
+.opt:hover { border-color: #00A1DE; }
+.opt.selected { border-color: #00A1DE; background: #E6F6FC; box-shadow: 0 0 0 3px rgba(0,161,222,.15); }
+.opt.correct { border-color: #10b981; background: #ecfdf5; }
+.opt.wrong { border-color: #ef4444; background: #fef2f2; }
+
+@media print { header, .no-print { display: none !important; } }
