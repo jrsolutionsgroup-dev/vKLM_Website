@@ -4,14 +4,14 @@
 
   const DICT = {
     nl: {
-      operations: 'Operaties', fleet: 'Vloot', schedule: 'Rooster', about: 'Over Ons', learning: 'Lesomgeving', staff: 'Staff',
+      operations: 'Operaties', fleet: 'Vloot', schedule: 'Rooster', live: 'Live', about: 'Over Ons', learning: 'Lesomgeving', staff: 'Staff',
       login: 'Inloggen met Discord', logout: 'Uitloggen', loading: 'Laden...', back: 'Terug', next: 'Volgende', previous: 'Vorige',
       close: 'Sluiten', cancel: 'Annuleren', confirm: 'Bevestigen', save: 'Opslaan', saved: 'Opgeslagen', error: 'Er ging iets mis',
       demoBanner: 'DEMO-MODUS: Discord wordt gesimuleerd. Zet DEMO_MODE=false in .env voor de echte Discord-koppeling.',
       roles: { exec: 'Executive Staff', academy: 'Academy Management', sfi: 'Senior Flight Instructor', fi: 'Flight Instructor', se: 'Single Engine Rating', me: 'Multi Engine Rating', tr: 'Type Rating' },
     },
     en: {
-      operations: 'Operations', fleet: 'Fleet', schedule: 'Schedule', about: 'About Us', learning: 'Learning Environment', staff: 'Staff',
+      operations: 'Operations', fleet: 'Fleet', schedule: 'Schedule', live: 'Live', about: 'About Us', learning: 'Learning Environment', staff: 'Staff',
       login: 'Log in with Discord', logout: 'Log out', loading: 'Loading...', back: 'Back', next: 'Next', previous: 'Previous',
       close: 'Close', cancel: 'Cancel', confirm: 'Confirm', save: 'Save', saved: 'Saved', error: 'Something went wrong',
       demoBanner: 'DEMO MODE: Discord is simulated. Set DEMO_MODE=false in .env for the real Discord connection.',
@@ -95,7 +95,7 @@
     },
 
     header(active) {
-      const nav = [['/#operaties', 'operations'], ['/#vloot', 'fleet'], ['/#rooster', 'schedule'], ['/#over-ons', 'about']];
+      const nav = [['/#live', 'live'], ['/#operaties', 'operations'], ['/#vloot', 'fleet'], ['/#over-ons', 'about']];
       const me = V.me;
       const userBox = me ? `
         <div class="relative" id="user-menu-wrap">

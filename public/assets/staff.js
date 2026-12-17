@@ -63,7 +63,7 @@
     loginText: 'Log in met Discord. Alleen Executive Staff, Academy Management, Senior Flight Instructors en Flight Instructors krijgen toegang tot dit scherm.',
     deniedText: 'Je account heeft geen staff-rol (Executive Staff, Academy Management, Senior Flight Instructor of Flight Instructor) in de vKLM Discord-server.',
     tabs: { overview: 'Overzicht', students: 'Studenten', applications: 'Aanmeldingen', questions: 'Vragen', agenda: 'Agenda', team: 'Team', add: 'Lid toevoegen', website: 'Website', admin: 'Beheer' },
-    ws: { title: 'Airline staff op de homepage', text: 'Deze mensen staan op de homepage van vKLM, per afdeling en in deze volgorde. Vul bij een Discord-ID in om automatisch de Discord-foto te tonen (rechtsklik op het lid in Discord, "Gebruikers-ID kopiëren").', name: 'Naam', position: 'Functie', department: 'Afdeling', callsign: 'Callsign (optioneel)', discordId: 'Discord-ID (optioneel)', add: 'Persoon toevoegen', saved: 'Opgeslagen: de homepage is bijgewerkt', empty: 'Nog niemand toegevoegd. Klik op "Persoon toevoegen".', up: 'Omhoog', down: 'Omlaag', remove: 'Verwijderen', view: 'Bekijk de homepage', vTitle: 'vAMSYS: live vluchten en statistieken', vText: 'De live kaart en de statistieken op de homepage komen uit vAMSYS. De koppeling stel je in met de Cloudflare Secrets VAMSYS_CLIENT_ID en VAMSYS_CLIENT_SECRET (zie de handleiding).', need: 'Naam en functie zijn verplicht.' },
+    ws: { title: 'Airline staff op de homepage', text: 'Deze mensen staan op de homepage van vKLM, in drie kolommen en in deze volgorde. Flight Instructors staan alleen in de lesomgeving. Vul bij een Discord-ID in om automatisch de Discord-foto te tonen (rechtsklik op het lid in Discord, "Gebruikers-ID kopiëren").', name: 'Naam', position: 'Functie', department: 'Afdeling', callsign: 'Callsign (optioneel)', discordId: 'Discord-ID (optioneel)', add: 'Persoon toevoegen', saved: 'Opgeslagen: de homepage is bijgewerkt', empty: 'Nog niemand in deze kolom.', up: 'Omhoog', down: 'Omlaag', remove: 'Verwijderen', hide: 'Verbergen op de homepage', show: 'Weer tonen op de homepage', hiddenChip: 'Verborgen', confirmDel: 'Weet je zeker dat je {name} wilt verwijderen?', dirty: 'Niet-opgeslagen wijzigingen', column: 'Kolom', view: 'Bekijk de homepage', vTitle: 'vAMSYS: live vluchten en statistieken', vText: 'De live kaart en de statistieken op de homepage komen uit vAMSYS. De koppeling stel je in met de Cloudflare Secrets VAMSYS_CLIENT_ID en VAMSYS_CLIENT_SECRET (zie de handleiding).', need: 'Naam en functie zijn verplicht.' },
     myStudents: 'Mijn studenten (mentor)', noMentees: 'Je bent nog geen mentor van studenten.', pendingApps: 'Nieuwe aanmeldingen', openQuestions: 'Open vragen', requests: 'Sessie-aanvragen', thisWeek: 'Sessies deze week',
     mentor: 'Mentor', noMentor: 'Geen mentor', setMentor: 'Mentor koppelen', mentorHelp: 'De mentor is het vaste aanspreekpunt van de student en ziet diens vragen als eerste.',
     unlock: 'Opleidingen openzetten', unlockHelp: 'Normaal begint iedereen met de Single Engine Rating. Zet hier een latere opleiding open, zodat de student zich daarvoor kan aanmelden.',
@@ -86,7 +86,7 @@
     loginText: 'Log in with Discord. Only Executive Staff, Academy Management, Senior Flight Instructors and Flight Instructors can open this screen.',
     deniedText: 'Your account does not have a staff role (Executive Staff, Academy Management, Senior Flight Instructor or Flight Instructor) in the vKLM Discord server.',
     tabs: { overview: 'Overview', students: 'Students', applications: 'Applications', questions: 'Questions', agenda: 'Agenda', team: 'Team', add: 'Add member', website: 'Website', admin: 'Administration' },
-    ws: { title: 'Airline staff on the homepage', text: 'These people are shown on the vKLM homepage, per department and in this order. Add a Discord ID to show their Discord picture automatically (right-click the member in Discord, "Copy User ID").', name: 'Name', position: 'Position', department: 'Department', callsign: 'Callsign (optional)', discordId: 'Discord ID (optional)', add: 'Add person', saved: 'Saved: the homepage has been updated', empty: 'Nobody added yet. Click "Add person".', up: 'Up', down: 'Down', remove: 'Remove', view: 'View the homepage', vTitle: 'vAMSYS: live flights and statistics', vText: 'The live map and the statistics on the homepage come from vAMSYS. Set up the connection with the Cloudflare Secrets VAMSYS_CLIENT_ID and VAMSYS_CLIENT_SECRET (see the manual).', need: 'Name and position are required.' },
+    ws: { title: 'Airline staff on the homepage', text: 'These people are shown on the vKLM homepage, in three columns and in this order. Flight Instructors are only shown in the academy. Add a Discord ID to show their Discord picture automatically (right-click the member in Discord, "Copy User ID").', name: 'Name', position: 'Position', department: 'Department', callsign: 'Callsign (optional)', discordId: 'Discord ID (optional)', add: 'Add person', saved: 'Saved: the homepage has been updated', empty: 'Nobody in this column yet.', up: 'Up', down: 'Down', remove: 'Remove', hide: 'Hide on the homepage', show: 'Show on the homepage again', hiddenChip: 'Hidden', confirmDel: 'Are you sure you want to remove {name}?', dirty: 'Unsaved changes', column: 'Column', view: 'View the homepage', vTitle: 'vAMSYS: live flights and statistics', vText: 'The live map and the statistics on the homepage come from vAMSYS. Set up the connection with the Cloudflare Secrets VAMSYS_CLIENT_ID and VAMSYS_CLIENT_SECRET (see the manual).', need: 'Name and position are required.' },
     myStudents: 'My students (mentor)', noMentees: 'You are not a mentor of any students yet.', pendingApps: 'New applications', openQuestions: 'Open questions', requests: 'Session requests', thisWeek: 'Sessions this week',
     mentor: 'Mentor', noMentor: 'No mentor', setMentor: 'Link mentor', mentorHelp: 'The mentor is the student\'s point of contact and sees their questions first.',
     unlock: 'Open programmes', unlockHelp: 'Normally everyone starts with the Single Engine Rating. Open a later programme here so the student can apply for it.',
@@ -574,26 +574,37 @@
   async function viewWebsite(view) {
     const d = await V.api('/api/admin/airline-staff');
     if (!view.isConnected) return; // the user already went to another tab
-    let rows = d.staff.map(x => ({ ...x }));
-    const inp = (i, k, ph, cls = '') => `<input data-i="${i}" data-k="${k}" value="${esc(rows[i][k] || '')}" placeholder="${esc(ph)}" aria-label="${esc(ph)}" class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 focus:border-[#00A1DE] outline-none font-bold text-sm ${cls}">`;
+    let rows = d.staff.map(x => ({ ...x })), dirty = false;
+    const depName = dep => esc(V.lang === 'en' ? dep.en : dep.nl);
+    const inp = (i, k, ph, cls = '') => `<input data-i="${i}" data-k="${k}" value="${esc(rows[i][k] || '')}" placeholder="${esc(ph)}" aria-label="${esc(ph)}" class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 focus:border-[#00A1DE] outline-none font-bold text-sm bg-white ${cls}">`;
+    const iconBtn = (attr, icon, title, cls = '') => `<button type="button" ${attr} title="${esc(title)}" aria-label="${esc(title)}" class="w-9 h-9 rounded-full bg-white hover:bg-[#E6F6FC] ${cls}"><i class="fa-solid ${icon}"></i></button>`;
+    const setDirty = v => { dirty = v; const el = view.querySelector('#ws-dirty'); if (el) el.classList.toggle('hidden', !v); };
+    const row = i => {
+      const r = rows[i], same = rows.map((x, j) => j).filter(j => rows[j].department === r.department), pos = same.indexOf(i);
+      return `<div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center rounded-2xl p-3 ${r.hidden ? 'bg-slate-100 opacity-60' : 'bg-klm-surface'}">
+        <div class="md:col-span-3">${inp(i, 'name', t('ws.name'))}</div>
+        <div class="md:col-span-3">${inp(i, 'position', t('ws.position'))}</div>
+        <div class="md:col-span-2"><select data-i="${i}" data-k="department" aria-label="${t('ws.column')}" class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 font-bold text-sm bg-white">${d.departments.map(dep => `<option value="${dep.id}" ${r.department === dep.id ? 'selected' : ''}>${depName(dep)}</option>`).join('')}</select></div>
+        <div class="md:col-span-1">${inp(i, 'callsign', t('ws.callsign'), 'uppercase')}</div>
+        <div class="md:col-span-1">${inp(i, 'discordId', t('ws.discordId'))}</div>
+        <div class="md:col-span-2 flex justify-end items-center gap-1 flex-wrap">${r.hidden ? `<span class="text-[11px] font-extrabold bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full mr-1">${t('ws.hiddenChip')}</span>` : ''}
+          ${iconBtn(`data-move="${i}" data-dir="-1"`, 'fa-arrow-up', t('ws.up'), pos > 0 ? '' : 'opacity-30 pointer-events-none')}
+          ${iconBtn(`data-move="${i}" data-dir="1"`, 'fa-arrow-down', t('ws.down'), pos < same.length - 1 ? '' : 'opacity-30 pointer-events-none')}
+          ${iconBtn(`data-hide="${i}"`, r.hidden ? 'fa-eye' : 'fa-eye-slash', r.hidden ? t('ws.show') : t('ws.hide'))}
+          ${iconBtn(`data-del="${i}"`, 'fa-trash', t('ws.remove'), 'text-red-600 hover:!bg-red-50')}</div></div>`;
+    };
     const draw = () => {
-      view.querySelector('#ws-rows').innerHTML = rows.length ? rows.map((r, i) => `<div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center bg-klm-surface rounded-2xl p-3">
-          <div class="md:col-span-3">${inp(i, 'name', t('ws.name'))}</div>
-          <div class="md:col-span-3">${inp(i, 'position', t('ws.position'))}</div>
-          <div class="md:col-span-2"><select data-i="${i}" data-k="department" aria-label="${t('ws.department')}" class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 font-bold text-sm bg-white">${d.departments.map(dep => `<option value="${dep.id}" ${r.department === dep.id ? 'selected' : ''}>${esc(V.lang === 'en' ? dep.en : dep.nl)}</option>`).join('')}</select></div>
-          <div class="md:col-span-1">${inp(i, 'callsign', t('ws.callsign'), 'uppercase')}</div>
-          <div class="md:col-span-2">${inp(i, 'discordId', t('ws.discordId'))}</div>
-          <div class="md:col-span-1 flex justify-end gap-1">
-            <button type="button" data-move="${i}" data-dir="-1" title="${t('ws.up')}" aria-label="${t('ws.up')}" class="w-9 h-9 rounded-full bg-white hover:bg-[#E6F6FC] ${i ? '' : 'opacity-30 pointer-events-none'}"><i class="fa-solid fa-arrow-up"></i></button>
-            <button type="button" data-move="${i}" data-dir="1" title="${t('ws.down')}" aria-label="${t('ws.down')}" class="w-9 h-9 rounded-full bg-white hover:bg-[#E6F6FC] ${i < rows.length - 1 ? '' : 'opacity-30 pointer-events-none'}"><i class="fa-solid fa-arrow-down"></i></button>
-            <button type="button" data-del="${i}" title="${t('ws.remove')}" aria-label="${t('ws.remove')}" class="w-9 h-9 rounded-full bg-white hover:bg-red-50 text-red-600"><i class="fa-solid fa-trash"></i></button></div></div>`).join('')
-        : `<p class="text-sm font-bold text-slate-400 py-4">${t('ws.empty')}</p>`;
+      view.querySelector('#ws-cols').innerHTML = d.departments.map(dep => {
+        const idx = rows.map((x, i) => i).filter(i => rows[i].department === dep.id);
+        return `<div><div class="flex items-center justify-between gap-3 mb-2"><h3 class="text-sm font-extrabold uppercase tracking-wider text-[#00A1DE]">${depName(dep)} <span class="text-slate-400">(${idx.filter(i => !rows[i].hidden).length})</span></h3>${btn(`<i class="fa-solid fa-user-plus"></i>${t('ws.add')}`, `data-add="${dep.id}"`, 'ghost')}</div>
+          <div class="space-y-2">${idx.length ? idx.map(row).join('') : `<p class="text-sm font-bold text-slate-400 py-2">${t('ws.empty')}</p>`}</div></div>`;
+      }).join('');
     };
     view.innerHTML = `<div class="fade-in space-y-6">
       ${card(`<div class="flex flex-wrap items-start justify-between gap-3 mb-2"><div><h2 class="text-xl font-black"><i class="fa-solid fa-people-group text-[#00A1DE] mr-2"></i>${t('ws.title')}</h2><p class="text-sm font-semibold text-slate-500 mt-1 max-w-3xl">${t('ws.text')}</p></div>
           <a href="/#airline-staff" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-klm-light text-[#0082B4] font-extrabold px-4 py-2 text-sm rounded-full"><i class="fa-solid fa-arrow-up-right-from-square"></i>${t('ws.view')}</a></div>
-        <div id="ws-rows" class="space-y-2 mt-4"></div>
-        <div class="mt-4 flex flex-wrap gap-3">${btn(`<i class="fa-solid fa-user-plus"></i>${t('ws.add')}`, 'data-add', 'ghost')}${btn(`<i class="fa-solid fa-floppy-disk"></i>${t('save')}`, 'data-save-staff')}</div>`)}
+        <div id="ws-cols" class="space-y-8 mt-6"></div>
+        <div class="mt-6 flex flex-wrap items-center gap-3 sticky bottom-4">${btn(`<i class="fa-solid fa-floppy-disk"></i>${t('save')}`, 'data-save-staff')}<span id="ws-dirty" class="hidden text-sm font-extrabold text-amber-700 bg-amber-50 px-3 py-1.5 rounded-full"><i class="fa-solid fa-circle-exclamation mr-1"></i>${t('ws.dirty')}</span></div>`)}
       ${card(`<div class="flex items-center justify-between gap-3 mb-2"><h2 class="text-xl font-black"><i class="fa-solid fa-satellite-dish text-[#00A1DE] mr-2"></i>${t('ws.vTitle')}</h2>${btn(`<i class="fa-solid fa-rotate"></i>${t('check')}`, 'data-vcheck', 'ghost')}</div><p class="text-sm font-semibold text-slate-500 mb-4">${t('ws.vText')}</p><div id="ws-vamsys"></div>`)}
     </div>`;
     draw();
@@ -606,21 +617,27 @@
       } catch (e) { box.innerHTML = `<p class="text-red-600 font-bold">${esc(e.message)}</p>`; }
     };
     vcheck();
-    view.oninput = e => { const i = e.target.dataset.i; if (i != null) rows[i][e.target.dataset.k] = e.target.value; };
-    view.onchange = view.oninput;
+    view.oninput = e => { const i = e.target.dataset.i; if (i == null) return; rows[i][e.target.dataset.k] = e.target.value; setDirty(true); };
+    view.onchange = e => { const i = e.target.dataset.i; if (i == null) return; rows[i][e.target.dataset.k] = e.target.value; setDirty(true); if (e.target.dataset.k === 'department') draw(); };
     view.onclick = async e => {
-      const mv = e.target.closest('[data-move]'), del = e.target.closest('[data-del]');
-      if (mv) { const i = +mv.dataset.move, j = i + +mv.dataset.dir; [rows[i], rows[j]] = [rows[j], rows[i]]; return draw(); }
-      if (del) { rows.splice(+del.dataset.del, 1); return draw(); }
-      if (e.target.closest('[data-add]')) { rows.push({ name: '', position: '', department: rows.length ? rows[rows.length - 1].department : 'executive', callsign: '', discordId: '' }); draw(); const n = view.querySelectorAll('[data-k="name"]'); if (n.length) n[n.length - 1].focus(); return; }
+      const mv = e.target.closest('[data-move]'), del = e.target.closest('[data-del]'), hide = e.target.closest('[data-hide]'), add = e.target.closest('[data-add]');
+      if (mv) { // swap with the previous/next person in the same column
+        const i = +mv.dataset.move, dir = +mv.dataset.dir, same = rows.map((x, j) => j).filter(j => rows[j].department === rows[i].department), k = same[same.indexOf(i) + dir];
+        if (k != null) { [rows[i], rows[k]] = [rows[k], rows[i]]; setDirty(true); draw(); } return;
+      }
+      if (hide) { const r = rows[+hide.dataset.hide]; r.hidden = !r.hidden; setDirty(true); return draw(); }
+      if (del) { const i = +del.dataset.del; if (!confirm(fmt(t('ws.confirmDel'), { name: rows[i].name || '?' }))) return; rows.splice(i, 1); setDirty(true); return draw(); }
+      if (add) { rows.push({ name: '', position: '', department: add.dataset.add, callsign: '', discordId: '', hidden: false }); setDirty(true); draw(); const n = view.querySelectorAll(`[data-k="name"]`); const last = [...n].find(x => +x.dataset.i === rows.length - 1); if (last) last.focus(); return; }
       if (e.target.closest('[data-vcheck]')) return vcheck();
       if (e.target.closest('[data-save-staff]')) {
         if (rows.some(r => !String(r.name || '').trim() || !String(r.position || '').trim())) return V.toast(t('ws.need'), 'error');
-        try { const r = await V.api('/api/admin/airline-staff', { body: { staff: rows } }); rows = r.staff.map(x => ({ ...x })); draw(); V.toast(t('ws.saved')); }
+        try { const r = await V.api('/api/admin/airline-staff', { body: { staff: rows } }); rows = r.staff.map(x => ({ ...x })); setDirty(false); draw(); V.toast(t('ws.saved')); }
         catch (err) { V.toast(err.message, 'error'); }
       }
     };
-    cleanup = () => { view.onclick = null; view.oninput = null; view.onchange = null; };
+    const leave = e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } };
+    window.addEventListener('beforeunload', leave);
+    cleanup = () => { view.onclick = null; view.oninput = null; view.onchange = null; window.removeEventListener('beforeunload', leave); };
   }
 
   async function viewAdmin(view) {

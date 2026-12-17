@@ -635,9 +635,11 @@ Wil je de lichtere **CARTO Voyager**-kaart (de stijl die beter bij vKLM past)? V
 
 ### Stap 13.3 – Airline staff invullen (Executive Staff)
 
-1. Ga naar het staff-dashboard (staff-login onderaan de site) → tab **Website**. Alleen leden met de Discord-rol voor Executive Staff zien deze tab.
-2. Klik op **Persoon toevoegen** en vul in: naam, functie (bijvoorbeeld *CEO*, *Head of Flight Operations*), afdeling, en optioneel een callsign en Discord-ID.
-3. Met een **Discord-ID** toont de homepage automatisch de Discord-foto. Je vindt het ID door in Discord met rechts op het lid te klikken en **Gebruikers-ID kopiëren** te kiezen (zet daarvoor *Ontwikkelaarsmodus* aan in de Discord-instellingen onder *Geavanceerd*).
-4. Zet de mensen met de pijltjes in de goede volgorde en klik op **Opslaan**. De homepage is direct bijgewerkt. Is de lijst leeg, dan verdwijnt het blok van de homepage.
-5. Wijzigingen staan in het logboek onder **Beheer**.
+De homepage toont de staff in drie kolommen: **Executive Management**, **Management** en **Academy Management**. Flight Instructors en Senior Flight Instructors staan niet op de homepage; die zie je alleen op het team-board in de lesomgeving (automatisch, via hun Discord-rol).
 
+1. Ga naar het staff-dashboard (staff-login onderaan de site) → tab **Website**. Alleen leden met de Discord-rol voor Executive Staff zien deze tab.
+2. **Toevoegen:** klik in de juiste kolom op **Persoon toevoegen** en vul naam en functie in (bijvoorbeeld *CEO*, *Head of Training*). Callsign en Discord-ID zijn optioneel. Met een Discord-ID toont de homepage automatisch de Discord-foto (in Discord met rechts op het lid klikken → **Gebruikers-ID kopiëren**; zet daarvoor *Ontwikkelaarsmodus* aan onder *Geavanceerd*).
+3. **Aanpassen:** wijzig de velden direct. Met de keuzelijst verplaats je iemand naar een andere kolom, met de pijltjes verander je de volgorde binnen een kolom.
+4. **Verbergen:** het oog-icoon haalt iemand van de homepage zonder hem te verwijderen (bijvoorbeeld bij verlof). Nog een keer klikken zet hem terug.
+5. **Verwijderen:** het prullenbak-icoon, na bevestiging.
+6. Klik op **Opslaan**. Zolang je niet hebt opgeslagen, staat er *Niet-opgeslagen wijzigingen* naast de knop. De homepage is na het opslaan direct bijgewerkt. Elke wijziging staat in het logboek onder **Beheer**.

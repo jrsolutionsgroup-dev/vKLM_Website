@@ -242,11 +242,12 @@
   function renderStaff() {
     const sec = $('airline-staff'); if (!sec || !staff) return;
     if (!staff.staff.length) { sec.classList.add('hidden'); return; }
-    const deps = staff.departments.filter(d => staff.staff.some(s => s.department === d.id));
-    $('airline-staff-groups').innerHTML = deps.map(d => `<div><h3 class="text-sm font-extrabold uppercase tracking-wider text-[#00A1DE] mb-3">${esc(d[lang()])}</h3>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">${staff.staff.filter(s => s.department === d.id).map(s => `<div class="bg-[#F4FAFD] rounded-3xl p-5 flex items-center gap-4">
+    const card = s => `<li class="bg-[#F4FAFD] rounded-3xl p-4 flex items-center gap-4">
         <span class="relative w-14 h-14 rounded-full bg-[#00A1DE] text-white font-black text-lg flex items-center justify-center ring-4 ring-white shrink-0">${esc(initials(s.name))}${s.avatar ? `<img src="${esc(s.avatar)}" alt="" class="absolute inset-0 w-14 h-14 rounded-full object-cover bg-white" loading="lazy" onerror="this.remove()">` : ''}</span>
-        <div class="min-w-0"><p class="font-black text-klm-navy truncate">${esc(s.name)}</p><p class="text-sm font-bold text-slate-600">${esc(s.position)}</p>${s.callsign ? `<span class="inline-block mt-1 bg-white text-[#0082B4] text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border border-[#00A1DE]/20">${esc(s.callsign)}</span>` : ''}</div></div>`).join('')}</div></div>`).join('');
+        <div class="min-w-0"><p class="font-black text-klm-navy truncate">${esc(s.name)}</p><p class="text-sm font-bold text-slate-600">${esc(s.position)}</p>${s.callsign ? `<span class="inline-block mt-1 bg-white text-[#0082B4] text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border border-[#00A1DE]/20">${esc(s.callsign)}</span>` : ''}</div></li>`;
+    $('airline-staff-groups').innerHTML = staff.departments.map(d => { const people = staff.staff.filter(s => s.department === d.id);
+      return `<div><h3 class="text-sm font-extrabold uppercase tracking-wider text-[#00A1DE] mb-3 pb-2 border-b-2 border-[#E6F6FC]">${esc(d[lang()])}</h3>
+        ${people.length ? `<ul class="space-y-3">${people.map(card).join('')}</ul>` : `<p class="text-sm font-bold text-slate-400">-</p>`}</div>`; }).join('');
     sec.classList.remove('hidden');
   }
   async function loadStaff() {
