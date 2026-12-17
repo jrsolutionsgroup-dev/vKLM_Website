@@ -20,6 +20,11 @@ const R = (title, items) => ({ t: 'reveal', title, items });          // click t
 const G = (kind, title, spec) => ({ t: 'chart', kind, title, ...spec });
 // Key facts box: F(title, [[label, value], ...]) - for limitations and numbers to remember
 const F = (title, rows) => ({ t: 'facts', title, rows });
+// Long-form lessons
+const H = html => ({ t: 'h', html });                                   // sub-heading inside a page
+const FIG = (svg, caption) => ({ t: 'fig', svg, caption });             // drawn diagram (inline SVG, see content/fig.js)
+const EX = (title, intro, steps, result) => ({ t: 'example', title, intro, steps, result }); // worked example
+const SUM = items => ({ t: 'summary', items });                         // summary of the lesson
 
 // Questions: Q(topic, pool, question, [correct, wrong, wrong, wrong], explanation)
 // pool: 'pre' (pre-quiz + practice), 'exam' (exam only), 'both' (pre-quiz + exam) or 'practice' (practice sessions only)
@@ -28,4 +33,4 @@ const pre = (topic, q, options, explain) => Q(topic, 'pre', q, options, explain)
 const exam = (topic, q, options, explain) => Q(topic, 'exam', q, options, explain);
 const pr = (topic, q, options, explain) => Q(topic, 'practice', q, options, explain);
 
-module.exports = { M, S, intro, P, L, T, W, N, TIP, C, K, O, R, G, F, Q, pre, exam, pr };
+module.exports = { M, S, intro, P, L, T, W, N, TIP, C, K, O, R, G, F, H, FIG, EX, SUM, Q, pre, exam, pr };

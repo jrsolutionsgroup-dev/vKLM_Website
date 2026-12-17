@@ -260,7 +260,10 @@ Extra regels voor staff (zie hoofdstuk 10):
 ### Voor studenten
 1. **Lesomgeving** in de menubalk → **Inloggen met Discord**.
 2. Het dashboard toont de cursussen per rating, met voortgang, pre-quiz-score en examenstatus.
-3. In een cursus: doorloop de **theoriemodules** (stap voor stap, met kennischecks).
+3. In een cursus: doorloop de **lessen**. Elke les is een studieblok van ongeveer 1 tot 1,5 uur, met uitleg, tekeningen, tabellen, grafieken, rekenvoorbeelden en kennischecks.
+   - Je voortgang wordt automatisch opgeslagen: pagina en studietijd. Je kunt dus altijd pauzeren; bij terugkomst ga je verder op dezelfde pagina.
+   - Op de laatste pagina start je de **lestoets**: 10 willekeurige vragen uit de vragenbank van die les. Met **70% of meer** is de les afgerond. Gezakt? Lees de stof terug en probeer opnieuw: je krijgt dan een nieuwe set vragen (eerst vragen die je nog niet had).
+   - Studietijd telt alleen als het venster open staat en je de afgelopen 2 minuten actief was.
 4. Maak de **pre-quiz**. Minder dan 70%? Je ziet precies welke onderwerpen je nog niet beheerst, met een knop naar de module. Herhaal tot je 70% haalt.
 5. Laat je trainer weten dat je klaar bent. Zodra het examen open staat, verschijnt de knop **Start examen**.
 6. **Examen**: lees de regels, start, en lever in. Bij 80% of meer ben je geslaagd; daarna plant de trainer de checkride.
@@ -302,9 +305,16 @@ exam('spd', 'Vraag alleen voor het examen?', ['Juiste antwoord', 'Fout', 'Fout',
 - Het **eerste antwoord is altijd het juiste**. De volgorde wordt voor de student geschud.
 - `pre(...)` = pre-quiz-pool, `exam(...)` = examenpool. Gebruik nooit dezelfde vraag in beide pools.
 - Het eerste woord (`'spd'`) is het onderwerp; dat moet in de `topics` van de cursus staan.
-- Zet nieuwe vragen **onderaan** de lijst. Vragen hebben een nummer op basis van hun plek; als je vragen tussenvoegt of verwijdert, kloppen oude examendetails niet meer.
+- `pr(...)` = oefen- en lestoetspool. Deze vragen komen in de lestoets van de les met hetzelfde onderwerp en in de oefensessies, **nooit** in het examen.
+- Elke vraag krijgt een vaste code op basis van het onderwerp en de vraagtekst. Je mag vragen dus overal toevoegen. Verander je de tekst van een vraag, dan telt hij als een nieuwe vraag (oude resultaten blijven gewoon leesbaar).
 
-**Theorieblokken** in een module (zie de bestaande cursussen als voorbeeld): `intro`, `P` (tekst), `L` (lijst), `T` (tabel), `C` (flip-cards), `K` (kennischeck, eerste antwoord juist), `O` (volgorde-oefening, items in de juiste volgorde), `R` (klik om te tonen), `W`/`N`/`TIP` (waarschuwing, notitie, tip).
+**Theorieblokken** in een les (zie de bestaande cursussen als voorbeeld): `intro`, `P` (tekst), `H` (tussenkop), `L` (lijst), `T` (tabel), `F` (feitenkaart), `G` (grafiek: lijn of staaf), `FIG` (getekend diagram), `EX` (uitgewerkt rekenvoorbeeld), `SUM` (samenvatting), `C` (flip-cards), `K` (kennischeck, eerste antwoord juist), `O` (volgorde-oefening, items in de juiste volgorde), `R` (klik om te tonen), `W`/`N`/`TIP` (waarschuwing, notitie, tip).
+
+**Lange lessen (vanaf fase 2).** De VFR Rating heeft zes uitgeschreven lessen in `content/vfr/` (`l1-systems.js` … `l6-navigation.js`). Elk bestand bevat de les zelf (`module`) en de vragenbank van die les (`questions`, met `pr(...)`). Het cursusbestand `content/courses/01-se-vfr.js` haalt ze op met een gewone `require('../vfr/…')`. Gebruik altijd een vaste tekst tussen de haakjes: de Cloudflare-bundel kan geen `require()` met een variabele volgen.
+
+- Tekeningen maak je met de tekenset in `content/fig.js` (`box`, `line`, `arc`, `planeTop`, enzovoort) in de vKLM-kleuren.
+- Richtlijn per les: 12 tot 15 pagina's, ongeveer een uur tot anderhalf uur studietijd (`minutes` in `M(...)`), en minimaal 30 lestoetsvragen per onderwerp zodat een student bij een herkansing echt andere vragen krijgt.
+- De ingestelde studietijd is een schatting; de site toont daarnaast hoeveel tijd de student echt heeft besteed.
 
 Controleer na een wijziging met `npm run check`. Bij Node.js herstart je daarna de site; op Cloudflare zet je de wijziging in GitHub en gaat hij vanzelf online.
 
@@ -554,7 +564,7 @@ Alles van 12.3, plus:
 ### 12.5 Studenten
 1. **Aanmelden**: log in op de Lesomgeving en klik bij *Single Engine Rating* op **Aanmelden**. Vul het formulier in.
 2. Na goedkeuring zie je je **mentor**, de cursussen en de menubalk: *Overzicht, Agenda, Vragen, Trainingsdossier, Badges*.
-3. **Leren**: per cursus de interactieve theorie, **Oefenen** (onbeperkt, foute vragen komen vaker terug), de **pre-quiz** (70%) en het **examen** (80%, door de examinator opengezet).
+3. **Leren**: per cursus de lessen (elk 1 tot 1,5 uur, met een lestoets van 10 vragen, minimaal 70%), **Oefenen** (onbeperkt, foute vragen komen vaker terug), de **pre-quiz** (70%) en het **examen** (80%, door de examinator opengezet).
 4. **Lastig?** In elke les staat rechtsboven **Lastig? Vraag je mentor**. Je antwoord vind je onder **Vragen**.
 5. **Agenda**: zet je beschikbaarheid in met wat je wilt oefenen, of vraag een sessie aan in het blok van een instructeur.
 6. **Badges**: per cursus een ster voor theorie, pre-quiz, examen en checkride; vier sterren is een gouden badge. Plus mijlpalen zoals *Eerste vlucht* en *Single Engine Wings*.

@@ -320,22 +320,95 @@ app.get('/api/courses/:id', requireAuth(), (req, res) => {
   res.json({
     ...courseSummary(req.user, c),
     topics: c.topics,
-    modules: c.modules.map(m => ({ ...m, done: !!p.modules[m.id] })),
+    modules: c.modules.map(m => lessonSummary(c, m, p)),
     documents: DOCS.filter(d => (c.documents || []).includes(d.id)).map(d => ({ id: d.id, title: d.title, access: hasDocAccess(req.user, d) })),
     preHistory: p.pre.attempts.slice(-10).reverse().map(a => ({ ts: a.ts, score: a.score, weak: a.weak })),
     examHistory: p.exam.attempts.filter(a => a.end).map(a => ({ ts: a.end, score: a.score, passed: a.passed, topics: a.topics })).reverse(),
   });
 });
 
-app.post('/api/courses/:id/modules/:mid/complete', requireAuth(), (req, res) => {
+// ---------------------------------------------------------------- lessons
+// A lesson (module) is a long study text over several pages. The student's page and study time are saved,
+// so they can pause and continue later. A lesson is completed with a test of 10 random questions (70%).
+const LESSON_TEST_QUESTIONS = 10;
+const LESSON_PASS = 70;
+const lessonPool = (c, m) => c.questions.filter(q => q.topic === m.topic && (q.pool === 'pre' || q.pool === 'practice'));
+function lessonSummary(c, m, p) {
+  const pos = (p.pos || {})[m.id] || {};
+  const test = (p.tests || {})[m.id] || null;
+  return {
+    id: m.id, title: m.title, topic: m.topic, minutes: m.minutes, pages: m.steps.length, words: m.words || 0, done: !!p.modules[m.id],
+    pos: { step: pos.step || 0, reached: pos.reached || 0, secs: pos.secs || 0 }, test: test ? { best: test.best, tries: test.attempts.length } : null,
+    poolSize: lessonPool(c, m).length,
+  };
+}
+function lessonAccess(req, res) {
   const c = courses.get(req.params.id);
-  if (!c || !hasCourseAccess(req.user, c)) return res.status(403).json({ error: 'No access' });
+  if (!c || !hasCourseAccess(req.user, c)) { res.status(403).json({ error: 'No access' }); return null; }
   const m = c.modules.find(x => x.id === req.params.mid);
-  if (!m) return res.status(404).json({ error: 'Module not found' });
-  const p = store.progressFor(req.user.id, c.id);
-  if (!p.modules[m.id]) p.modules[m.id] = Date.now();
+  if (!m) { res.status(404).json({ error: 'Lesson not found' }); return null; }
+  return { c, m, p: store.progressFor(req.user.id, c.id) };
+}
+
+app.get('/api/courses/:id/modules/:mid', requireAuth(), (req, res) => {
+  const a = lessonAccess(req, res); if (!a) return;
+  res.json({ ...lessonSummary(a.c, a.m, a.p), steps: a.m.steps });
+});
+
+// Save the page the student is on and the active study time (sent every minute and on every page change)
+app.post('/api/courses/:id/modules/:mid/position', requireAuth(), (req, res) => {
+  const a = lessonAccess(req, res); if (!a) return;
+  const { m, p } = a;
+  p.pos = p.pos || {};
+  const pos = p.pos[m.id] = p.pos[m.id] || { step: 0, reached: 0, secs: 0 };
+  const step = Math.max(0, Math.min(m.steps.length - 1, parseInt(req.body.step, 10) || 0));
+  pos.step = step;
+  pos.reached = Math.max(pos.reached || 0, step);
+  pos.secs = (pos.secs || 0) + Math.max(0, Math.min(120, parseInt(req.body.secs, 10) || 0));
+  pos.ts = Date.now();
   store.save();
-  res.json({ ok: true, done: c.modules.filter(x => p.modules[x.id]).length, total: c.modules.length });
+  res.json({ ok: true, pos });
+});
+
+app.post('/api/courses/:id/modules/:mid/test/start', requireAuth(), (req, res) => {
+  const a = lessonAccess(req, res); if (!a) return;
+  const { c, m, p } = a;
+  const pos = (p.pos || {})[m.id] || {};
+  if ((pos.reached || 0) < m.steps.length - 1) return res.status(400).json({ error: 'Read the whole lesson first: the test unlocks on the last page.' });
+  let pool = lessonPool(c, m);
+  if (pool.length < LESSON_TEST_QUESTIONS) pool = pool.concat(courses.shuffle(courses.practicePool(c).filter(q => !pool.includes(q))).slice(0, LESSON_TEST_QUESTIONS - pool.length));
+  // prefer questions this student has not seen in earlier lesson tests, then random
+  const seen = new Set(((p.tests || {})[m.id] || { seenQ: [] }).seenQ || []);
+  const qs = courses.shuffle(pool).sort((x, y) => seen.has(x.id) - seen.has(y.id)).slice(0, LESSON_TEST_QUESTIONS);
+  const keys = courses.makeKeys(qs);
+  const ordered = courses.shuffle(qs);
+  p.lessonTest = { mid: m.id, id: crypto.randomBytes(8).toString('hex'), qids: ordered.map(q => q.id), keys, ts: Date.now() };
+  store.save();
+  res.json({ testId: p.lessonTest.id, passMark: LESSON_PASS, questions: courses.publicQuestions(c, p.lessonTest.qids, keys) });
+});
+
+app.post('/api/courses/:id/modules/:mid/test/submit', requireAuth(), (req, res) => {
+  const a = lessonAccess(req, res); if (!a) return;
+  const { c, m, p } = a;
+  const t = p.lessonTest;
+  if (!t || t.mid !== m.id || t.id !== req.body.testId) return res.status(409).json({ error: 'This test has expired. Start the lesson test again.' });
+  p.lessonTest = null;
+  const r = courses.grade(c, t.qids, t.keys, req.body.answers || {});
+  const passed = r.score >= LESSON_PASS;
+  p.tests = p.tests || {};
+  const rec = p.tests[m.id] = p.tests[m.id] || { best: 0, attempts: [], seenQ: [] };
+  rec.attempts.push({ ts: Date.now(), score: r.score });
+  if (rec.attempts.length > 30) rec.attempts.shift();
+  rec.best = Math.max(rec.best || 0, r.score);
+  rec.seenQ = [...new Set([...(rec.seenQ || []), ...t.qids])].slice(-300);
+  // feed the answers into the practice mastery (spaced repetition)
+  p.practice = p.practice || { mastery: {}, sessions: [], active: null, answered: 0, correct: 0 };
+  for (const d of r.detail) { const mm = p.practice.mastery[d.id] = p.practice.mastery[d.id] || { b: 0, r: 0, w: 0, t: 0 }; if (d.ok) { mm.r++; mm.b = Math.min(5, mm.b + 1); } else { mm.w++; mm.b = 0; } mm.t = Date.now(); }
+  const first = passed && !p.modules[m.id];
+  if (passed && !p.modules[m.id]) p.modules[m.id] = Date.now();
+  store.save();
+  if (first) store.audit(req.user, 'lesson.passed', `${c.title} - ${m.title}: ${r.score}%`);
+  res.json({ ...r, passed, passMark: LESSON_PASS, done: c.modules.filter(x => p.modules[x.id]).length, total: c.modules.length });
 });
 
 // Pre-quiz: unlimited attempts, graded on the server, full feedback

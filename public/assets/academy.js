@@ -107,6 +107,10 @@
     sp: { 'first-flight': ['Eerste vlucht', 'Je eerste les afgerond'], 'first-try': ['In één keer goed', 'Een pre-quiz in één keer gehaald'], perfect: ['Foutloos', '100% op een examen'], 'practice-10': ['Doorzetter', '10 oefensessies'], 'practice-500': ['Kenner', '500 oefenvragen goed'], 'wings-se': ['Single Engine Wings', 'Single Engine Rating afgerond'], 'wings-me': ['Multi Engine Wings', 'Multi Engine Rating afgerond'], 'type-rated': ['Type Rated', 'Eerste type rating-examen gehaald'], certified: ['Gecertificeerd', 'Je eerste oorkonde'] },
     newBadge: 'Nieuwe badge verdiend!', allBadges: 'Alle badges', earnedOn: 'Behaald op',
     certReady: 'Oorkonde behaald', keyFacts: 'Om te onthouden',
+    lesson: { page: 'Pagina', of: 'van', resume: 'Je gaat verder op pagina {n}. Je voortgang wordt automatisch opgeslagen, dus je kunt altijd pauzeren.', studied: 'Bestudeerd', est: 'Studietijd ca.', min: 'min', hours: 'uur',
+      startTest: 'Start de lestoets (10 vragen)', testTitle: 'Lestoets', testIntro: '10 willekeurige vragen uit de vragenbank van deze les. Je hebt minimaal {p}% nodig om de les af te ronden. Gezakt? Dan krijg je een nieuwe set vragen.',
+      submitTest: 'Toets inleveren', passed: 'Les afgerond!', failed: 'Nog niet gehaald', failedText: 'Je had {s}%, minimaal {p}% is nodig. Lees de uitleg bij de fouten, herhaal de stof en probeer het opnieuw met een nieuwe set vragen.',
+      retry: 'Nieuwe toets', reread: 'Terug naar de les', review: 'Nakijken', unanswered: 'Beantwoord eerst alle vragen ({n} open).', best: 'Beste score', pages: 'pagina\'s', example: 'Rekenvoorbeeld', summary: 'Samenvatting', figure: 'Figuur', continue: 'Verder', notStarted: 'Nog niet begonnen' },
     trackLocked: { se: 'Meld je aan voor de Single Engine Rating om te beginnen.', me: 'Beschikbaar na de Single Engine Rating, of als Academy Management deze opleiding voor je openzet.', tr: 'Beschikbaar na de Multi Engine Rating, of als Academy Management een type rating voor je openzet.' },
   });
   Object.assign(V.pageDict.en, {
@@ -145,10 +149,15 @@
     sp: { 'first-flight': ['First flight', 'Finished your first lesson'], 'first-try': ['First time right', 'Passed a pre-quiz at the first try'], perfect: ['Flawless', '100% on an exam'], 'practice-10': ['Persistent', '10 practice sessions'], 'practice-500': ['Expert', '500 practice questions right'], 'wings-se': ['Single Engine Wings', 'Single Engine Rating completed'], 'wings-me': ['Multi Engine Wings', 'Multi Engine Rating completed'], 'type-rated': ['Type Rated', 'First type rating exam passed'], certified: ['Certified', 'Your first certificate'] },
     newBadge: 'New badge earned!', allBadges: 'All badges', earnedOn: 'Earned on',
     certReady: 'Certificate earned', keyFacts: 'To remember',
+    lesson: { page: 'Page', of: 'of', resume: 'You continue on page {n}. Your progress is saved automatically, so you can pause at any time.', studied: 'Studied', est: 'Study time approx.', min: 'min', hours: 'h',
+      startTest: 'Start the lesson test (10 questions)', testTitle: 'Lesson test', testIntro: '10 random questions from the question bank of this lesson. You need at least {p}% to complete the lesson. Failed? Then you get a new set of questions.',
+      submitTest: 'Submit test', passed: 'Lesson completed!', failed: 'Not passed yet', failedText: 'You scored {s}%, at least {p}% is needed. Read the explanations of your mistakes, review the material and try again with a new set of questions.',
+      retry: 'New test', reread: 'Back to the lesson', review: 'Review', unanswered: 'Answer all questions first ({n} open).', best: 'Best score', pages: 'pages', example: 'Worked example', summary: 'Summary', figure: 'Figure', continue: 'Continue', notStarted: 'Not started' },
     trackLocked: { se: 'Apply for the Single Engine Rating to get started.', me: 'Available after the Single Engine Rating, or when Academy Management opens this programme for you.', tr: 'Available after the Multi Engine Rating, or when Academy Management opens a type rating for you.' },
   });
   const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => o[k]);
   const isStudent = () => V.me && ['se', 'me', 'tr'].some(r => V.me.roles.includes(r));
+  const dur = mins => (mins >= 60 ? `${Math.floor(mins / 60)}${t('lesson.hours')} ${String(Math.round(mins % 60)).padStart(2, '0')}` : `${Math.round(mins)} ${t('lesson.min')}`);
 
   let state = { data: null, course: null, home: null };
   let cleanup = null; // runs when leaving a view (timers)
@@ -319,13 +328,15 @@
             <div class="flex flex-wrap gap-2">${chip(t('tracks.' + c.track), 'bg-white/20 text-white')}${chip(esc(c.aircraft), 'bg-white/20 text-white')}</div>
             <h1 class="text-3xl sm:text-4xl font-black">${esc(c.title)}</h1><p class="text-white/95 font-medium leading-relaxed max-w-xl">${esc(c.description)}</p>
             ${c.prerequisite ? `<p class="text-sm font-extrabold bg-white/15 rounded-2xl px-4 py-2 inline-block"><i class="fa-solid fa-circle-info mr-1"></i>${t('prereq')}: ${esc(c.prerequisite)}</p>` : ''}</div>
-            <div class="shrink-0">${ring(c.modules.total ? Math.round(c.modules.done / c.modules.total * 100) : 0, 110, 11, '#ffffff', '', true)}</div></div>`)}
+            <div class="shrink-0">${ring(Array.isArray(c.modules) ? (c.modules.length ? Math.round(c.modules.filter(m => m.done).length / c.modules.length * 100) : 0) : (c.modules.total ? Math.round(c.modules.done / c.modules.total * 100) : 0), 110, 11, '#ffffff', '', true)}</div></div>`)}
           ${!c.access || V.me.isStaff ? `<div class="bg-klm-navy text-white rounded-2xl px-5 py-3 font-bold text-sm"><i class="fa-solid fa-user-shield mr-2 text-[#00A1DE]"></i>${t('previewNote')}</div>` : ''}
           ${card(`<div class="flex items-center justify-between mb-5"><h2 class="text-2xl font-black">${t('theory')}</h2>${nextMod ? btn(`<i class="fa-solid fa-play"></i>${c.modules.done ? t('continue') : t('start')}`, `data-go="#/course/${c.id}/module/${nextMod.id}"`) : ''}</div>
             <ol class="space-y-3">${c.modules.map((m, i) => `
               <li><a href="#/course/${c.id}/module/${m.id}" class="flex items-center gap-4 p-4 rounded-2xl border ${m.done ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200 bg-klm-surface'} hover:border-[#00A1DE] hover:bg-white transition-all group">
                 <span class="w-10 h-10 rounded-2xl ${m.done ? 'bg-emerald-500 text-white' : 'bg-white text-[#00A1DE] border border-slate-200'} flex items-center justify-center font-black shrink-0">${m.done ? '<i class="fa-solid fa-check"></i>' : i + 1}</span>
-                <span class="flex-1"><span class="block font-black">${esc(m.title)}</span><span class="text-xs font-bold text-slate-500">${esc(c.topics[m.topic])} · ${m.minutes || 10} ${t('minutes')} · ${m.steps.length} ${t('step').toLowerCase()}s</span></span>
+                <span class="flex-1 min-w-0"><span class="block font-black">${esc(m.title)}</span><span class="text-xs font-bold text-slate-500">${esc(c.topics[m.topic])} · ${t('lesson.est')} ${dur(m.minutes || 10)} · ${m.pages} ${t('lesson.pages')}</span>
+                  ${!m.done && (m.pos.reached || m.pos.secs) ? `<span class="flex items-center gap-2 mt-1.5"><span class="flex-1 max-w-[14rem] h-1.5 bg-slate-200 rounded-full overflow-hidden"><span class="block h-full bg-[#00A1DE] rounded-full" style="width:${Math.round((m.pos.reached + 1) / m.pages * 100)}%"></span></span><span class="text-[11px] font-bold text-slate-500">${t('lesson.page')} ${m.pos.step + 1}/${m.pages} · ${t('lesson.studied')} ${dur(m.pos.secs / 60)}</span></span>` : ''}
+                  ${m.test ? `<span class="block text-[11px] font-bold ${m.done ? 'text-emerald-700' : 'text-amber-700'} mt-1">${t('lesson.testTitle')}: ${t('lesson.best')} ${m.test.best}%</span>` : ''}</span>
                 <span class="text-[#00A1DE] font-extrabold text-sm opacity-0 group-hover:opacity-100 transition-opacity">${m.done ? t('review') : t('open')} <i class="fa-solid fa-arrow-right"></i></span></a></li>`).join('')}</ol>`)}
         </div>
         <aside class="lg:col-span-4 space-y-6">
@@ -377,9 +388,22 @@
     const c = state.course && state.course.id === cid ? state.course : await loadCourse(cid);
     const idx = c.modules.findIndex(m => m.id === mid);
     if (idx < 0) throw new Error('Module not found');
-    const m = c.modules[idx];
-    let step = 0;
+    const m = await V.api(`/api/courses/${cid}/modules/${mid}`);
+    let step = Math.min(m.pos.step || 0, m.steps.length - 1);
+    let reached = m.pos.reached || 0, studied = m.pos.secs || 0;
+    const resumed = step > 0;
     const solved = {}; // per step: interactive blocks done
+    // pages before the furthest page reached count as done (their checks were answered before)
+    for (let i = 0; i < reached; i++) solved[i] = new Set(m.steps[i].blocks.map((b, bi) => `${i}-${bi}`));
+    // study time: count seconds while the page is visible and the student was active in the last 2 minutes
+    let lastActive = Date.now(), pending = 0;
+    const activity = () => { lastActive = Date.now(); };
+    ['mousemove', 'keydown', 'scroll', 'touchstart', 'click'].forEach(ev => window.addEventListener(ev, activity, { passive: true }));
+    const tick = setInterval(() => { if (document.visibilityState === 'visible' && Date.now() - lastActive < 120e3) { pending++; studied++; } }, 1000);
+    const save = () => { const secs = Math.min(pending, 120); pending -= secs; return V.api(`/api/courses/${c.id}/modules/${m.id}/position`, { body: { step, secs } }).catch(() => {}); };
+    const beat = setInterval(save, 60e3);
+    const onHide = () => { if (document.visibilityState === 'hidden') save(); };
+    document.addEventListener('visibilitychange', onHide);
 
     function blockHtml(b, si, bi) {
       const key = `${si}-${bi}`;
@@ -413,6 +437,10 @@
             <div class="flex items-center gap-3 mt-4"><button type="button" data-reset class="text-sm font-extrabold text-slate-500 hover:text-klm-navy cursor-pointer"><i class="fa-solid fa-rotate-left mr-1"></i>${t('orderReset')}</button><div data-fb class="hidden flex-1 rounded-2xl px-4 py-2 font-semibold text-sm"></div></div></div>`;
         }
         case 'chart': return chartSvg(b);
+        case 'h': return `<h3 class="text-xl font-black text-klm-navy pt-2">${b.html}</h3>`;
+        case 'fig': return `<figure class="bg-white rounded-3xl border border-slate-200 overflow-hidden"><div class="p-3 sm:p-5 bg-gradient-to-b from-klm-surface to-white flex justify-center">${b.svg}</div>${b.caption ? `<figcaption class="px-5 py-3 text-sm font-semibold text-slate-600 border-t border-slate-100"><b class="text-[#0082B4] mr-1">${t('lesson.figure')}.</b>${b.caption}</figcaption>` : ''}</figure>`;
+        case 'example': return `<div class="rounded-3xl border-2 border-emerald-300 overflow-hidden"><p class="bg-emerald-50 text-emerald-900 font-black px-5 py-3"><i class="fa-solid fa-calculator mr-2"></i>${t('lesson.example')}${b.title ? ': ' + b.title : ''}</p><div class="px-5 py-4 space-y-3">${b.intro ? `<p class="font-semibold text-slate-700">${b.intro}</p>` : ''}<ol class="space-y-2">${b.steps.map((x, i) => `<li class="flex gap-3"><span class="w-7 h-7 rounded-lg bg-emerald-500 text-white text-sm font-black flex items-center justify-center shrink-0">${i + 1}</span><span class="font-semibold text-slate-700 pt-0.5">${x}</span></li>`).join('')}</ol>${b.result ? `<p class="font-black text-emerald-800 bg-emerald-50 rounded-xl px-4 py-2.5"><i class="fa-solid fa-equals mr-2"></i>${b.result}</p>` : ''}</div></div>`;
+        case 'summary': return `<div class="rounded-3xl bg-klm-navy text-white p-6"><p class="font-black text-[#00A1DE] uppercase tracking-wider text-sm mb-3"><i class="fa-solid fa-list-check mr-2"></i>${t('lesson.summary')}</p><ul class="space-y-2">${b.items.map(i => `<li class="flex gap-3"><i class="fa-solid fa-check text-[#00A1DE] mt-1"></i><span class="font-semibold leading-relaxed">${i}</span></li>`).join('')}</ul></div>`;
         case 'facts': return `<div class="rounded-3xl overflow-hidden border-2 border-klm-navy">${b.title ? `<p class="bg-klm-navy text-white font-black px-5 py-2.5 text-sm uppercase tracking-wider"><i class="fa-solid fa-thumbtack mr-2 text-[#00A1DE]"></i>${b.title}</p>` : ''}<dl class="grid sm:grid-cols-2">${b.rows.map(([k, v]) => `<div class="flex justify-between gap-4 px-5 py-2.5 border-t border-slate-100 sm:odd:border-r"><dt class="font-bold text-slate-600 text-sm">${k}</dt><dd class="font-black text-klm-navy text-sm text-right tabular-nums">${v}</dd></div>`).join('')}</dl></div>`;
         default: return '';
       }
@@ -429,20 +457,22 @@
         ${breadcrumb([[t('heroTitle'), '#/'], [c.title, `#/course/${c.id}`], [m.title]])}
         <div class="bg-white rounded-[2rem] shadow-card border border-slate-100 overflow-hidden">
           <div class="bg-gradient-to-br from-[#00A1DE] via-[#0092CA] to-[#0073A8] text-white px-6 sm:px-10 py-6">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">${chip(`${esc(c.topics[m.topic])}`, 'bg-white/20 text-white')}<span class="text-sm font-extrabold text-white/90">${t('step')} ${step + 1} ${t('of')} ${m.steps.length}</span></div>
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">${chip(`${esc(c.topics[m.topic])}`, 'bg-white/20 text-white')}<span class="text-sm font-extrabold text-white/90"><i class="fa-regular fa-clock mr-1"></i>${t('lesson.studied')} <span data-studied>${dur(studied / 60)}</span> / ${t('lesson.est')} ${dur(m.minutes)} · ${t('lesson.page')} ${step + 1} ${t('lesson.of')} ${m.steps.length}</span></div>
             <h1 class="text-2xl sm:text-3xl font-black">${esc(m.title)}</h1>
             <div class="mt-4 h-2 bg-white/25 rounded-full overflow-hidden"><div class="h-full bg-white rounded-full transition-all" style="width:${pct}%"></div></div>
           </div>
           <div class="px-6 sm:px-10 py-8 space-y-6">
+            ${resumed && step === Math.min(m.pos.step, m.steps.length - 1) && !render.shown ? `<p class="text-sm font-bold text-[#0082B4] bg-klm-light rounded-2xl px-4 py-3"><i class="fa-solid fa-bookmark mr-2"></i>${fmt(t('lesson.resume'), { n: step + 1 })}</p>` : ''}
             <div class="flex flex-wrap items-start justify-between gap-3">${s.title ? `<h2 class="text-2xl font-black text-klm-navy">${s.title}</h2>` : '<span></span>'}
               ${c.access && !V.me.isStaff ? `<button type="button" data-flagstep class="inline-flex items-center gap-2 text-xs font-extrabold text-amber-700 bg-amber-50 hover:bg-amber-100 px-3 py-2 rounded-full cursor-pointer"><i class="fa-solid fa-flag"></i>${t('flagBtn')}</button>` : ''}</div>
             ${s.blocks.map((b, bi) => blockHtml(b, step, bi)).join('')}
           </div>
           <div class="px-6 sm:px-10 py-5 bg-klm-surface border-t border-slate-100 flex items-center justify-between gap-3">
             ${btn(`<i class="fa-solid fa-arrow-left"></i>${t('previous')}`, `data-prev ${step === 0 ? 'disabled' : ''}`, 'ghost')}
-            <div class="hidden sm:flex gap-1.5">${m.steps.map((x, i) => `<span class="w-2.5 h-2.5 rounded-full ${i === step ? 'bg-[#00A1DE]' : i < step ? 'bg-[#00A1DE]/40' : 'bg-slate-200'}"></span>`).join('')}</div>
-            ${last ? btn(`<i class="fa-solid fa-flag-checkered"></i>${t('finishModule')}`, 'data-finish') : btn(`${t('next')}<i class="fa-solid fa-arrow-right"></i>`, 'data-next')}
+            <div class="hidden md:flex flex-wrap justify-center gap-1.5 max-w-md">${m.steps.map((x, i) => `<button type="button" ${i <= reached ? `data-jump="${i}"` : 'disabled'} title="${esc(x.title || '')}" class="w-2.5 h-2.5 rounded-full ${i === step ? 'bg-[#00A1DE] ring-2 ring-[#00A1DE]/30' : i <= reached ? 'bg-[#00A1DE]/40 cursor-pointer' : 'bg-slate-200'}"></button>`).join('')}</div>
+            ${last ? btn(`<i class="fa-solid fa-clipboard-check"></i>${m.done ? t('lesson.retry') : t('lesson.startTest')}`, 'data-finish') : btn(`${t('next')}<i class="fa-solid fa-arrow-right"></i>`, 'data-next')}
           </div></div></div>`;
+      render.shown = true;
       // restore solved state of interactive blocks when navigating back
       app.querySelectorAll('[data-check]').forEach(el => { if ((solved[step] || new Set()).has(el.dataset.check)) markCheck(el, null, true); });
       app.querySelectorAll('[data-order]').forEach(el => { if ((solved[step] || new Set()).has(el.dataset.order)) { const [si, bi] = el.dataset.order.split('-').map(Number); const b = m.steps[si].blocks[bi]; el.querySelector('[data-picked]').innerHTML = b.items.map(x => `<li class="opt correct border-2 rounded-2xl px-4 py-2.5 font-bold text-sm">${x}</li>`).join(''); el.querySelector('[data-pool]').innerHTML = ''; showFb(el, true, t('orderOk') + (b.explain ? ' ' + b.explain : '')); } });
@@ -483,25 +513,72 @@
       }
       const reset = e.target.closest('[data-reset]');
       if (reset) { const el = reset.closest('[data-order]'); if ((solved[step] || new Set()).has(el.dataset.order)) return; const [si, bi] = el.dataset.order.split('-').map(Number); const b = m.steps[si].blocks[bi]; b._order = V.shuffle(b.items.map((x, i) => i)); render(); return; }
-      if (e.target.closest('[data-prev]')) { step = Math.max(0, step - 1); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      if (e.target.closest('[data-prev]')) { step = Math.max(0, step - 1); save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      const jump = e.target.closest('[data-jump]'); if (jump) { step = Number(jump.dataset.jump); save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
       if (e.target.closest('[data-next]') || e.target.closest('[data-finish]')) {
         if (!stepDone(step)) { V.toast(m.steps[step].blocks.some(b => b.t === 'order') ? t('orderFirst') : t('answerFirst'), 'warn'); return; }
-        if (e.target.closest('[data-next]')) { step++; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-        const b = e.target.closest('[data-finish]'); b.disabled = true;
-        try {
-          await V.api(`/api/courses/${c.id}/modules/${m.id}/complete`, { method: 'POST', body: {} });
-          m.done = true;
-          const nxt = c.modules[idx + 1];
-          app.innerHTML = `<div class="fade-in max-w-2xl mx-auto">${card(`<div class="text-center space-y-5 py-6">
-            <div class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-4xl mx-auto"><i class="fa-solid fa-circle-check"></i></div>
-            <h1 class="text-3xl font-black">${t('moduleDone')}</h1><p class="font-bold text-slate-500">${esc(m.title)}</p>
-            <div class="flex flex-wrap justify-center gap-3 pt-2">${btn(`<i class="fa-solid fa-arrow-left"></i>${t('backToCourse')}`, `data-go="#/course/${c.id}"`, 'ghost')}
-            ${nxt ? btn(`${t('nextModule')}<i class="fa-solid fa-arrow-right"></i>`, `data-go="#/course/${c.id}/module/${nxt.id}"`) : btn(`<i class="fa-solid fa-list-check"></i>${t('startPre')}`, `data-go="#/course/${c.id}/prequiz"`)}</div></div>`)}</div>`;
-        } catch (err) { b.disabled = false; V.toast(err.message, 'error'); }
+        if (e.target.closest('[data-next]')) { step++; reached = Math.max(reached, step); save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+        reached = Math.max(reached, step); await save();
+        stopTimers();
+        return lessonTest(c, m, idx);
       }
     };
     app.onkeydown = e => { const f = e.target.closest('[data-flip]'); if (f && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); f.classList.toggle('flipped'); } };
-    cleanup = () => { app.onclick = goHandler; app.onkeydown = null; };
+    const timeEl = setInterval(() => { const el = app.querySelector('[data-studied]'); if (el) el.textContent = dur(studied / 60); }, 15e3);
+    function stopTimers() { clearInterval(tick); clearInterval(beat); clearInterval(timeEl); document.removeEventListener('visibilitychange', onHide); ['mousemove', 'keydown', 'scroll', 'touchstart', 'click'].forEach(ev => window.removeEventListener(ev, activity)); }
+    cleanup = () => { save(); stopTimers(); app.onclick = goHandler; app.onkeydown = null; };
+    render();
+  }
+
+  // ------------------------------------------------------------ lesson test: 10 random questions, 70% to complete the lesson
+  async function lessonTest(c, m, idx) {
+    let test;
+    try { test = await V.api(`/api/courses/${c.id}/modules/${m.id}/test/start`, { method: 'POST', body: {} }); }
+    catch (e) { V.toast(e.message, 'error'); return; }
+    const answers = {};
+    let i = 0;
+    const render = () => {
+      const q = test.questions[i], open = test.questions.filter(x => !answers[x.id]).length;
+      app.innerHTML = `<div class="max-w-3xl mx-auto fade-in">${breadcrumb([[t('heroTitle'), '#/'], [c.title, `#/course/${c.id}`], [m.title, `#/course/${c.id}/module/${m.id}`], [t('lesson.testTitle')]])}
+        <div class="bg-white rounded-[2rem] shadow-card border border-slate-100 overflow-hidden">
+          <div class="bg-gradient-to-br from-klm-navy to-[#13315C] text-white px-6 sm:px-10 py-6"><p class="text-xs font-extrabold uppercase tracking-wider text-[#00A1DE] mb-1"><i class="fa-solid fa-clipboard-check mr-1"></i>${t('lesson.testTitle')}</p><h1 class="text-2xl font-black">${esc(m.title)}</h1>
+            ${i === 0 && !Object.keys(answers).length ? `<p class="text-sm font-semibold text-white/80 mt-2">${fmt(t('lesson.testIntro'), { p: test.passMark })}</p>` : ''}
+            <div class="flex gap-1.5 mt-4">${test.questions.map((x, k) => `<button type="button" data-tq="${k}" class="flex-1 h-2.5 rounded-full cursor-pointer ${k === i ? 'bg-white' : answers[x.id] ? 'bg-[#00A1DE]' : 'bg-white/25'}" aria-label="${k + 1}"></button>`).join('')}</div></div>
+          <div class="px-6 sm:px-10 py-8">${questionHtml(q, i, test.questions.length, answers[q.id])}</div>
+          <div class="px-6 sm:px-10 py-5 bg-klm-surface border-t border-slate-100 flex items-center justify-between gap-3">
+            ${btn(`<i class="fa-solid fa-arrow-left"></i>${t('previous')}`, `data-tprev ${i === 0 ? 'disabled' : ''}`, 'ghost')}
+            ${i < test.questions.length - 1 ? btn(`${t('next')}<i class="fa-solid fa-arrow-right"></i>`, 'data-tnext') : btn(`<i class="fa-solid fa-paper-plane"></i>${t('lesson.submitTest')}`, `data-tsubmit`, open ? 'ghost' : 'primary')}
+          </div></div></div>`;
+    };
+    const result = r => {
+      const nxt = c.modules[idx + 1];
+      app.innerHTML = `<div class="fade-in max-w-4xl mx-auto space-y-6">${breadcrumb([[t('heroTitle'), '#/'], [c.title, `#/course/${c.id}`], [m.title]])}
+        ${card(`<div class="flex flex-col sm:flex-row items-center gap-8">${ring(r.score, 140, 13, r.passed ? '#10b981' : '#ef4444', t('score'))}
+          <div class="flex-1 space-y-3 text-center sm:text-left"><h1 class="text-3xl font-black">${r.passed ? `<i class="fa-solid fa-circle-check text-emerald-500 mr-2"></i>${t('lesson.passed')}` : t('lesson.failed')}</h1>
+            <p class="font-bold text-slate-500">${r.correct}/${r.total} · ${r.passed ? esc(m.title) : fmt(t('lesson.failedText'), { s: r.score, p: r.passMark })}</p>
+            <div class="flex flex-wrap justify-center sm:justify-start gap-3">${r.passed
+              ? `${btn(`<i class="fa-solid fa-arrow-left"></i>${t('backToCourse')}`, `data-go="#/course/${c.id}"`, 'ghost')}${nxt ? btn(`${t('nextModule')}<i class="fa-solid fa-arrow-right"></i>`, `data-go="#/course/${c.id}/module/${nxt.id}"`) : btn(`<i class="fa-solid fa-list-check"></i>${t('startPre')}`, `data-go="#/course/${c.id}/prequiz"`)}`
+              : `${btn(`<i class="fa-solid fa-book-open"></i>${t('lesson.reread')}`, `data-go="#/course/${c.id}/module/${m.id}"`, 'ghost')}${btn(`<i class="fa-solid fa-rotate-right"></i>${t('lesson.retry')}`, 'data-retest')}`}</div></div></div>`)}
+        ${card(`<h2 class="text-xl font-black mb-5">${t('lesson.review')}</h2><div class="space-y-3">${r.detail.map((d, k) => `<div class="border-2 ${d.ok ? 'border-emerald-200 bg-emerald-50/40' : 'border-red-200 bg-red-50/40'} rounded-2xl p-4"><p class="font-black mb-2"><i class="fa-solid ${d.ok ? 'fa-circle-check text-emerald-500' : 'fa-circle-xmark text-red-500'} mr-2"></i>${k + 1}. ${esc(d.q)}</p>${!d.ok ? `<p class="text-sm font-semibold text-red-800">${t('yourAnswer')}: ${esc(d.given || '-')}</p>` : ''}<p class="text-sm font-bold text-emerald-800">${t('correctAnswer')}: ${esc(d.correct)}</p>${d.explain ? `<p class="text-sm font-semibold text-slate-600 mt-2">${esc(d.explain)}</p>` : ''}</div>`).join('')}</div>`)}</div>`;
+      state.course = null; // reload course progress next time
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    app.onclick = async e => {
+      const a = e.target.closest('[data-ans]'); if (a) { answers[test.questions[i].id] = a.dataset.ans; render(); return; }
+      const j = e.target.closest('[data-tq]'); if (j) { i = Number(j.dataset.tq); render(); return; }
+      if (e.target.closest('[data-tprev]')) { i = Math.max(0, i - 1); render(); return; }
+      if (e.target.closest('[data-tnext]')) { i++; render(); return; }
+      if (e.target.closest('[data-retest]')) return lessonTest(c, m, idx);
+      if (e.target.closest('[data-tsubmit]')) {
+        const open = test.questions.filter(x => !answers[x.id]).length;
+        if (open) { V.toast(fmt(t('lesson.unanswered'), { n: open }), 'warn'); i = test.questions.findIndex(x => !answers[x.id]); render(); return; }
+        try { result(await V.api(`/api/courses/${c.id}/modules/${m.id}/test/submit`, { body: { testId: test.testId, answers } })); }
+        catch (err) { V.toast(err.message, 'error'); }
+        return;
+      }
+      goHandler(e);
+    };
+    cleanup = () => { app.onclick = goHandler; };
     render();
   }
 
