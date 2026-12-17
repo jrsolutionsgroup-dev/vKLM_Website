@@ -627,6 +627,12 @@ Wil je de lichtere **CARTO Voyager**-kaart (de stijl die beter bij vKLM past)? V
 - Alleen publieke gegevens gaan naar de website: callsign, route, toestel, positie en de **publieke naam** die de piloot zelf in vAMSYS kiest. vAMSYS geeft nooit e-mailadressen of contactgegevens door.
 - Lekt het secret toch? Klik in vAMSYS op **Reset Secret** (dat maakt ook alle bestaande tokens ongeldig) en zet het nieuwe secret in Cloudflare. Alleen verwijderen of intrekken maakt bestaande tokens niet ongeldig.
 
+### Vliegtuigiconen en logo's op de kaart
+
+- Elk type heeft een eigen icoon. De iconen staan als SVG in `content/aircraft-icons/` (één bestand per ICAO-code, bijvoorbeeld `b738.svg`, neus naar boven, witte vulling met zwarte lijnen). De site kleurt ze zelf blauw.
+- Een nieuw type toevoegen: zet het SVG-bestand met de ICAO-code als naam in die map. Bij de volgende deploy wordt het automatisch meegenomen (`scripts/aircraft-icons.js`). Types zonder eigen icoon krijgen het icoon dat er het meest op lijkt.
+- Het maatschappijlogo bij een vlucht volgt uit het callsign: KLM → KLM, KLC → KLM Cityhopper, MPH → Martinair, DA40/DA42 → Flight Academy.
+
 ### Stap 13.3 – Airline staff invullen (Executive Staff)
 
 1. Ga naar het staff-dashboard (staff-login onderaan de site) → tab **Website**. Alleen leden met de Discord-rol voor Executive Staff zien deze tab.

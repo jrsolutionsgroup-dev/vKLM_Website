@@ -37,7 +37,9 @@
         html, body { overflow-x: clip; }
         #live-map { z-index: 0; }
         .vklm-plane-icon { background: none; border: none; }
-        .vklm-plane { width: 30px; height: 30px; transition: transform .4s; filter: drop-shadow(0 2px 3px rgba(11,37,69,.35)); }
+        .vklm-map-logo { background: rgba(255,255,255,.92); border-radius: 1rem; padding: 6px 10px; box-shadow: 0 2px 10px rgba(11,37,69,.15); pointer-events: none; }
+        .vklm-map-logo svg { height: 34px; width: auto; display: block; }
+        .vklm-plane { transition: transform .4s; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 2px 3px rgba(11,37,69,.35)); }
         .vklm-plane.sel { filter: drop-shadow(0 0 6px rgba(0,161,222,.9)); }
         .leaflet-popup-content-wrapper { border-radius: 1.25rem; font-family: 'Nunito', sans-serif; }
         .leaflet-container { font-family: 'Nunito', sans-serif; }
@@ -80,7 +82,6 @@
                 <a href="#live" onclick="showMainView('live')" class="px-4 py-2 rounded-full hover:bg-white/15 transition-colors inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-300"></span><span data-nl="Live" data-en="Live">Live</span></a>
                 <a href="#operaties" onclick="showMainView('operaties')" class="px-4 py-2 rounded-full hover:bg-white/15 transition-colors" data-nl="Operaties" data-en="Operations">Operaties</a>
                 <a href="#vloot" onclick="showMainView('vloot')" class="px-4 py-2 rounded-full hover:bg-white/15 transition-colors" data-nl="Vloot" data-en="Fleet">Vloot</a>
-                <a href="#rooster" onclick="showMainView('rooster')" class="px-4 py-2 rounded-full hover:bg-white/15 transition-colors" data-nl="Rooster" data-en="Schedule">Rooster</a>
                 <a href="#over-ons" onclick="showMainView('over-ons')" class="px-4 py-2 rounded-full hover:bg-white/15 transition-colors" data-nl="Over Ons" data-en="About Us">Over Ons</a>
                 <a href="/academy" id="nav-lesomgeving-desktop" class="px-4 py-2 rounded-full hover:bg-white/15 transition-colors inline-flex items-center gap-1.5">
                     <i class="fa-solid fa-graduation-cap text-xs"></i>
@@ -101,10 +102,10 @@
                 </div>
 
                 <!-- White Rounded CTA Button -->
-                <button type="button" onclick="openJoinModal()" class="hidden sm:inline-flex items-center gap-2 bg-white text-[#00A1DE] hover:bg-klm-navy hover:text-white font-extrabold text-sm px-5 py-2.5 rounded-full shadow-sm transition-all duration-200 cursor-pointer">
+                <a href="https://vamsys.io/register/klm-virtual" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-2 bg-white text-[#00A1DE] hover:bg-klm-navy hover:text-white font-extrabold text-sm px-5 py-2.5 rounded-full shadow-sm transition-all duration-200 cursor-pointer">
                     <i class="fa-solid fa-plane-departure text-xs"></i>
                     <span data-nl="Word Piloot" data-en="Join Us">Word Piloot</span>
-                </button>
+                </a>
 
                 <!-- Mobile Hamburger Button -->
                 <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-expanded="false" aria-controls="mobile-menu" class="lg:hidden w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-colors cursor-pointer" aria-label="Menu openen">
@@ -128,10 +129,6 @@
                     <i class="fa-solid fa-plane w-5 text-center"></i>
                     <span data-nl="Vloot" data-en="Fleet">Vloot</span>
                 </a>
-                <a href="#rooster" onclick="closeMobileMenu(); showMainView('rooster');" class="px-4 py-3 rounded-2xl hover:bg-white/15 transition-colors flex items-center gap-3">
-                    <i class="fa-solid fa-calendar-days w-5 text-center"></i>
-                    <span data-nl="Rooster" data-en="Schedule">Rooster</span>
-                </a>
                 <a href="#over-ons" onclick="closeMobileMenu(); showMainView('over-ons');" class="px-4 py-3 rounded-2xl hover:bg-white/15 transition-colors flex items-center gap-3">
                     <i class="fa-solid fa-circle-info w-5 text-center"></i>
                     <span data-nl="Over Ons" data-en="About Us">Over Ons</span>
@@ -141,10 +138,10 @@
                     <span data-nl="Lesomgeving" data-en="Learning Environment">Lesomgeving</span>
                 </a>
                 <div class="pt-2">
-                    <button type="button" onclick="closeMobileMenu(); openJoinModal();" class="w-full flex items-center justify-center gap-2 bg-white text-[#00A1DE] font-extrabold py-3.5 rounded-full shadow-md cursor-pointer">
+                    <a href="https://vamsys.io/register/klm-virtual" target="_blank" rel="noopener noreferrer" onclick="closeMobileMenu();" class="w-full flex items-center justify-center gap-2 bg-white text-[#00A1DE] font-extrabold py-3.5 rounded-full shadow-md cursor-pointer">
                         <i class="fa-solid fa-plane-departure"></i>
-                        <span data-nl="Word Piloot / Aanmelden" data-en="Join Us / Apply">Word Piloot / Aanmelden</span>
-                    </button>
+                        <span data-nl="Word Piloot" data-en="Join Us">Word Piloot</span>
+                    </a>
                 </div>
             </div>
         </div>
@@ -600,83 +597,6 @@
                 </div>
 
                 <!-- Simulated Schiphol Departure Board -->
-                <div id="rooster" class="mt-12 pt-10 border-t border-slate-100 scroll-mt-28">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-2xl bg-[#00A1DE] text-white flex items-center justify-center">
-                                <i class="fa-solid fa-plane-departure"></i>
-                            </div>
-                            <div>
-                                <h3 class="text-xl font-black text-klm-navy" data-nl="Voorbeeld Dienstregeling vanaf Schiphol (EHAM)" data-en="Sample Timetable from Schiphol (EHAM)">
-                                    Voorbeeld Dienstregeling vanaf Schiphol (EHAM)
-                                </h3>
-                                <p class="text-sm text-slate-500" data-nl="Dagelijks gesynchroniseerd met echte luchtvaartdata" data-en="Synchronized daily with real-world aviation schedules">
-                                    Dagelijks gesynchroniseerd met echte luchtvaartdata
-                                </p>
-                            </div>
-                        </div>
-                        <span class="inline-flex items-center gap-2 text-xs font-extrabold text-[#0082B4] bg-[#E6F6FC] px-3.5 py-1.5 rounded-full self-start sm:self-auto">
-                            <i class="fa-solid fa-clock"></i> SimBrief Integratie
-                        </span>
-                    </div>
-
-                    <div class="overflow-x-auto rounded-2xl border border-slate-200">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="bg-[#F4FAFD] text-klm-navy text-xs uppercase tracking-wider font-extrabold border-b border-slate-200">
-                                    <th class="py-3.5 px-4" data-nl="Vlucht" data-en="Flight">Vlucht</th>
-                                    <th class="py-3.5 px-4" data-nl="Divisie" data-en="Division">Divisie</th>
-                                    <th class="py-3.5 px-4" data-nl="Bestemming" data-en="Destination">Bestemming</th>
-                                    <th class="py-3.5 px-4" data-nl="Toestel" data-en="Aircraft">Toestel</th>
-                                    <th class="py-3.5 px-4" data-nl="Duur" data-en="Duration">Duur</th>
-                                    <th class="py-3.5 px-4 text-right" data-nl="Actie" data-en="Action">Actie</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100 text-sm font-semibold">
-                                <tr class="hover:bg-[#F4FAFD]/70 transition-colors">
-                                    <td class="py-3.5 px-4 font-black text-[#00A1DE]">KL601</td>
-                                    <td class="py-3.5 px-4">KLM Royal Dutch Airlines</td>
-                                    <td class="py-3.5 px-4">Los Angeles (KLAX)</td>
-                                    <td class="py-3.5 px-4"><span class="bg-slate-100 px-2.5 py-1 rounded-full text-xs font-extrabold">B789</span></td>
-                                    <td class="py-3.5 px-4">10u 55m</td>
-                                    <td class="py-3.5 px-4 text-right">
-                                        <button type="button" onclick="openJoinModal('KL601 (EHAM - KLAX)')" class="text-xs font-extrabold bg-[#E6F6FC] text-[#0082B4] hover:bg-[#00A1DE] hover:text-white px-3.5 py-1.5 rounded-full transition-colors cursor-pointer" data-nl="Boek Vlucht" data-en="Book Flight">Boek Vlucht</button>
-                                    </td>
-                                </tr>
-                                <tr class="hover:bg-[#F4FAFD]/70 transition-colors">
-                                    <td class="py-3.5 px-4 font-black text-[#0082B4]">KL1009</td>
-                                    <td class="py-3.5 px-4">KLM Cityhopper</td>
-                                    <td class="py-3.5 px-4">London City (EGLC)</td>
-                                    <td class="py-3.5 px-4"><span class="bg-slate-100 px-2.5 py-1 rounded-full text-xs font-extrabold">E190</span></td>
-                                    <td class="py-3.5 px-4">01u 05m</td>
-                                    <td class="py-3.5 px-4 text-right">
-                                        <button type="button" onclick="openJoinModal('KL1009 (EHAM - EGLC)')" class="text-xs font-extrabold bg-[#E6F6FC] text-[#0082B4] hover:bg-[#00A1DE] hover:text-white px-3.5 py-1.5 rounded-full transition-colors cursor-pointer" data-nl="Boek Vlucht" data-en="Book Flight">Boek Vlucht</button>
-                                    </td>
-                                </tr>
-                                <tr class="hover:bg-[#F4FAFD]/70 transition-colors">
-                                    <td class="py-3.5 px-4 font-black text-klm-navy">MP6111</td>
-                                    <td class="py-3.5 px-4">Martinair Cargo</td>
-                                    <td class="py-3.5 px-4">Miami Intl (KMIA)</td>
-                                    <td class="py-3.5 px-4"><span class="bg-slate-100 px-2.5 py-1 rounded-full text-xs font-extrabold">B744F</span></td>
-                                    <td class="py-3.5 px-4">09u 40m</td>
-                                    <td class="py-3.5 px-4 text-right">
-                                        <button type="button" onclick="openJoinModal('MP6111 (EHAM - KMIA)')" class="text-xs font-extrabold bg-[#E6F6FC] text-[#0082B4] hover:bg-[#00A1DE] hover:text-white px-3.5 py-1.5 rounded-full transition-colors cursor-pointer" data-nl="Boek Vlucht" data-en="Book Flight">Boek Vlucht</button>
-                                    </td>
-                                </tr>
-                                <tr class="hover:bg-[#F4FAFD]/70 transition-colors">
-                                    <td class="py-3.5 px-4 font-black text-[#00A1DE]">KL1699</td>
-                                    <td class="py-3.5 px-4">KLM Royal Dutch Airlines</td>
-                                    <td class="py-3.5 px-4">Madrid Barajas (LEMD)</td>
-                                    <td class="py-3.5 px-4"><span class="bg-slate-100 px-2.5 py-1 rounded-full text-xs font-extrabold">A21N</span></td>
-                                    <td class="py-3.5 px-4">02u 35m</td>
-                                    <td class="py-3.5 px-4 text-right">
-                                        <button type="button" onclick="openJoinModal('KL1699 (EHAM - LEMD)')" class="text-xs font-extrabold bg-[#E6F6FC] text-[#0082B4] hover:bg-[#00A1DE] hover:text-white px-3.5 py-1.5 rounded-full transition-colors cursor-pointer" data-nl="Boek Vlucht" data-en="Book Flight">Boek Vlucht</button>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
             </div>
         </section>
 
@@ -752,10 +672,10 @@
                             </li>
                         </ul>
 
-                        <button type="button" onclick="openJoinModal()" class="w-full flex items-center justify-center gap-3 bg-[#00A1DE] hover:bg-[#0082B4] text-white font-extrabold text-lg px-8 py-4 rounded-full shadow-pill transition-all duration-200 cursor-pointer">
+                        <a href="https://vamsys.io/register/klm-virtual" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-center gap-3 bg-[#00A1DE] hover:bg-[#0082B4] text-white font-extrabold text-lg px-8 py-4 rounded-full shadow-pill transition-all duration-200 cursor-pointer">
                             <i class="fa-solid fa-paper-plane"></i>
-                            <span data-nl="Start Jouw Piloot Carrière" data-en="Start Your Pilot Career">Start Jouw Piloot Carrière</span>
-                        </button>
+                            <span data-nl="Start Jouw Virtuele Piloot Carrière" data-en="Start Your Virtual Pilot Career">Start Jouw Virtuele Piloot Carrière</span>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -1447,6 +1367,7 @@
     </script>
     <!-- Live flight map, statistics and airline staff (data from /api/public/...) -->
     <script src="/assets/vendor/leaflet/leaflet.js"></script>
+    <script src="/assets/aircraft-icons.js"></script>
     <script src="/assets/site.js"></script>
 </body>
 </html>

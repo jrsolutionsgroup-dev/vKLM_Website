@@ -53,7 +53,51 @@
 
   // ---------------------------------------------------------------- live flights
   let map = null, markers = {}, routeLayer = null, live = null, selected = null, timer = null;
-  const planeSvg = (hdg, sel) => `<div class="vklm-plane${sel ? ' sel' : ''}" style="transform:rotate(${hdg || 0}deg)"><svg viewBox="0 0 64 64" width="30" height="30"><path d="M32 3c2.6 0 4 3 4 7v14l22 13v6l-22-6v13l7 5v5l-11-3-11 3v-5l7-5V37L6 43v-6l22-13V10c0-4 1.4-7 4-7z" fill="${sel ? '#0B2545' : '#00A1DE'}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg></div>`;
+  // ---------------------------------------------------------------- aircraft icons per type (top view, nose up)
+  const KIND = {
+    A21N: 'narrow', A320: 'narrow', A20N: 'narrow', A321: 'narrow', B737: 'narrow', B738: 'narrow', B739: 'narrow', B38M: 'narrow', B39M: 'narrow',
+    A332: 'wide', A333: 'wide', A339: 'wide', A359: 'wide', A35K: 'wide', B772: 'wide', B77W: 'wide', B77L: 'wide', B788: 'wide', B789: 'wide', B78X: 'wide',
+    B744: 'quad', B748: 'quad', E75L: 'regional', E75S: 'regional', E170: 'regional', E190: 'regional', E195: 'regional', E290: 'regional', E295: 'regional',
+    DA40: 'da40', DA42: 'da42', DA62: 'da42',
+  };
+  const kindOf = code => { const c = String(code || '').toUpperCase(); return KIND[c] || (/^DA4/.test(c) ? 'da40' : /^E\d/.test(c) ? 'regional' : /^(B74|A38)/.test(c) ? 'quad' : /^(A3[3-5]|B7[6-8])/.test(c) ? 'wide' : 'narrow'); };
+  // Icons: public/assets/aircraft-icons.js (from content/aircraft-icons/*.svg, one per ICAO type, nose up)
+  const ICON_ALIAS = { A20N: 'A20N', A320: 'A20N', A21N: 'A321', A321: 'A321', A332: 'A332', A333: 'A333', A339: 'A333', A359: 'A359', A35K: 'A359',
+    B737: 'B737', B738: 'B738', B38M: 'B738', B739: 'B739', B39M: 'B739', B744: 'B744', B748: 'B744', B772: 'B772', B77L: 'B772', B77W: 'B77W',
+    B788: 'B789', B789: 'B789', B78X: 'B78X', E170: 'E175', E75L: 'E175', E75S: 'E175', E175: 'E175', E190: 'E190', E195: 'E190', E290: 'E295', E295: 'E295',
+    DA40: 'DA40', DA42: 'DA42', DA62: 'DA42' };
+  const KIND_ICON = { narrow: 'B738', wide: 'B789', quad: 'B744', regional: 'E190', da40: 'DA40', da42: 'DA42' };
+  const iconFor = f => {
+    const A = window.VKLM_AIRCRAFT || {}, c = String(f.aircraft && f.aircraft.code || '').toUpperCase();
+    return A[ICON_ALIAS[c] || c] || A[KIND_ICON[kindOf(c)]] || null;
+  };
+  const iconSize = f => { const a = iconFor(f); return a ? Math.round(20 + Math.max(a.w, a.h) * 0.025) : 30; };
+  const planeSvg = (f, sel) => {
+    const a = iconFor(f), px = iconSize(f), fill = sel ? '#0B2545' : '#00A1DE';
+    const rot = `transform:rotate(${f.hdg || 0}deg)`;
+    if (!a) return `<div class="vklm-plane${sel ? ' sel' : ''}" style="width:${px}px;height:${px}px;${rot}"><svg viewBox="0 0 64 64" width="${px}" height="${px}" aria-hidden="true"><path d="M32 3c2.6 0 4 3 4 7v14l22 13v6l-22-6v13l7 5v5l-11-3-11 3v-5l7-5V37L6 43v-6l22-13V10c0-4 1.4-7 4-7z" fill="${fill}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg></div>`;
+    const m = Math.max(a.w, a.h), halo = (m * 0.035).toFixed(1); // white edge so the plane stands out on any map colour
+    const body = a.body.map(b => b.d);
+    return `<div class="vklm-plane${sel ? ' sel' : ''}" style="width:${px}px;height:${px}px;${rot}"><svg viewBox="${(a.w - m) / 2} ${(a.h - m) / 2} ${m} ${m}" width="${px}" height="${px}" aria-hidden="true">`
+      + `<g fill="#fff" stroke="#fff" stroke-width="${halo}" stroke-linejoin="round">${body.map(d => `<path d="${d}"/>`).join('')}</g>`
+      + `<g fill="${fill}">${body.map(d => `<path d="${d}"/>`).join('')}</g>`
+      + `<g fill="#fff" opacity=".85">${a.line.map(d => `<path d="${d}"/>`).join('')}</g></svg></div>`;
+  };
+
+  // ---------------------------------------------------------------- airline per flight (logos come from the page itself: brandSvgs)
+  const airlineOf = f => {
+    const k = kindOf(f.aircraft && f.aircraft.code), cs = String(f.callsign || f.flightNumber || '').toUpperCase();
+    if (k === 'da40' || k === 'da42') return 'academy';
+    if (/^(KLC|WA)/.test(cs)) return 'cityhopper';
+    if (/^(MPH|MP)/.test(cs)) return 'martinair';
+    if (/^(KLM|KL)/.test(cs)) return k === 'regional' ? 'cityhopper' : 'klm';
+    return null;
+  };
+  const AIRLINE_NAME = { klm: 'KLM Royal Dutch Airlines', cityhopper: 'KLM Cityhopper', martinair: 'Martinair Cargo', academy: 'KLM Flight Academy' };
+  const logo = (f, h) => {
+    const a = airlineOf(f), svg = a && typeof brandSvgs !== 'undefined' && brandSvgs[a];
+    return svg ? svg.replace(/class="[^"]*"/, `class="${h} w-auto" aria-label="${AIRLINE_NAME[a]}"`).replace(/aria-label="[^"]*Logo"/, '') : '';
+  };
 
   function initMap() {
     if (map || !window.L || !$('live-map')) return;
@@ -62,10 +106,17 @@
     map.on('click', () => map.scrollWheelZoom.enable());
     map.on('mouseout', () => map.scrollWheelZoom.disable());
     routeLayer = L.layerGroup().addTo(map);
+    // the vKLM logo in the corner of the map (a copy of the logo on this page)
+    const src = document.querySelector('svg[aria-label="vKLM Virtual Airline Blauw Logo"]');
+    if (src) {
+      const Brand = L.Control.extend({ onAdd() { const d = L.DomUtil.create('div', 'vklm-map-logo'); const c = src.cloneNode(true); c.removeAttribute('class'); c.setAttribute('aria-hidden', 'true'); d.appendChild(c); return d; } });
+      new Brand({ position: 'topright' }).addTo(map);
+    }
   }
 
   function popupHtml(f) {
-    return `<div class="min-w-[220px]"><p class="font-black text-[#0B2545] text-base">${esc(f.callsign || f.flightNumber)} <span class="text-xs font-extrabold text-slate-400">${esc(f.aircraft.code || '')}</span></p>
+    const lg = logo(f, 'h-6');
+    return `<div class="min-w-[220px]">${lg ? `<div class="mb-1.5">${lg}</div>` : ''}<p class="font-black text-[#0B2545] text-base">${esc(f.callsign || f.flightNumber)} <span class="text-xs font-extrabold text-slate-400">${esc(f.aircraft.code || '')}</span></p>
       <p class="font-extrabold text-[#0082B4]">${esc(f.dep ? f.dep.icao : '?')} → ${esc(f.arr ? f.arr.icao : '?')}</p>
       <p class="text-xs font-bold text-slate-500 mb-1">${esc(f.dep ? f.dep.name : '')} - ${esc(f.arr ? f.arr.name : '')}</p>
       <p class="text-xs font-bold">${esc(f.pilot || '')}${f.rank ? ' · ' + esc(f.rank) : ''}</p>
@@ -100,7 +151,7 @@
     }
     $('live-showall').classList.toggle('hidden', !f);
   }
-  const icon = f => L.divIcon({ className: 'vklm-plane-icon', html: planeSvg(f.hdg, String(f.id) === String(selected)), iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14] });
+  const icon = f => { const px = iconSize(f); return L.divIcon({ className: 'vklm-plane-icon', html: planeSvg(f, String(f.id) === String(selected)), iconSize: [px, px], iconAnchor: [px / 2, px / 2], popupAnchor: [0, -px / 2] }); };
 
   function renderLive() {
     if (!live) return;
@@ -129,7 +180,7 @@
     const th = t('th');
     $('live-table').innerHTML = flights.length ? `<table class="w-full text-left border-collapse min-w-[880px]"><thead><tr class="bg-[#F4FAFD] text-klm-navy text-xs uppercase tracking-wider font-extrabold border-b border-slate-200">${th.map((h, i) => `<th class="py-3 px-4${i >= 5 && i !== 7 ? ' text-right' : ''}">${h}</th>`).join('')}</tr></thead>
       <tbody class="divide-y divide-slate-100 text-sm font-semibold">${flights.map(f => `<tr data-flight="${esc(f.id)}" tabindex="0" class="hover:bg-[#F4FAFD] cursor-pointer transition-colors${String(f.id) === String(selected) ? ' bg-[#E6F6FC]' : ''}">
-        <td class="py-3 px-4"><span class="font-black text-[#00A1DE]">${esc(f.callsign || f.flightNumber || '-')}</span>${f.flightNumber && f.callsign !== f.flightNumber ? `<span class="block text-xs font-bold text-slate-400">${esc(f.flightNumber)}</span>` : ''}</td>
+        <td class="py-3 px-4">${logo(f, 'h-5') ? `<span class="block mb-1">${logo(f, 'h-5')}</span>` : ''}<span class="font-black text-[#00A1DE]">${esc(f.callsign || f.flightNumber || '-')}</span>${f.flightNumber && f.callsign !== f.flightNumber ? `<span class="block text-xs font-bold text-slate-400">${esc(f.flightNumber)}</span>` : ''}</td>
         <td class="py-3 px-4"><span class="font-extrabold">${esc(f.pilot || '-')}</span>${f.rank ? `<span class="block text-xs font-bold text-slate-400">${esc(f.rank)}</span>` : ''}</td>
         <td class="py-3 px-4 whitespace-nowrap"><span class="font-black">${esc(f.dep ? f.dep.icao : '?')}</span> <i class="fa-solid fa-plane text-[10px] text-[#00A1DE] mx-1"></i> <span class="font-black">${esc(f.arr ? f.arr.icao : '?')}</span><span class="block text-xs font-bold text-slate-400 truncate max-w-[14rem]">${esc(f.arr ? f.arr.name : '')}</span></td>
         <td class="py-3 px-4"><span class="bg-slate-100 px-2.5 py-1 rounded-full text-xs font-extrabold">${esc(f.aircraft.code || '-')}</span>${f.aircraft.reg ? `<span class="block text-xs font-bold text-slate-400 mt-1">${esc(f.aircraft.reg)}</span>` : ''}</td>

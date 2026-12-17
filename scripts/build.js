@@ -1,4 +1,5 @@
 // Build step. Runs automatically before "npm start", "npm run dev" and every Cloudflare deploy.
+//  0. public/assets/aircraft-icons.js <- map icons from content/aircraft-icons
 //  1. content/all-courses.js  <- list of every course file in content/courses
 //  2. dist/                   <- the files Cloudflare serves: website (public/), headers, and
 //                                the handbooks in dist/docs-private (only reachable after a role check)
@@ -7,6 +8,9 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
+
+// 0. public/assets/aircraft-icons.js <- the aircraft icons for the live map (content/aircraft-icons/*.svg)
+require('./aircraft-icons');
 const COURSES = path.join(ROOT, 'content', 'courses');
 const DIST = path.join(ROOT, 'dist');
 
