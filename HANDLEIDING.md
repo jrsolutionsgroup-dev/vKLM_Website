@@ -643,3 +643,14 @@ De homepage toont de staff in drie kolommen: **Executive Management**, **Managem
 4. **Verbergen:** het oog-icoon haalt iemand van de homepage zonder hem te verwijderen (bijvoorbeeld bij verlof). Nog een keer klikken zet hem terug.
 5. **Verwijderen:** het prullenbak-icoon, na bevestiging.
 6. Klik op **Opslaan**. Zolang je niet hebt opgeslagen, staat er *Niet-opgeslagen wijzigingen* naast de knop. De homepage is na het opslaan direct bijgewerkt. Elke wijziging staat in het logboek onder **Beheer**.
+
+### Stap 13.4 – Academy uitzetten of de website in onderhoud zetten
+
+In het staff-dashboard → tab **Website** staat bovenaan het blok **Beschikbaarheid van de website** (alleen voor Executive Staff).
+
+- **Academy tijdelijk uitzetten:** wie op *Lesomgeving* klikt, krijgt een venster dat de academy tijdelijk niet beschikbaar is. Wie direct naar `/academy` gaat, ziet dezelfde melding over de hele pagina. Studenten kunnen niets meer openen of insturen, maar hun voortgang blijft bewaard. Oorkondes blijven controleerbaar.
+- **Website in onderhoudsmodus:** bezoekers zien alleen een onderhoudspagina met een link naar Discord en een kleine link *Staff login*. Bij het aanzetten vraagt de site om bevestiging.
+- Bij allebei kun je een **eigen tekst** invullen (bijvoorbeeld *Om 20:00 zijn we terug*). Laat je het leeg, dan verschijnt een standaardtekst in het Nederlands of Engels.
+- **Staff blijft gewoon werken.** Wie is ingelogd met een staff-rol, ziet de site zoals altijd, met onderin een oranje melding dat de modus aanstaat. Het staff-dashboard is altijd bereikbaar, ook tijdens onderhoud, zodat je de modus weer kunt uitzetten.
+- Vergeet niet op **Opslaan** te klikken. Elke wijziging staat in het logboek onder **Beheer**.
+

@@ -91,6 +91,7 @@ const limitMsg = msg => ({ error: msg });
 app.use('/auth', rateLimit({ windowMs: 15 * 60e3, limit: 30, standardHeaders: 'draft-7', legacyHeaders: false, skip: skipLocalDemo, message: limitMsg('Too many login attempts. Try again in 15 minutes.') }));
 app.use('/api', rateLimit({ windowMs: 60e3, limit: 150, standardHeaders: 'draft-7', legacyHeaders: false, skip: skipLocalDemo, message: limitMsg('Too many requests. Wait a minute and try again.') }));
 
+
 // ---------------------------------------------------------------- helpers
 // Staff rights need the Discord role AND (by default) two-factor authentication on the Discord account.
 //  exec    Executive Staff           - everything, incl. Beheer (administration)
@@ -176,6 +177,37 @@ function requireAuth(level) {
     next();
   });
 }
+
+// ---------------------------------------------------------------- site status: academy closed / maintenance mode
+// Set by Executive Staff (staff dashboard > Website). Staff keep full access, so they can prepare and switch it off again.
+const siteStatus = () => {
+  const st = store.db.settings, pick = v => ({ on: !!(v && v.on), message: (v && v.message) || '' });
+  return { maintenance: pick(st.maintenance), academyClosed: pick(st.academyClosed) };
+};
+const ACADEMY_API = /^\/api\/(courses|enroll|academy|flags|agenda|records)(\/|$)/;
+app.use(wrap(async (req, res, next) => {
+  if (!ACADEMY_API.test(req.path)) return next();
+  const st = siteStatus();
+  if (!st.maintenance.on && !st.academyClosed.on) return next();
+  if (isStaff(await currentUser(req))) return next();
+  res.status(503).json({ error: st.maintenance.on ? 'The website is in maintenance. Please try again later.' : 'The academy is temporarily unavailable.', code: st.maintenance.on ? 'maintenance' : 'academy_closed' });
+}));
+app.get('/api/public/site-status', wrap(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const st = siteStatus();
+  const bypass = (st.maintenance.on || st.academyClosed.on) && req.session && req.session.uid ? isStaff(await currentUser(req)) : false;
+  res.json({ ...st, bypass });
+}));
+app.post('/api/admin/site-status', requireAuth('exec'), (req, res) => {
+  const clean = v => ({ on: !!(v && v.on === true), message: String((v && v.message) || '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, 500) });
+  const db = store.db.settings;
+  if (req.body.maintenance) db.maintenance = clean(req.body.maintenance);
+  if (req.body.academyClosed) db.academyClosed = clean(req.body.academyClosed);
+  store.save();
+  const st = siteStatus();
+  store.audit(req.user, 'site.status', `maintenance ${st.maintenance.on ? 'ON' : 'off'}, academy ${st.academyClosed.on ? 'CLOSED' : 'open'}`);
+  res.json(st);
+});
 
 function courseEnabled(c) {
   const s = store.db.settings.courses[c.id];
