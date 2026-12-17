@@ -59,7 +59,7 @@ app.use(helmet({
       scriptSrcAttr: ["'unsafe-inline'"],
       styleSrc: ["'self'", "'unsafe-inline'", 'https://cdnjs.cloudflare.com', 'https://fonts.googleapis.com'],
       fontSrc: ["'self'", 'data:', 'https://cdnjs.cloudflare.com', 'https://fonts.gstatic.com'],
-      imgSrc: ["'self'", 'data:', 'https://cdn.discordapp.com'],
+      imgSrc: ["'self'", 'data:', 'https://cdn.discordapp.com', 'https://*.basemaps.cartocdn.com'],
       connectSrc: ["'self'"],
       formAction: ["'self'"],
       frameAncestors: ["'none'"],
@@ -704,6 +704,7 @@ app.get('/api/admin/status', requireAuth('exec'), wrap(async (req, res) => {
     { name: 'Staff session length', ok: STAFF_SESSION_MS <= 24 * 3600e3, info: `${STAFF_SESSION_MS / 3600e3} hours, roles re-checked every minute` },
     { name: 'Staff roles via the bot', ok: !ALLOW_BOT_STAFF_ROLES, info: ALLOW_BOT_STAFF_ROLES ? 'On: the bot can give the Academy role (bot must be above Academy)' : 'Off: staff roles are only given in Discord' },
   ];
+  st.checks = [...(st.checks || []), await airline.check()];
   res.json({ ...st, security: sec, platform: IS_WORKER ? 'Cloudflare Workers' : 'Node.js', storage: store.backendName === 'cloudflare' ? 'Cloudflare Durable Object' : 'data/db.json' });
 }));
 
@@ -767,6 +768,9 @@ require('./lib/features')({
   app, store, courses, discord, crypto, DOCS, wrap, requireAuth, syncUser, upsertUser, publicUser, staffTitle, studentView,
   isStaff, isExec, isManagement, isExaminer, hasCourseAccess, courseSummary, examState, STAFF_ROLES, STUDENT_ROLES, PRE_PASS, EXAM_PASS,
 });
+
+// ---------------------------------------------------------------- website: live flights and statistics (vAMSYS), airline staff - see lib/airline.js
+const airline = require('./lib/airline')({ app, store, discord, crypto, wrap, requireAuth });
 
 // ---------------------------------------------------------------- pages
 // On Cloudflare the pages are served directly from dist/ (see wrangler.jsonc); here only for Node.js.

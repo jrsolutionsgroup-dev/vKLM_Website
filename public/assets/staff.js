@@ -62,7 +62,8 @@
   Object.assign(V.pageDict.nl, {
     loginText: 'Log in met Discord. Alleen Executive Staff, Academy Management, Senior Flight Instructors en Flight Instructors krijgen toegang tot dit scherm.',
     deniedText: 'Je account heeft geen staff-rol (Executive Staff, Academy Management, Senior Flight Instructor of Flight Instructor) in de vKLM Discord-server.',
-    tabs: { overview: 'Overzicht', students: 'Studenten', applications: 'Aanmeldingen', questions: 'Vragen', agenda: 'Agenda', team: 'Team', add: 'Lid toevoegen', admin: 'Beheer' },
+    tabs: { overview: 'Overzicht', students: 'Studenten', applications: 'Aanmeldingen', questions: 'Vragen', agenda: 'Agenda', team: 'Team', add: 'Lid toevoegen', website: 'Website', admin: 'Beheer' },
+    ws: { title: 'Airline staff op de homepage', text: 'Deze mensen staan op de homepage van vKLM, per afdeling en in deze volgorde. Vul bij een Discord-ID in om automatisch de Discord-foto te tonen (rechtsklik op het lid in Discord, "Gebruikers-ID kopiëren").', name: 'Naam', position: 'Functie', department: 'Afdeling', callsign: 'Callsign (optioneel)', discordId: 'Discord-ID (optioneel)', add: 'Persoon toevoegen', saved: 'Opgeslagen: de homepage is bijgewerkt', empty: 'Nog niemand toegevoegd. Klik op "Persoon toevoegen".', up: 'Omhoog', down: 'Omlaag', remove: 'Verwijderen', view: 'Bekijk de homepage', vTitle: 'vAMSYS: live vluchten en statistieken', vText: 'De live kaart en de statistieken op de homepage komen uit vAMSYS. De koppeling stel je in met de Cloudflare Secrets VAMSYS_CLIENT_ID en VAMSYS_CLIENT_SECRET (zie de handleiding).', need: 'Naam en functie zijn verplicht.' },
     myStudents: 'Mijn studenten (mentor)', noMentees: 'Je bent nog geen mentor van studenten.', pendingApps: 'Nieuwe aanmeldingen', openQuestions: 'Open vragen', requests: 'Sessie-aanvragen', thisWeek: 'Sessies deze week',
     mentor: 'Mentor', noMentor: 'Geen mentor', setMentor: 'Mentor koppelen', mentorHelp: 'De mentor is het vaste aanspreekpunt van de student en ziet diens vragen als eerste.',
     unlock: 'Opleidingen openzetten', unlockHelp: 'Normaal begint iedereen met de Single Engine Rating. Zet hier een latere opleiding open, zodat de student zich daarvoor kan aanmelden.',
@@ -84,7 +85,8 @@
   Object.assign(V.pageDict.en, {
     loginText: 'Log in with Discord. Only Executive Staff, Academy Management, Senior Flight Instructors and Flight Instructors can open this screen.',
     deniedText: 'Your account does not have a staff role (Executive Staff, Academy Management, Senior Flight Instructor or Flight Instructor) in the vKLM Discord server.',
-    tabs: { overview: 'Overview', students: 'Students', applications: 'Applications', questions: 'Questions', agenda: 'Agenda', team: 'Team', add: 'Add member', admin: 'Administration' },
+    tabs: { overview: 'Overview', students: 'Students', applications: 'Applications', questions: 'Questions', agenda: 'Agenda', team: 'Team', add: 'Add member', website: 'Website', admin: 'Administration' },
+    ws: { title: 'Airline staff on the homepage', text: 'These people are shown on the vKLM homepage, per department and in this order. Add a Discord ID to show their Discord picture automatically (right-click the member in Discord, "Copy User ID").', name: 'Name', position: 'Position', department: 'Department', callsign: 'Callsign (optional)', discordId: 'Discord ID (optional)', add: 'Add person', saved: 'Saved: the homepage has been updated', empty: 'Nobody added yet. Click "Add person".', up: 'Up', down: 'Down', remove: 'Remove', view: 'View the homepage', vTitle: 'vAMSYS: live flights and statistics', vText: 'The live map and the statistics on the homepage come from vAMSYS. Set up the connection with the Cloudflare Secrets VAMSYS_CLIENT_ID and VAMSYS_CLIENT_SECRET (see the manual).', need: 'Name and position are required.' },
     myStudents: 'My students (mentor)', noMentees: 'You are not a mentor of any students yet.', pendingApps: 'New applications', openQuestions: 'Open questions', requests: 'Session requests', thisWeek: 'Sessions this week',
     mentor: 'Mentor', noMentor: 'No mentor', setMentor: 'Link mentor', mentorHelp: 'The mentor is the student\'s point of contact and sees their questions first.',
     unlock: 'Open programmes', unlockHelp: 'Normally everyone starts with the Single Engine Rating. Open a later programme here so the student can apply for it.',
@@ -135,6 +137,7 @@
       else if (tab === 'agenda') await viewAgendaStaff(view);
       else if (tab === 'team') await viewTeam(view);
       else if (tab === 'add' && V.me.isManagement) await viewAdd(view);
+      else if (tab === 'website' && V.me.isExec) await viewWebsite(view);
       else if (tab === 'admin' && V.me.isExec) await viewAdmin(view);
       else await viewOverview(view);
     } catch (e) {
@@ -147,7 +150,7 @@
 
   function shell(active) {
     const tabs = [['overview', 'fa-gauge-high'], ['students', 'fa-user-graduate'], ['applications', 'fa-file-signature'], ['questions', 'fa-comments'], ['agenda', 'fa-calendar-days'], ['team', 'fa-people-group']]
-      .concat(V.me.isManagement ? [['add', 'fa-user-plus']] : []).concat(V.me.isExec ? [['admin', 'fa-sliders']] : []);
+      .concat(V.me.isManagement ? [['add', 'fa-user-plus']] : []).concat(V.me.isExec ? [['website', 'fa-globe'], ['admin', 'fa-sliders']] : []);
     return `<section class="relative overflow-hidden bg-klm-navy rounded-[2.25rem] p-6 sm:p-8 text-white shadow-card">
       <div class="absolute -top-24 -right-24 w-96 h-96 bg-[#00A1DE]/20 rounded-full blur-2xl pointer-events-none"></div>
       <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
@@ -567,6 +570,59 @@
   }
 
   // ------------------------------------------------------------ Executive Staff administration
+  // Executive Staff: the airline staff on the homepage + the vAMSYS connection
+  async function viewWebsite(view) {
+    const d = await V.api('/api/admin/airline-staff');
+    if (!view.isConnected) return; // the user already went to another tab
+    let rows = d.staff.map(x => ({ ...x }));
+    const inp = (i, k, ph, cls = '') => `<input data-i="${i}" data-k="${k}" value="${esc(rows[i][k] || '')}" placeholder="${esc(ph)}" aria-label="${esc(ph)}" class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 focus:border-[#00A1DE] outline-none font-bold text-sm ${cls}">`;
+    const draw = () => {
+      view.querySelector('#ws-rows').innerHTML = rows.length ? rows.map((r, i) => `<div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center bg-klm-surface rounded-2xl p-3">
+          <div class="md:col-span-3">${inp(i, 'name', t('ws.name'))}</div>
+          <div class="md:col-span-3">${inp(i, 'position', t('ws.position'))}</div>
+          <div class="md:col-span-2"><select data-i="${i}" data-k="department" aria-label="${t('ws.department')}" class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 font-bold text-sm bg-white">${d.departments.map(dep => `<option value="${dep.id}" ${r.department === dep.id ? 'selected' : ''}>${esc(V.lang === 'en' ? dep.en : dep.nl)}</option>`).join('')}</select></div>
+          <div class="md:col-span-1">${inp(i, 'callsign', t('ws.callsign'), 'uppercase')}</div>
+          <div class="md:col-span-2">${inp(i, 'discordId', t('ws.discordId'))}</div>
+          <div class="md:col-span-1 flex justify-end gap-1">
+            <button type="button" data-move="${i}" data-dir="-1" title="${t('ws.up')}" aria-label="${t('ws.up')}" class="w-9 h-9 rounded-full bg-white hover:bg-[#E6F6FC] ${i ? '' : 'opacity-30 pointer-events-none'}"><i class="fa-solid fa-arrow-up"></i></button>
+            <button type="button" data-move="${i}" data-dir="1" title="${t('ws.down')}" aria-label="${t('ws.down')}" class="w-9 h-9 rounded-full bg-white hover:bg-[#E6F6FC] ${i < rows.length - 1 ? '' : 'opacity-30 pointer-events-none'}"><i class="fa-solid fa-arrow-down"></i></button>
+            <button type="button" data-del="${i}" title="${t('ws.remove')}" aria-label="${t('ws.remove')}" class="w-9 h-9 rounded-full bg-white hover:bg-red-50 text-red-600"><i class="fa-solid fa-trash"></i></button></div></div>`).join('')
+        : `<p class="text-sm font-bold text-slate-400 py-4">${t('ws.empty')}</p>`;
+    };
+    view.innerHTML = `<div class="fade-in space-y-6">
+      ${card(`<div class="flex flex-wrap items-start justify-between gap-3 mb-2"><div><h2 class="text-xl font-black"><i class="fa-solid fa-people-group text-[#00A1DE] mr-2"></i>${t('ws.title')}</h2><p class="text-sm font-semibold text-slate-500 mt-1 max-w-3xl">${t('ws.text')}</p></div>
+          <a href="/#airline-staff" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-klm-light text-[#0082B4] font-extrabold px-4 py-2 text-sm rounded-full"><i class="fa-solid fa-arrow-up-right-from-square"></i>${t('ws.view')}</a></div>
+        <div id="ws-rows" class="space-y-2 mt-4"></div>
+        <div class="mt-4 flex flex-wrap gap-3">${btn(`<i class="fa-solid fa-user-plus"></i>${t('ws.add')}`, 'data-add', 'ghost')}${btn(`<i class="fa-solid fa-floppy-disk"></i>${t('save')}`, 'data-save-staff')}</div>`)}
+      ${card(`<div class="flex items-center justify-between gap-3 mb-2"><h2 class="text-xl font-black"><i class="fa-solid fa-satellite-dish text-[#00A1DE] mr-2"></i>${t('ws.vTitle')}</h2>${btn(`<i class="fa-solid fa-rotate"></i>${t('check')}`, 'data-vcheck', 'ghost')}</div><p class="text-sm font-semibold text-slate-500 mb-4">${t('ws.vText')}</p><div id="ws-vamsys"></div>`)}
+    </div>`;
+    draw();
+    const vcheck = async () => {
+      const box = view.querySelector('#ws-vamsys'); if (!box) return;
+      box.innerHTML = `<p class="text-sm font-bold text-slate-400"><i class="fa-solid fa-circle-notch spin mr-1"></i>${t('loading')}</p>`;
+      try {
+        const st = await V.api('/api/admin/status');
+        box.innerHTML = st.checks.filter(c => /vAMSYS/.test(c.name)).map(c => `<div class="flex items-start gap-3 bg-klm-surface rounded-2xl px-4 py-3"><i class="fa-solid ${c.ok ? 'fa-circle-check text-emerald-500' : 'fa-circle-xmark text-red-500'} mt-0.5"></i><div><p class="font-extrabold text-sm">${esc(c.name)}</p><p class="text-xs font-semibold text-slate-500">${esc(c.info || '')}</p></div></div>`).join('');
+      } catch (e) { box.innerHTML = `<p class="text-red-600 font-bold">${esc(e.message)}</p>`; }
+    };
+    vcheck();
+    view.oninput = e => { const i = e.target.dataset.i; if (i != null) rows[i][e.target.dataset.k] = e.target.value; };
+    view.onchange = view.oninput;
+    view.onclick = async e => {
+      const mv = e.target.closest('[data-move]'), del = e.target.closest('[data-del]');
+      if (mv) { const i = +mv.dataset.move, j = i + +mv.dataset.dir; [rows[i], rows[j]] = [rows[j], rows[i]]; return draw(); }
+      if (del) { rows.splice(+del.dataset.del, 1); return draw(); }
+      if (e.target.closest('[data-add]')) { rows.push({ name: '', position: '', department: rows.length ? rows[rows.length - 1].department : 'executive', callsign: '', discordId: '' }); draw(); const n = view.querySelectorAll('[data-k="name"]'); if (n.length) n[n.length - 1].focus(); return; }
+      if (e.target.closest('[data-vcheck]')) return vcheck();
+      if (e.target.closest('[data-save-staff]')) {
+        if (rows.some(r => !String(r.name || '').trim() || !String(r.position || '').trim())) return V.toast(t('ws.need'), 'error');
+        try { const r = await V.api('/api/admin/airline-staff', { body: { staff: rows } }); rows = r.staff.map(x => ({ ...x })); draw(); V.toast(t('ws.saved')); }
+        catch (err) { V.toast(err.message, 'error'); }
+      }
+    };
+    cleanup = () => { view.onclick = null; view.oninput = null; view.onchange = null; };
+  }
+
   async function viewAdmin(view) {
     const [s, audit] = await Promise.all([V.api('/api/admin/settings'), V.api('/api/admin/audit')]);
     const num = (k, v) => `<label class="block"><span class="text-sm font-extrabold text-slate-600">${t(k)}</span><input data-set="${k}" type="number" value="${v}" class="mt-1 w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-[#00A1DE] outline-none font-bold"></label>`;

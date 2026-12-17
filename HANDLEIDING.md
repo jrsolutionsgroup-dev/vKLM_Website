@@ -22,6 +22,7 @@ Volg de stappen in deze volgorde. Stap 1 en 2 kun je meteen doen, zonder Discord
 10. Beveiliging
 11. Gratis online met Cloudflare (aanbevolen)
 12. Werken met de academy: stap voor stap per rol
+13. De website: live vluchten, statistieken en airline staff
 
 ---
 
@@ -579,3 +580,52 @@ Op de website (onder *Operaties*) en in de Lesomgeving staat **Ons academy-team*
 ---
 
 *Alleen voor flight simulation. vKLM en de vKLM Flight Academy zijn niet verbonden met KLM Royal Dutch Airlines of de KLM Flight Academy.*
+
+---
+
+## 13. De website: live vluchten, statistieken en airline staff
+
+De homepage laat drie dingen live zien:
+
+- **Live kaart en tabel**: alle vKLM-vluchten die nu in de lucht zijn, met callsign, route, toestel, hoogte, snelheid en voortgang. Klik op een vlucht in de tabel of op de kaart om de route te zien. De kaart ververst elke 30 seconden.
+- **Statistieken**: aantal piloten, vluchten (geaccepteerde PIREPs), vlieguren, passagiers, vracht en afstand, zowel totaal als deze maand.
+- **Airline staff**: de mensen achter vKLM, per afdeling. Dit vult Executive Staff zelf in.
+
+De links op de site gaan naar jullie eigen vAMSYS-pagina's: **Word piloot** naar `https://vamsys.io/register/klm-virtual`, **Crew login** naar `https://vamsys.io/login/klm-virtual` en **Discord** naar `https://discord.gg/z7mdS7jq3H`.
+
+### Stap 13.1 – Een API-client maken in vAMSYS
+
+1. Log in op vAMSYS en ga naar **Orwell → Settings → API**.
+2. Maak een **Operations API**-client (Client Credentials) met de naam *vKLM website*.
+3. Kies alleen de scope **ops:read**. Die mag alleen lezen: de website kan dan nooit iets in vAMSYS veranderen.
+4. Je ziet het **client ID** en het **client secret** maar één keer. Zet ze meteen in je wachtwoordmanager.
+
+### Stap 13.2 – De geheimen in Cloudflare zetten
+
+Ga in Cloudflare naar je Worker **vklm-website → Settings → Variables and Secrets** en voeg toe:
+
+| Naam | Type | Waarde |
+|---|---|---|
+| `VAMSYS_CLIENT_ID` | Secret | het client ID uit stap 13.1 |
+| `VAMSYS_CLIENT_SECRET` | Secret | het client secret uit stap 13.1 |
+| `VAMSYS_WEIGHT_UNIT` | Text | `kg` of `lbs` (hetzelfde als de instelling van jullie airline in vAMSYS) |
+
+Klik op **Deploy**. Controleer daarna in het staff-dashboard onder **Website** dat bij *vAMSYS* een groen vinkje staat.
+
+Zolang de geheimen er niet in staan, toont de homepage de melding dat de kaart binnenkort wordt gekoppeld. Lokaal in demo-modus zie je voorbeeldvluchten.
+
+### Hoe het werkt (en waarom het veilig is)
+
+- Alleen de server praat met vAMSYS. Het client secret komt nooit in de browser of in GitHub.
+- vAMSYS staat 100 verzoeken per minuut per airline toe. De server vraagt de live vluchten hooguit elke 30 seconden op en de statistieken elke 10 minuten, hoeveel bezoekers er ook zijn. Bij een storing toont de site de laatst bekende gegevens.
+- Alleen publieke gegevens gaan naar de website: callsign, route, toestel, positie en de **publieke naam** die de piloot zelf in vAMSYS kiest. vAMSYS geeft nooit e-mailadressen of contactgegevens door.
+- Lekt het secret toch? Klik in vAMSYS op **Reset Secret** (dat maakt ook alle bestaande tokens ongeldig) en zet het nieuwe secret in Cloudflare. Alleen verwijderen of intrekken maakt bestaande tokens niet ongeldig.
+
+### Stap 13.3 – Airline staff invullen (Executive Staff)
+
+1. Ga naar het staff-dashboard (staff-login onderaan de site) → tab **Website**. Alleen leden met de Discord-rol voor Executive Staff zien deze tab.
+2. Klik op **Persoon toevoegen** en vul in: naam, functie (bijvoorbeeld *CEO*, *Head of Flight Operations*), afdeling, en optioneel een callsign en Discord-ID.
+3. Met een **Discord-ID** toont de homepage automatisch de Discord-foto. Je vindt het ID door in Discord met rechts op het lid te klikken en **Gebruikers-ID kopiëren** te kiezen (zet daarvoor *Ontwikkelaarsmodus* aan in de Discord-instellingen onder *Geavanceerd*).
+4. Zet de mensen met de pijltjes in de goede volgorde en klik op **Opslaan**. De homepage is direct bijgewerkt. Is de lijst leeg, dan verdwijnt het blok van de homepage.
+5. Wijzigingen staan in het logboek onder **Beheer**.
+

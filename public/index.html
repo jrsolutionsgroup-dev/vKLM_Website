@@ -12,6 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Leaflet (live flight map), served from our own site -->
+    <link rel="stylesheet" href="/assets/vendor/leaflet/leaflet.css">
 
     <style>
         /* Custom subtle scrollbar & accessible focus rings */
@@ -31,6 +33,14 @@
         .animate-float {
             animation: floatSlow 5s ease-in-out infinite;
         }
+        /* Live flight map */
+        html, body { overflow-x: clip; }
+        #live-map { z-index: 0; }
+        .vklm-plane-icon { background: none; border: none; }
+        .vklm-plane { width: 30px; height: 30px; transition: transform .4s; filter: drop-shadow(0 2px 3px rgba(11,37,69,.35)); }
+        .vklm-plane.sel { filter: drop-shadow(0 0 6px rgba(0,161,222,.9)); }
+        .leaflet-popup-content-wrapper { border-radius: 1.25rem; font-family: 'Nunito', sans-serif; }
+        .leaflet-container { font-family: 'Nunito', sans-serif; }
     </style>
 </head>
 <body class="antialiased selection:bg-klm-blue selection:text-white">
@@ -67,6 +77,7 @@
 
             <!-- Desktop Navigation Links -->
             <div class="hidden lg:flex items-center gap-1 xl:gap-2 font-extrabold text-[15px]">
+                <a href="#live" onclick="showMainView('live')" class="px-4 py-2 rounded-full hover:bg-white/15 transition-colors inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-300"></span><span data-nl="Live" data-en="Live">Live</span></a>
                 <a href="#operaties" onclick="showMainView('operaties')" class="px-4 py-2 rounded-full hover:bg-white/15 transition-colors" data-nl="Operaties" data-en="Operations">Operaties</a>
                 <a href="#vloot" onclick="showMainView('vloot')" class="px-4 py-2 rounded-full hover:bg-white/15 transition-colors" data-nl="Vloot" data-en="Fleet">Vloot</a>
                 <a href="#rooster" onclick="showMainView('rooster')" class="px-4 py-2 rounded-full hover:bg-white/15 transition-colors" data-nl="Rooster" data-en="Schedule">Rooster</a>
@@ -105,6 +116,10 @@
         <!-- Responsive Mobile Menu Drawer -->
         <div id="mobile-menu" class="hidden lg:hidden max-w-6xl mx-auto mt-2.5 bg-[#00A1DE] text-white rounded-3xl shadow-xl p-5 border border-white/20">
             <div class="flex flex-col space-y-2 font-extrabold text-base">
+                <a href="#live" onclick="closeMobileMenu(); showMainView('live');" class="px-4 py-3 rounded-2xl hover:bg-white/15 transition-colors flex items-center gap-3">
+                    <i class="fa-solid fa-satellite-dish w-5 text-center"></i>
+                    <span data-nl="Live vluchten" data-en="Live flights">Live vluchten</span>
+                </a>
                 <a href="#operaties" onclick="closeMobileMenu(); showMainView('operaties');" class="px-4 py-3 rounded-2xl hover:bg-white/15 transition-colors flex items-center gap-3">
                     <i class="fa-solid fa-compass w-5 text-center"></i>
                     <span data-nl="Operaties" data-en="Operations">Operaties</span>
@@ -210,9 +225,13 @@
                                 <i class="fa-solid fa-id-card"></i>
                                 <span data-nl="Gratis Aanmelden" data-en="Join for Free">Gratis Aanmelden</span>
                             </button>
-                            <a href="#operaties" class="inline-flex items-center gap-3 bg-white/15 hover:bg-white/25 text-white border-2 border-white/40 font-extrabold text-base sm:text-lg px-7 py-4 rounded-full transition-all duration-200">
-                                <i class="fa-solid fa-compass"></i>
-                                <span data-nl="Ontdek Operaties" data-en="Explore Operations">Ontdek Operaties</span>
+                            <a href="https://discord.gg/z7mdS7jq3H" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-3 bg-white/15 hover:bg-white/25 text-white border-2 border-white/40 font-extrabold text-base sm:text-lg px-7 py-4 rounded-full transition-all duration-200">
+                                <i class="fa-brands fa-discord"></i>
+                                <span data-nl="Join onze Discord" data-en="Join our Discord">Join onze Discord</span>
+                            </a>
+                            <a href="https://vamsys.io/login/klm-virtual" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-white/95 hover:text-white font-extrabold text-base underline decoration-2 underline-offset-4">
+                                <i class="fa-solid fa-right-to-bracket"></i>
+                                <span data-nl="Crew login (vAMSYS)" data-en="Crew login (vAMSYS)">Crew login (vAMSYS)</span>
                             </a>
                         </div>
 
@@ -282,6 +301,46 @@
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- =================================================================
+             3b. LIVE FLIGHTS (vAMSYS flight map) + STATISTICS
+             ================================================================= -->
+        <section id="live" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-12 scroll-mt-28">
+            <div class="bg-white rounded-[2.25rem] p-6 sm:p-10 shadow-card border border-slate-100">
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+                    <div>
+                        <span class="inline-flex items-center gap-2 bg-emerald-50 text-emerald-700 font-extrabold text-xs px-3 py-1 rounded-full"><span class="relative flex w-2 h-2"><span class="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping"></span><span class="relative inline-flex rounded-full w-2 h-2 bg-emerald-500"></span></span><span data-nl="Live via vAMSYS" data-en="Live via vAMSYS">Live via vAMSYS</span></span>
+                        <h2 class="text-3xl sm:text-4xl font-black text-klm-navy mt-3" data-nl="Nu in de lucht" data-en="In the air now">Nu in de lucht</h2>
+                        <p class="text-slate-600 font-semibold mt-1"><span id="live-count" class="font-black text-[#00A1DE]"></span> <span id="live-updated" class="text-xs font-extrabold text-slate-500 ml-1"></span></p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" id="live-showall" class="hidden inline-flex items-center gap-2 bg-[#F4FAFD] hover:bg-[#E6F6FC] text-klm-navy font-extrabold text-sm px-4 py-2.5 rounded-full cursor-pointer"><i class="fa-solid fa-earth-europe"></i><span data-nl="Alle vluchten" data-en="All flights">Alle vluchten</span></button>
+                        <a href="https://vamsys.io/login/klm-virtual" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-[#00A1DE] hover:bg-[#0082B4] text-white font-extrabold text-sm px-5 py-2.5 rounded-full shadow-pill"><i class="fa-solid fa-plane-departure"></i><span data-nl="Boek een vlucht" data-en="Book a flight">Boek een vlucht</span></a>
+                    </div>
+                </div>
+                <div class="relative rounded-[1.75rem] overflow-hidden border border-slate-200 bg-[#E6F6FC]">
+                    <div id="live-map" class="h-[340px] sm:h-[460px] w-full" role="region" aria-label="Live flight map"></div>
+                    <p id="live-empty" class="hidden absolute left-1/2 -translate-x-1/2 bottom-5 z-[500] bg-white/95 backdrop-blur-sm text-klm-navy font-extrabold text-sm px-5 py-3 rounded-full shadow-card text-center max-w-[90%]"></p>
+                </div>
+                <div id="live-table" class="mt-6 overflow-x-auto rounded-2xl border border-slate-200 empty:hidden"></div>
+            </div>
+        </section>
+
+        <section id="statistieken" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-12 scroll-mt-28">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <div class="lg:col-span-4 bg-gradient-to-br from-[#00A1DE] to-[#0073A8] rounded-[2.25rem] p-7 sm:p-8 text-white shadow-pill flex flex-col">
+                    <span class="inline-flex self-start items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs font-extrabold"><i class="fa-solid fa-chart-line"></i><span data-nl="Statistieken" data-en="Statistics">Statistieken</span></span>
+                    <h2 class="text-3xl font-black mt-3 mb-2" data-nl="vKLM in cijfers" data-en="vKLM in numbers">vKLM in cijfers</h2>
+                    <p class="text-white/90 font-semibold mb-6" data-nl="Elke vlucht van onze piloten telt mee. Zo groeit vKLM, vlucht na vlucht." data-en="Every flight our pilots fly counts. This is how vKLM grows, flight after flight.">Elke vlucht van onze piloten telt mee. Zo groeit vKLM, vlucht na vlucht.</p>
+                    <div id="stats-month" class="mt-auto"></div>
+                </div>
+                <div class="lg:col-span-8">
+                    <div id="stats-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+                    <p id="stats-note" class="text-xs font-bold text-slate-400 mt-3"></p>
                 </div>
             </div>
         </section>
@@ -416,6 +475,20 @@
                         </a>
                     </div>
                 </article>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             4a. AIRLINE STAFF (managed by Executive Management in the staff dashboard)
+             ================================================================= -->
+        <section id="airline-staff" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-12 hidden">
+            <div class="bg-white rounded-[2.25rem] p-6 sm:p-10 shadow-card border border-slate-100">
+                <div class="mb-8">
+                    <span class="inline-flex items-center gap-2 bg-[#E6F6FC] text-[#00A1DE] font-extrabold text-xs px-3 py-1 rounded-full"><i class="fa-solid fa-people-group"></i> <span data-nl="Het team achter vKLM" data-en="The team behind vKLM">Het team achter vKLM</span></span>
+                    <h2 class="text-3xl sm:text-4xl font-black text-klm-navy mt-3" data-nl="Onze airline staff" data-en="Our airline staff">Onze airline staff</h2>
+                    <p class="text-slate-600 font-semibold mt-1" data-nl="Deze vrijwilligers zorgen ervoor dat vKLM elke dag vliegt. Vragen? Je vindt ze allemaal op onze Discord." data-en="These volunteers keep vKLM flying every day. Questions? You can find all of them on our Discord.">Deze vrijwilligers zorgen ervoor dat vKLM elke dag vliegt. Vragen? Je vindt ze allemaal op onze Discord.</p>
+                </div>
+                <div id="airline-staff-groups" class="space-y-8"></div>
             </div>
         </section>
 
@@ -720,6 +793,11 @@
                         <i class="fa-solid fa-satellite-dish text-[#00A1DE]"></i>
                         <span>Powered by vAMSYS &amp; Pegasus ACARS</span>
                     </div>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <a href="https://discord.gg/z7mdS7jq3H" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-[#5865F2] hover:bg-[#4752C4] text-white px-4 py-2 rounded-full text-xs font-extrabold"><i class="fa-brands fa-discord"></i> Discord</a>
+                        <a href="https://vamsys.io/register/klm-virtual" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-[#00A1DE] hover:bg-[#0082B4] text-white px-4 py-2 rounded-full text-xs font-extrabold"><i class="fa-solid fa-id-card"></i> <span data-nl="Word piloot" data-en="Become a pilot">Word piloot</span></a>
+                        <a href="https://vamsys.io/login/klm-virtual" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-klm-navy hover:bg-black text-white px-4 py-2 rounded-full text-xs font-extrabold"><i class="fa-solid fa-right-to-bracket"></i> <span data-nl="Crew login" data-en="Crew login">Crew login</span></a>
+                    </div>
                 </div>
 
                 <!-- Navigation Column -->
@@ -727,6 +805,7 @@
                     <h3 class="font-black text-klm-navy text-base" data-nl="Navigatie" data-en="Navigation">Navigatie</h3>
                     <ul class="space-y-2 text-sm font-bold text-slate-600">
                         <li><a href="#home" onclick="showMainView('home')" class="hover:text-[#00A1DE] transition-colors" data-nl="Home" data-en="Home">Home</a></li>
+                        <li><a href="#live" onclick="showMainView('live')" class="hover:text-[#00A1DE] transition-colors" data-nl="Live vluchten & statistieken" data-en="Live flights & statistics">Live vluchten & statistieken</a></li>
                         <li><a href="#operaties" onclick="showMainView('operaties')" class="hover:text-[#00A1DE] transition-colors" data-nl="Operaties" data-en="Operations">Operaties</a></li>
                         <li><a href="#vloot" onclick="showMainView('vloot')" class="hover:text-[#00A1DE] transition-colors" data-nl="Vloot & Dienstregeling" data-en="Fleet & Timetable">Vloot & Dienstregeling</a></li>
                         <li><a href="#over-ons" onclick="showMainView('over-ons')" class="hover:text-[#00A1DE] transition-colors" data-nl="Over Ons" data-en="About Us">Over Ons</a></li>
@@ -782,65 +861,32 @@
                     Aanmelden als vKLM Piloot
                 </h2>
                 <p class="text-sm text-slate-600 mb-6"
-                   data-nl="Vul je gegevens in om jouw vAMSYS-pilotenaccount en toegang tot Pegasus ACARS aan te vragen. Gratis & vrijblijvend!"
-                   data-en="Fill in your details to request your vAMSYS pilot account and Pegasus ACARS access. Free & non-profit!">
-                    Vul je gegevens in om jouw vAMSYS-pilotenaccount en toegang tot Pegasus ACARS aan te vragen. Gratis & vrijblijvend!
+                   data-nl="Je account maak je aan in ons crew center op vAMSYS. Daar boek je vluchten, maak je je SimBrief-plan en vlieg je met Pegasus ACARS. Gratis en vrijblijvend!"
+                   data-en="You create your account in our crew center on vAMSYS. That is where you book flights, make your SimBrief plan and fly with Pegasus ACARS. Free and without obligation!">
+                    Je account maak je aan in ons crew center op vAMSYS. Daar boek je vluchten, maak je je SimBrief-plan en vlieg je met Pegasus ACARS. Gratis en vrijblijvend!
                 </p>
 
-                <form id="pilot-form" onsubmit="handlePilotSubmit(event)" class="space-y-4">
-                    <div>
-                        <label for="pilot-name" class="block text-sm font-extrabold text-klm-navy mb-1" data-nl="Voor- en achternaam" data-en="Full Name">Voor- en achternaam</label>
-                        <input type="text" id="pilot-name" required placeholder="Jan de Vries" class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-[#00A1DE] outline-none font-semibold">
-                    </div>
-
-                    <div>
-                        <label for="pilot-email" class="block text-sm font-extrabold text-klm-navy mb-1" data-nl="E-mailadres" data-en="Email Address">E-mailadres</label>
-                        <input type="email" id="pilot-email" required placeholder="piloot@voorbeeld.nl" class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-[#00A1DE] outline-none font-semibold">
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label for="pilot-sim" class="block text-sm font-extrabold text-klm-navy mb-1" data-nl="Favoriete Simulator" data-en="Primary Simulator">Favoriete Simulator</label>
-                            <select id="pilot-sim" class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-[#00A1DE] outline-none font-semibold bg-white">
-                                <option value="MSFS 2024">MSFS 2024</option>
-                                <option value="MSFS 2020">MSFS 2020</option>
-                                <option value="X-Plane 12">X-Plane 12</option>
-                                <option value="Prepar3D">Prepar3D</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="pilot-division" class="block text-sm font-extrabold text-klm-navy mb-1" data-nl="Voorkeursdivisie" data-en="Preferred Division">Voorkeursdivisie</label>
-                            <select id="pilot-division" class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-[#00A1DE] outline-none font-semibold bg-white">
-                                <option value="Alle / All">Alle Divisies</option>
-                                <option value="KLM">KLM Royal Dutch Airlines</option>
-                                <option value="Cityhopper">Cityhopper</option>
-                                <option value="Martinair">Martinair Cargo</option>
-                                <option value="Flight Academy">KLM Flight Academy</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div id="selected-flight-box" class="hidden bg-[#E6F6FC] text-[#0082B4] px-4 py-2.5 rounded-2xl text-xs font-extrabold">
-                        <i class="fa-solid fa-plane mr-1"></i> <span id="selected-flight-text"></span>
-                    </div>
-
-                    <button type="submit" class="w-full bg-[#00A1DE] hover:bg-[#0082B4] text-white font-extrabold text-base py-3.5 rounded-full shadow-pill transition-all cursor-pointer mt-2">
-                        <span data-nl="Aanmelding Versturen" data-en="Submit Application">Aanmelding Versturen</span>
-                    </button>
-                </form>
-            </div>
-
-            <!-- Success Message Box (Replaces any browser alert) -->
-            <div id="modal-success-container" class="hidden text-center py-6 space-y-4">
-                <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto">
-                    <i class="fa-solid fa-circle-check"></i>
+                <div id="selected-flight-box" class="hidden bg-[#E6F6FC] text-[#0082B4] px-4 py-2.5 rounded-2xl text-xs font-extrabold mb-4">
+                    <i class="fa-solid fa-plane mr-1"></i> <span id="selected-flight-text"></span>
                 </div>
-                <h3 class="text-2xl font-black text-klm-navy" data-nl="Welkom bij vKLM!" data-en="Welcome to vKLM!">Welkom bij vKLM!</h3>
-                <p id="success-summary" class="text-slate-600 text-sm leading-relaxed"></p>
-                <button type="button" onclick="closeJoinModal()" class="bg-[#00A1DE] text-white font-extrabold px-8 py-3 rounded-full hover:bg-[#0082B4] transition-colors cursor-pointer">
-                    <span data-nl="Sluiten" data-en="Close">Sluiten</span>
-                </button>
+
+                <ol class="space-y-3 mb-6 text-sm font-semibold text-slate-700">
+                    <li class="flex gap-3"><span class="w-7 h-7 rounded-full bg-[#00A1DE] text-white font-black flex items-center justify-center shrink-0">1</span><span data-nl="Registreer je als piloot in het vKLM crew center (vAMSYS)." data-en="Register as a pilot in the vKLM crew center (vAMSYS).">Registreer je als piloot in het vKLM crew center (vAMSYS).</span></li>
+                    <li class="flex gap-3"><span class="w-7 h-7 rounded-full bg-[#00A1DE] text-white font-black flex items-center justify-center shrink-0">2</span><span data-nl="Kom naar onze Discord: daar vind je de community, groepsvluchten en hulp." data-en="Join our Discord: that is where you find the community, group flights and help.">Kom naar onze Discord: daar vind je de community, groepsvluchten en hulp.</span></li>
+                    <li class="flex gap-3"><span class="w-7 h-7 rounded-full bg-[#00A1DE] text-white font-black flex items-center justify-center shrink-0">3</span><span data-nl="Log in, boek je eerste vlucht en vlieg met Pegasus ACARS." data-en="Log in, book your first flight and fly with Pegasus ACARS.">Log in, boek je eerste vlucht en vlieg met Pegasus ACARS.</span></li>
+                </ol>
+
+                <div class="space-y-3">
+                    <a href="https://vamsys.io/register/klm-virtual" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-center gap-2 bg-[#00A1DE] hover:bg-[#0082B4] text-white font-extrabold text-base py-3.5 rounded-full shadow-pill transition-all">
+                        <i class="fa-solid fa-id-card"></i><span data-nl="Registreren als piloot" data-en="Register as a pilot">Registreren als piloot</span>
+                    </a>
+                    <div class="grid grid-cols-2 gap-3">
+                        <a href="https://discord.gg/z7mdS7jq3H" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 bg-[#5865F2] hover:bg-[#4752C4] text-white font-extrabold text-sm py-3 rounded-full transition-all"><i class="fa-brands fa-discord"></i>Discord</a>
+                        <a href="https://vamsys.io/login/klm-virtual" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-klm-navy font-extrabold text-sm py-3 rounded-full transition-all"><i class="fa-solid fa-right-to-bracket"></i><span data-nl="Inloggen" data-en="Log in">Inloggen</span></a>
+                    </div>
+                </div>
             </div>
+
         </div>
     </div>
 
@@ -1273,6 +1319,7 @@
             // Sync disclaimer & fleet cards to selected language
             updateDisclaimerLanguage(lang);
             renderFleet(currentFleetFilter);
+            if (window.vklmSite) window.vklmSite.render();
         }
 
         // Mobile Menu Controls
@@ -1398,5 +1445,8 @@
             }).catch(function () {});
         })();
     </script>
+    <!-- Live flight map, statistics and airline staff (data from /api/public/...) -->
+    <script src="/assets/vendor/leaflet/leaflet.js"></script>
+    <script src="/assets/site.js"></script>
 </body>
 </html>

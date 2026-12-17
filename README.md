@@ -7,6 +7,8 @@ The vKLM website with the **vKLM Flight Academy** learning environment: interact
 ## Features
 
 - **14 courses**: Single Engine (VFR, IFR, UPRT), Multi Engine (Instrument, Night) and type ratings (A321neo, A330, A350, 737, 747-400F, 777, 787, E175/E190, E195-E2)
+- **Live flights and statistics**: a live flight map with a table and airline statistics on the homepage, from the vAMSYS Operations API (server-side, cached, read-only scope `ops:read`)
+- **Airline staff**: the team behind vKLM on the homepage, managed by Executive Staff in the staff dashboard (tab *Website*)
 - **Long-form lessons** (VFR Rating first): each lesson is a 1-1.5 hour study block with drawn diagrams, tables, charts and worked examples; page and study time are saved, so students can pause and resume
 - **Lesson test**: 10 random questions from the lesson's question bank, 70% to complete the lesson; a retry gives a new set
 - **Pre-quiz**: 70% to pass, then shows which topics still need work
