@@ -14,7 +14,7 @@
       alt: 'Hoogte', gs: 'Grondsnelheid', hdg: 'Koers', left: 'nog', eta: 'Verwachte aankomst', network: 'Netwerk', offline: 'Offline', pax: 'passagiers', cargo: 'vracht',
       zoom: 'Klik op de kaart om te zoomen met je muiswiel', showAll: 'Alle vluchten tonen',
       sAll: 'Sinds de start', sMonth: 'Deze maand', pilots: 'Actieve piloten', flights: 'Vluchten', hours: 'Vlieguren', paxL: 'Passagiers', cargoL: 'Vracht', distance: 'Gevlogen afstand', landing: 'Gem. landing', points: 'Punten',
-      statsNote: 'Statistieken uit vAMSYS, elke 10 minuten bijgewerkt.', statsNone: 'De statistieken worden binnenkort gekoppeld aan vAMSYS.',
+      statsNote: 'Statistieken uit vAMSYS, elke 10 minuten bijgewerkt. Invite- en rank-transfer-PIREPs tellen niet mee.', statsNone: 'De statistieken worden binnenkort gekoppeld aan vAMSYS.',
       phases: { boarding: 'Boarding', pushback: 'Pushback', taxi: 'Taxiën', 'taxi out': 'Taxiën', 'taxi in': 'Taxiën naar gate', takeoff: 'Start', 'take off': 'Start', departure: 'Vertrek', climb: 'Klimmen', cruise: 'Kruisvlucht', descent: 'Daling', approach: 'Nadering', final: 'Eindnadering', landing: 'Landing', landed: 'Geland', arrived: 'Aangekomen', parked: 'Aan de gate', 'go around': 'Doorstart', holding: 'Wachtpatroon' },
     },
     en: {
@@ -25,7 +25,7 @@
       alt: 'Altitude', gs: 'Ground speed', hdg: 'Heading', left: 'to go', eta: 'Estimated arrival', network: 'Network', offline: 'Offline', pax: 'passengers', cargo: 'cargo',
       zoom: 'Click the map to zoom with your mouse wheel', showAll: 'Show all flights',
       sAll: 'Since the start', sMonth: 'This month', pilots: 'Active pilots', flights: 'Flights', hours: 'Flight hours', paxL: 'Passengers', cargoL: 'Cargo', distance: 'Distance flown', landing: 'Avg. landing', points: 'Points',
-      statsNote: 'Statistics from vAMSYS, updated every 10 minutes.', statsNone: 'The statistics will be connected to vAMSYS soon.',
+      statsNote: 'Statistics from vAMSYS, updated every 10 minutes. Invite and rank transfer PIREPs are not included.', statsNone: 'The statistics will be connected to vAMSYS soon.',
       phases: {},
     },
   };
