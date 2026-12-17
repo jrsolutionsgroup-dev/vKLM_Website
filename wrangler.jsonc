@@ -1,9 +1,9 @@
 // Cloudflare Workers configuration for the vKLM website + Flight Academy.
 // Secrets (Discord, session secret, role ids) are NOT in this file: add them in the Cloudflare dashboard
-// under Workers & Pages > vklm-academy > Settings > Variables and Secrets (type: Secret). See HANDLEIDING.md, chapter 11.
+// under Workers & Pages > vklm-website > Settings > Variables and Secrets (type: Secret). See HANDLEIDING.md, chapter 11.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "vklm-academy",
+  "name": "vklm-website",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],

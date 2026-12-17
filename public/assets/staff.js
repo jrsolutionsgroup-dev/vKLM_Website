@@ -59,6 +59,50 @@
       openConfirm: 'Open the exam for {n} - {c}?', opened: 'Exam opened', closed: 'Exam closed', saved: 'Saved', roleDone: 'Role updated in Discord',
     },
   };
+  Object.assign(V.pageDict.nl, {
+    loginText: 'Log in met Discord. Alleen Executive Staff, Academy Management, Senior Flight Instructors en Flight Instructors krijgen toegang tot dit scherm.',
+    deniedText: 'Je account heeft geen staff-rol (Executive Staff, Academy Management, Senior Flight Instructor of Flight Instructor) in de vKLM Discord-server.',
+    tabs: { overview: 'Overzicht', students: 'Studenten', applications: 'Aanmeldingen', questions: 'Vragen', agenda: 'Agenda', team: 'Team', add: 'Lid toevoegen', admin: 'Beheer' },
+    myStudents: 'Mijn studenten (mentor)', noMentees: 'Je bent nog geen mentor van studenten.', pendingApps: 'Nieuwe aanmeldingen', openQuestions: 'Open vragen', requests: 'Sessie-aanvragen', thisWeek: 'Sessies deze week',
+    mentor: 'Mentor', noMentor: 'Geen mentor', setMentor: 'Mentor koppelen', mentorHelp: 'De mentor is het vaste aanspreekpunt van de student en ziet diens vragen als eerste.',
+    unlock: 'Opleidingen openzetten', unlockHelp: 'Normaal begint iedereen met de Single Engine Rating. Zet hier een latere opleiding open, zodat de student zich daarvoor kan aanmelden.',
+    records: 'Lesverslagen', addRecord: 'Lesverslag schrijven', noRecords: 'Nog geen lesverslagen.', questions: 'Vragen van de student', noQuestions: 'Geen vragen.',
+    recTitle: 'Lesverslag', recDate: 'Datum', recType: 'Soort', recCourse: 'Cursus', recMinutes: 'Duur (minuten)', recSim: 'Simulator / toestel', recRoute: 'Route / vliegveld', recEx: 'Geoefend', recExPh: 'Bijv. circuits EHLE RWY 23, PFL, steep turns, VOR-tracking...',
+    recComp: 'Beoordeling per competentie (ICAO core competencies)', recNa: 'n.v.t.', recResult: 'Eindoordeel', recRemarks: 'Toelichting voor de student', recNext: 'Volgende stappen / huiswerk', recSaved: 'Lesverslag opgeslagen',
+    issueCert: 'Oorkonde uitreiken', certIssued: 'Oorkonde uitgereikt', viewCert: 'Oorkonde bekijken', certTitle: 'Oorkonde uitreiken', certText: 'Je tekent als examinator. De oorkonde krijgt automatisch ook de handtekening van {ceo}.',
+    certNeed: 'Mogelijk na een gehaald theorie-examen én een geslaagde checkride.', rememberSig: 'Onthoud mijn handtekening voor de volgende keer', useSaved: 'Gebruik opgeslagen handtekening', noCeoSig: 'Let op: de CEO-handtekening is nog niet ingesteld (Beheer).',
+    appsTitle: 'Aanmeldingen', appsText: 'Keur aanmeldingen goed of af. Bij goedkeuring geeft de bot direct de rating-rol in Discord en koppel je een mentor.', approve: 'Goedkeuren', reject: 'Afwijzen', rejectReason: 'Reden (de student ziet dit)',
+    approveTitle: 'Aanmelding goedkeuren', chooseMentor: 'Kies een mentor', approved: 'Goedgekeurd: rol gegeven in Discord', rejected: 'Afgewezen', motivation: 'Motivatie', experience: 'Ervaring', sims: 'Simulators', hours: 'Sim-uren', availability: 'Beschikbaarheid',
+    ast: { pending: 'In behandeling', approved: 'Goedgekeurd', rejected: 'Afgewezen', withdrawn: 'Ingetrokken' }, onlyMgmt: 'Alleen Academy Management kan aanmeldingen afhandelen.',
+    qTitle: 'Vragen en lastige stof', qText: 'Wat studenten in de lessen markeren. Beantwoord de vraag en zet hem op opgelost.', qFilter: { open: 'Open', resolved: 'Opgelost', all: 'Alles' }, onlyMine: 'Alleen mijn studenten',
+    hotspots: 'Meest gemarkeerde lessen', reply: 'Antwoorden', replyPh: 'Typ je antwoord...', resolve: 'Opgelost', reopen: 'Heropenen', fk: { difficult: 'Lastig', question: 'Vraag', error: 'Mogelijke fout' },
+    teamTitle: 'Academy-team', teamText: 'Academy Management wijst instructeurs en examinatoren aan. De bot geeft of neemt de Discord-rol meteen.', appoint: 'Instructeur aanwijzen', appointText: 'Zoek een lid en geef de rol Flight Instructor of Senior Flight Instructor (examinator).',
+    mentees: 'studenten', sessions: 'sessies gepland', groups: { academy: 'Academy Management', sfi: 'Senior Flight Instructors', fi: 'Flight Instructors', exec: 'Executive Staff' },
+    ceoTitle: 'Oorkonde: handtekening CEO', ceoText: 'Deze handtekening staat op elke oorkonde. Laat de CEO hier één keer tekenen.', ceoName: 'Naam', ceoRole: 'Functie', ceoSaved: 'Handtekening opgeslagen', ceoCurrent: 'Huidige handtekening', ceoNone: 'Nog geen handtekening.',
+    agendaText: 'Beschikbaarheid van studenten, instructeurs en examinatoren. Plan sessies, bevestig aanvragen en rond sessies af met een lesverslag.',
+  });
+  Object.assign(V.pageDict.en, {
+    loginText: 'Log in with Discord. Only Executive Staff, Academy Management, Senior Flight Instructors and Flight Instructors can open this screen.',
+    deniedText: 'Your account does not have a staff role (Executive Staff, Academy Management, Senior Flight Instructor or Flight Instructor) in the vKLM Discord server.',
+    tabs: { overview: 'Overview', students: 'Students', applications: 'Applications', questions: 'Questions', agenda: 'Agenda', team: 'Team', add: 'Add member', admin: 'Administration' },
+    myStudents: 'My students (mentor)', noMentees: 'You are not a mentor of any students yet.', pendingApps: 'New applications', openQuestions: 'Open questions', requests: 'Session requests', thisWeek: 'Sessions this week',
+    mentor: 'Mentor', noMentor: 'No mentor', setMentor: 'Link mentor', mentorHelp: 'The mentor is the student\'s point of contact and sees their questions first.',
+    unlock: 'Open programmes', unlockHelp: 'Normally everyone starts with the Single Engine Rating. Open a later programme here so the student can apply for it.',
+    records: 'Training records', addRecord: 'Write training record', noRecords: 'No training records yet.', questions: 'Questions from the student', noQuestions: 'No questions.',
+    recTitle: 'Training record', recDate: 'Date', recType: 'Type', recCourse: 'Course', recMinutes: 'Duration (minutes)', recSim: 'Simulator / aircraft', recRoute: 'Route / airfield', recEx: 'Practised', recExPh: 'E.g. circuits EHLE RWY 23, PFL, steep turns, VOR tracking...',
+    recComp: 'Assessment per competency (ICAO core competencies)', recNa: 'n/a', recResult: 'Overall result', recRemarks: 'Explanation for the student', recNext: 'Next steps / homework', recSaved: 'Training record saved',
+    issueCert: 'Issue certificate', certIssued: 'Certificate issued', viewCert: 'View certificate', certTitle: 'Issue certificate', certText: 'You sign as the examiner. The certificate also carries the signature of {ceo}.',
+    certNeed: 'Possible after a passed theory exam and a passed checkride.', rememberSig: 'Remember my signature for next time', useSaved: 'Use saved signature', noCeoSig: 'Note: the CEO signature has not been set yet (Administration).',
+    appsTitle: 'Applications', appsText: 'Approve or reject applications. When you approve, the bot gives the rating role in Discord straight away and you link a mentor.', approve: 'Approve', reject: 'Reject', rejectReason: 'Reason (the student sees this)',
+    approveTitle: 'Approve application', chooseMentor: 'Choose a mentor', approved: 'Approved: role given in Discord', rejected: 'Rejected', motivation: 'Motivation', experience: 'Experience', sims: 'Simulators', hours: 'Sim hours', availability: 'Availability',
+    ast: { pending: 'In review', approved: 'Approved', rejected: 'Rejected', withdrawn: 'Withdrawn' }, onlyMgmt: 'Only Academy Management can handle applications.',
+    qTitle: 'Questions and difficult material', qText: 'What students flag in the lessons. Answer the question and mark it as resolved.', qFilter: { open: 'Open', resolved: 'Resolved', all: 'All' }, onlyMine: 'Only my students',
+    hotspots: 'Most flagged lessons', reply: 'Answer', replyPh: 'Type your answer...', resolve: 'Resolved', reopen: 'Reopen', fk: { difficult: 'Difficult', question: 'Question', error: 'Possible mistake' },
+    teamTitle: 'Academy team', teamText: 'Academy Management appoints instructors and examiners. The bot gives or removes the Discord role straight away.', appoint: 'Appoint instructor', appointText: 'Search a member and give the role Flight Instructor or Senior Flight Instructor (examiner).',
+    mentees: 'students', sessions: 'sessions planned', groups: { academy: 'Academy Management', sfi: 'Senior Flight Instructors', fi: 'Flight Instructors', exec: 'Executive Staff' },
+    ceoTitle: 'Certificate: CEO signature', ceoText: 'This signature is on every certificate. Let the CEO sign here once.', ceoName: 'Name', ceoRole: 'Title', ceoSaved: 'Signature saved', ceoCurrent: 'Current signature', ceoNone: 'No signature yet.',
+    agendaText: 'Availability of students, instructors and examiners. Plan sessions, confirm requests and complete sessions with a training record.',
+  });
   const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => o[k]);
   const card = (inner, cls = '') => `<div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-card border border-slate-100 ${cls}">${inner}</div>`;
   const chip = (txt, cls = 'bg-klm-light text-[#00A1DE]') => `<span class="inline-flex items-center gap-1.5 ${cls} font-extrabold text-xs px-3 py-1 rounded-full whitespace-nowrap">${txt}</span>`;
@@ -86,7 +130,11 @@
     try {
       if (tab === 'students') await viewStudents(view);
       else if (tab === 'student' && h[1]) await viewStudent(view, h[1]);
-      else if (tab === 'add') await viewAdd(view);
+      else if (tab === 'applications') await viewApplications(view);
+      else if (tab === 'questions') await viewQuestionsStaff(view);
+      else if (tab === 'agenda') await viewAgendaStaff(view);
+      else if (tab === 'team') await viewTeam(view);
+      else if (tab === 'add' && V.me.isManagement) await viewAdd(view);
       else if (tab === 'admin' && V.me.isExec) await viewAdmin(view);
       else await viewOverview(view);
     } catch (e) {
@@ -98,14 +146,15 @@
   V.onLang = route;
 
   function shell(active) {
-    const tabs = [['overview', 'fa-gauge-high'], ['students', 'fa-user-graduate'], ['add', 'fa-user-plus']].concat(V.me.isExec ? [['admin', 'fa-sliders']] : []);
+    const tabs = [['overview', 'fa-gauge-high'], ['students', 'fa-user-graduate'], ['applications', 'fa-file-signature'], ['questions', 'fa-comments'], ['agenda', 'fa-calendar-days'], ['team', 'fa-people-group']]
+      .concat(V.me.isManagement ? [['add', 'fa-user-plus']] : []).concat(V.me.isExec ? [['admin', 'fa-sliders']] : []);
     return `<section class="relative overflow-hidden bg-klm-navy rounded-[2.25rem] p-6 sm:p-8 text-white shadow-card">
       <div class="absolute -top-24 -right-24 w-96 h-96 bg-[#00A1DE]/20 rounded-full blur-2xl pointer-events-none"></div>
       <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div class="flex items-center gap-4">${V.avatar(V.me, 'w-14 h-14 ring-4 ring-white/20')}<div>
           <p class="text-xs font-extrabold uppercase tracking-wider text-[#00A1DE]">vKLM Flight Academy</p><h1 class="text-2xl sm:text-3xl font-black">${t('title')}</h1>
-          <div class="flex flex-wrap gap-1.5 mt-1">${V.me.roles.filter(r => ['exec', 'academy'].includes(r)).map(V.roleChip).join('')}</div></div></div>
-        <nav class="flex flex-wrap gap-2">${tabs.map(([k, i]) => `<a href="#/${k}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full font-extrabold text-sm transition-all ${active === k ? 'bg-[#00A1DE] text-white shadow-pill' : 'bg-white/10 hover:bg-white/20'}"><i class="fa-solid ${i}"></i>${t('tabs.' + k)}</a>`).join('')}</nav>
+          <div class="flex flex-wrap gap-1.5 mt-1">${V.me.roles.filter(r => ['exec', 'academy', 'sfi', 'fi'].includes(r)).map(V.roleChip).join('')}</div></div></div>
+        <nav class="flex flex-wrap gap-2 lg:justify-end lg:max-w-[60%]">${tabs.map(([k, i]) => `<a href="#/${k}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full font-extrabold text-sm transition-all ${active === k ? 'bg-[#00A1DE] text-white shadow-pill' : 'bg-white/10 hover:bg-white/20'}"><i class="fa-solid ${i}"></i>${t('tabs.' + k)}</a>`).join('')}</nav>
       </div></section>`;
   }
 
@@ -131,13 +180,21 @@
 
   // ------------------------------------------------------------ overview
   async function viewOverview(view) {
-    const d = await V.api('/api/staff/overview');
+    const [d, extra] = await Promise.all([V.api('/api/staff/overview'), Promise.all([V.api('/api/staff/enrollments'), V.api('/api/staff/flags?status=open'), V.api(`/api/agenda?from=${Date.now() - 3600e3}&to=${Date.now() + 7 * 86400e3}`), V.api('/api/staff/students')])]);
+    const [apps, flagsD, agenda, students] = extra;
     const stat = (k, i, v) => `<div class="bg-white rounded-3xl p-5 shadow-card border border-slate-100"><div class="w-10 h-10 rounded-2xl bg-klm-light text-[#00A1DE] flex items-center justify-center mb-3"><i class="fa-solid ${i}"></i></div><p class="text-3xl font-black text-[#00A1DE]">${v}</p><p class="text-sm font-bold text-slate-600">${t('stats.' + k)}</p></div>`;
     const person = (r, right) => `<li class="flex items-center gap-3 bg-klm-surface rounded-2xl px-4 py-3"><a href="#/student/${r.uid}" class="flex items-center gap-3 flex-1 min-w-0">${V.avatar({ avatar: r.avatar, displayName: r.name }, 'w-9 h-9')}<span class="min-w-0"><span class="block font-extrabold truncate">${esc(r.name)}</span><span class="text-xs font-bold text-slate-500">${esc(r.course)}</span></span></a>${right}</li>`;
     view.innerHTML = `<div class="fade-in space-y-8">
       <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">${stat('students', 'fa-user-graduate', d.counts.students)}${stat('se', 'fa-plane', d.counts.se)}${stat('me', 'fa-plane-up', d.counts.me)}${stat('tr', 'fa-jet-fighter-up', d.counts.tr)}${stat('ready', 'fa-hourglass-half', d.counts.ready)}${stat('open', 'fa-lock-open', d.counts.open)}</div>
+      ${(() => {
+        const pend = apps.filter(a => a.status === 'pending'), reqs = agenda.filter(x => x.kind === 'session' && x.status === 'requested' && (x.staffId === V.me.id || V.me.isManagement)), week = agenda.filter(x => x.kind === 'session' && x.status === 'confirmed');
+        const mine = students.filter(s => s.mentor && s.mentor.id === V.me.id);
+        const tile = (href, icon, n, label, warn) => `<a href="${href}" class="bg-white rounded-3xl p-5 shadow-card border ${warn && n ? 'border-amber-300' : 'border-slate-100'} hover:shadow-card-hover flex items-center gap-4"><div class="w-12 h-12 rounded-2xl ${warn && n ? 'bg-amber-100 text-amber-700' : 'bg-klm-light text-[#00A1DE]'} flex items-center justify-center text-xl"><i class="fa-solid ${icon}"></i></div><div><p class="text-3xl font-black">${n}</p><p class="text-sm font-bold text-slate-600">${label}</p></div></a>`;
+        return `<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">${tile('#/applications', 'fa-file-signature', pend.length, t('pendingApps'), true)}${tile('#/questions', 'fa-comments', flagsD.flags.length, t('openQuestions'), true)}${tile('#/agenda', 'fa-hourglass-half', reqs.length, t('requests'), true)}${tile('#/agenda', 'fa-calendar-check', week.length, t('thisWeek'))}</div>
+          ${card(`<h2 class="text-xl font-black mb-4"><i class="fa-solid fa-user-graduate text-[#00A1DE] mr-2"></i>${t('myStudents')}</h2>${mine.length ? `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">${mine.map(s => `<a href="#/student/${s.id}" class="flex items-center gap-3 bg-klm-surface hover:bg-klm-light rounded-2xl p-3">${V.avatar(s, 'w-11 h-11')}<div class="min-w-0 flex-1"><p class="font-black truncate">${esc(s.displayName)}</p><p class="text-xs font-bold text-slate-500 truncate">${s.courses.map(c => `${esc(c.short)} ${c.modules.done}/${c.modules.total}`).join(' · ') || '-'}</p></div>${s.openFlags ? chip(`<i class="fa-solid fa-comment"></i>${s.openFlags}`, 'bg-amber-100 text-amber-800') : ''}</a>`).join('')}</div>` : `<p class="text-sm font-bold text-slate-400">${t('noMentees')}</p>`}`)}`;
+      })()}
       <div class="grid lg:grid-cols-3 gap-6">
-        ${card(`<h2 class="text-xl font-black mb-1">${t('ready')}</h2><p class="text-sm font-semibold text-slate-500 mb-4">${t('readyText')}</p>${d.ready.length ? `<ul class="space-y-2">${d.ready.map(r => person(r, btn('<i class="fa-solid fa-lock-open"></i>', `data-open="${r.uid}|${r.courseId}|${esc(r.name)}|${esc(r.course)}" title="${t('openExam')}"`, 'ok', 'w-9 h-9'))).join('')}</ul>` : `<p class="text-sm font-bold text-slate-400">${t('none')}</p>`}`, 'border-2 !border-amber-200')}
+        ${card(`<h2 class="text-xl font-black mb-1">${t('ready')}</h2><p class="text-sm font-semibold text-slate-500 mb-4">${t('readyText')}</p>${d.ready.length ? `<ul class="space-y-2">${d.ready.map(r => person(r, V.me.isExaminer ? btn('<i class="fa-solid fa-lock-open"></i>', `data-open="${r.uid}|${r.courseId}|${esc(r.name)}|${esc(r.course)}" title="${t('openExam')}"`, 'ok', 'w-9 h-9') : '')).join('')}</ul>` : `<p class="text-sm font-bold text-slate-400">${t('none')}</p>`}`, 'border-2 !border-amber-200')}
         ${card(`<h2 class="text-xl font-black mb-4">${t('openExams')}</h2>${d.openExams.length ? `<ul class="space-y-2">${d.openExams.map(r => person(r, stChip(r.status))).join('')}</ul>` : `<p class="text-sm font-bold text-slate-400">${t('none')}</p>`}`)}
         ${card(`<h2 class="text-xl font-black mb-4">${t('recent')}</h2>${d.recent.length ? `<ul class="space-y-2">${d.recent.map(r => person(r, chip(r.score + '%', r.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'))).join('')}</ul>` : `<p class="text-sm font-bold text-slate-400">${t('none')}</p>`}`)}
       </div></div>`;
@@ -183,8 +240,10 @@
 
   // ------------------------------------------------------------ student detail
   async function viewStudent(view, uid, sync) {
-    const d = await V.api(`/api/staff/students/${uid}${sync ? '?sync=1' : ''}`);
+    const [d, records, flags, home] = await Promise.all([V.api(`/api/staff/students/${uid}${sync ? '?sync=1' : ''}`), V.api(`/api/staff/students/${uid}/records`), V.api(`/api/staff/students/${uid}/flags`), V.api('/api/staff/team')]);
     const s = d.student;
+    const team = home;
+    const programmes = [['me', 'Multi Engine Rating']].concat(d.courses.filter(c => c.track === 'tr').map(c => [c.id, c.title]));
     const trCourses = d.courses.filter(c => c.track === 'tr');
     const roleBtns = ['se', 'me', 'tr'].concat(V.me.isExec && V.features.botStaffRoles ? ['academy'] : []).map(r => {
       const has = s.roles.includes(r);
@@ -201,12 +260,14 @@
           <div class="bg-klm-surface rounded-2xl p-3"><p class="text-xs font-extrabold text-slate-500">${t('exam')}</p><p class="font-black text-lg">${c.examAttempts.length ? Math.max(...c.examAttempts.map(a => a.score)) + '%' : '-'} <span class="text-xs font-bold text-slate-400">${c.exam.open && c.exam.open.expires ? '→ ' + V.fmtDay(c.exam.open.expires) : ''}</span></p></div></div>
         ${c.preAttempts.length && c.preAttempts[0].weak && c.preAttempts[0].weak.length ? `<p class="text-xs font-bold text-red-700 bg-red-50 rounded-xl px-3 py-2 mb-4"><i class="fa-solid fa-triangle-exclamation mr-1"></i>${V.lang === 'nl' ? 'Zwakke onderwerpen laatste pre-quiz' : 'Weak subjects last pre-quiz'}: ${c.preAttempts[0].weak.join(', ')}</p>` : ''}
         <div class="flex flex-wrap gap-2 mb-4">
-          ${c.exam.status === 'waiting' ? btn(`<i class="fa-solid fa-lock-open"></i>${t('openExam')}`, `data-exam="${c.id}|open"`, 'ok') : ''}
-          ${c.exam.status === 'open' ? btn(`<i class="fa-solid fa-lock"></i>${t('closeExam')}`, `data-exam="${c.id}|close"`, 'ghost') : ''}
-          ${c.exam.status === 'active' ? btn(`<i class="fa-solid fa-stop"></i>${t('endActive')}`, `data-exam="${c.id}|end-active"`, 'danger') : ''}
-          ${btn(`<i class="fa-solid fa-plane-circle-check"></i>${t('crPassed')}`, `data-cr="${c.id}|passed"`, crs && crs.result === 'passed' ? 'ok' : 'light')}
-          ${btn(`<i class="fa-solid fa-plane-circle-xmark"></i>${t('crFailed')}`, `data-cr="${c.id}|failed"`, crs && crs.result === 'failed' ? 'danger' : 'ghost')}
-          ${crs ? btn(t('crClear'), `data-cr="${c.id}|clear"`, 'ghost') : ''}
+          ${V.me.isExaminer && c.exam.status === 'waiting' ? btn(`<i class="fa-solid fa-lock-open"></i>${t('openExam')}`, `data-exam="${c.id}|open"`, 'ok') : ''}
+          ${V.me.isExaminer && c.exam.status === 'open' ? btn(`<i class="fa-solid fa-lock"></i>${t('closeExam')}`, `data-exam="${c.id}|close"`, 'ghost') : ''}
+          ${V.me.isExaminer && c.exam.status === 'active' ? btn(`<i class="fa-solid fa-stop"></i>${t('endActive')}`, `data-exam="${c.id}|end-active"`, 'danger') : ''}
+          ${V.me.isExaminer && !c.certificate ? btn(`<i class="fa-solid fa-plane-circle-check"></i>${t('crPassed')}`, `data-cr="${c.id}|passed"`, crs && crs.result === 'passed' ? 'ok' : 'light') : ''}
+          ${V.me.isExaminer && !c.certificate ? btn(`<i class="fa-solid fa-plane-circle-xmark"></i>${t('crFailed')}`, `data-cr="${c.id}|failed"`, crs && crs.result === 'failed' ? 'danger' : 'ghost') : ''}
+          ${V.me.isExaminer && crs && !c.certificate ? btn(t('crClear'), `data-cr="${c.id}|clear"`, 'ghost') : ''}
+          ${c.certificate ? `<a href="/certificate?no=${encodeURIComponent(c.certificate.no)}" target="_blank" class="inline-flex items-center gap-2 bg-gradient-to-r from-[#FFC845] to-[#E09B00] text-klm-navy font-extrabold px-5 py-2.5 text-sm rounded-full"><i class="fa-solid fa-award"></i>${esc(c.certificate.no)}</a>`
+            : V.me.isExaminer && c.exam.status === 'passed' && crs && crs.result === 'passed' ? btn(`<i class="fa-solid fa-award"></i>${t('issueCert')}`, `data-cert="${c.id}"`, 'ok') : ''}
           ${V.me.isExec ? btn(`<i class="fa-solid fa-rotate-left"></i>${t('reset')}`, `data-reset="${c.id}"`, 'danger') : ''}
         </div>
         ${crs ? `<p class="text-xs font-bold text-slate-500 mb-3">${t('checkride')}: ${crs.result} · ${esc(crs.by)} · ${V.fmtDay(crs.ts)}${crs.notes ? ' · ' + esc(crs.notes) : ''}</p>` : ''}
@@ -217,15 +278,20 @@
     view.innerHTML = `<div class="fade-in space-y-6">
       <a href="#/students" class="inline-flex items-center gap-2 text-sm font-extrabold text-slate-500 hover:text-[#00A1DE]"><i class="fa-solid fa-arrow-left"></i>${t('back')}</a>
       ${card(`<div class="flex flex-col md:flex-row md:items-center gap-5 justify-between"><div class="flex items-center gap-4">${V.avatar(s, 'w-16 h-16')}<div><h2 class="text-2xl font-black">${esc(s.displayName)}</h2><p class="text-sm font-bold text-slate-400">@${esc(s.username)} · ${esc(s.id)}</p><div class="flex flex-wrap gap-1.5 mt-2">${s.roles.map(V.roleChip).join('')}</div></div></div>
-        ${btn(`<i class="fa-solid fa-rotate"></i>${t('sync')}`, 'data-sync', 'ghost')}</div>`)}
+        <div class="flex flex-wrap items-center gap-3">${s.mentor ? `<span class="inline-flex items-center gap-2 bg-klm-surface rounded-full pl-1 pr-4 py-1 font-extrabold text-sm">${V.avatar(s.mentor, 'w-8 h-8')}${t('mentor')}: ${esc(s.mentor.displayName)}</span>` : chip(t('noMentor'), 'bg-amber-100 text-amber-800')}
+        ${btn(`<i class="fa-solid fa-file-pen"></i>${t('addRecord')}`, 'data-record', 'primary')}${btn(`<i class="fa-solid fa-rotate"></i>${t('sync')}`, 'data-sync', 'ghost')}</div></div>`)}
       <div class="grid lg:grid-cols-3 gap-6">
         <div class="space-y-6">
-          ${card(`<h3 class="text-lg font-black mb-1">${t('roles')}</h3><p class="text-xs font-semibold text-slate-500 mb-4">${t('rolesHelp')}</p><div class="space-y-2">${roleBtns}</div>`)}
-          ${card(`<h3 class="text-lg font-black mb-1">${t('typeRatings')}</h3><p class="text-xs font-semibold text-slate-500 mb-4">${t('typeHelp')}</p>${!s.roles.includes('tr') ? `<p class="text-xs font-bold text-amber-800 bg-amber-50 rounded-xl px-3 py-2 mb-3">${t('needTr')}</p>` : ''}
+          ${V.me.isManagement ? card(`<h3 class="text-lg font-black mb-1">${t('setMentor')}</h3><p class="text-xs font-semibold text-slate-500 mb-4">${t('mentorHelp')}</p><select data-mentor class="w-full px-4 py-3 rounded-2xl border border-slate-200 font-bold bg-white"><option value="">${t('noMentor')}</option>${team.filter(m => m.roles.some(r => ['fi', 'sfi', 'academy'].includes(r)) && m.id !== s.id).map(m => `<option value="${m.id}" ${s.mentor && s.mentor.id === m.id ? 'selected' : ''}>${esc(m.displayName)} · ${esc(m.title)} (${m.mentees.length})</option>`).join('')}</select>`) : ''}
+          ${V.me.isManagement ? card(`<h3 class="text-lg font-black mb-1">${t('roles')}</h3><p class="text-xs font-semibold text-slate-500 mb-4">${t('rolesHelp')}</p><div class="space-y-2">${roleBtns}</div>`) : ''}
+          ${V.me.isManagement ? card(`<h3 class="text-lg font-black mb-1">${t('unlock')}</h3><p class="text-xs font-semibold text-slate-500 mb-4">${t('unlockHelp')}</p><div class="space-y-2 max-h-80 overflow-y-auto pr-1">${programmes.map(([id, title]) => `<label class="flex items-center gap-3 bg-klm-surface rounded-2xl px-4 py-2.5 cursor-pointer"><input type="checkbox" data-unlock="${id}" ${(s.unlocked || []).includes(id) ? 'checked' : ''} class="w-5 h-5 accent-[#00A1DE]"><span class="font-extrabold text-sm">${esc(title)}</span></label>`).join('')}</div>`) : ''}
+          ${!V.me.isManagement ? '' : card(`<h3 class="text-lg font-black mb-1">${t('typeRatings')}</h3><p class="text-xs font-semibold text-slate-500 mb-4">${t('typeHelp')}</p>${!s.roles.includes('tr') ? `<p class="text-xs font-bold text-amber-800 bg-amber-50 rounded-xl px-3 py-2 mb-3">${t('needTr')}</p>` : ''}
             <div class="space-y-2">${trCourses.map(c => `<label class="flex items-center gap-3 bg-klm-surface rounded-2xl px-4 py-3 cursor-pointer"><input type="checkbox" data-tr="${c.id}" ${c.typeRatingEnabled ? 'checked' : ''} class="w-5 h-5 accent-[#00A1DE]"><span class="font-extrabold text-sm flex-1">${esc(c.title)}</span>${c.prerequisite ? `<i class="fa-solid fa-circle-info text-slate-400" title="${esc(c.prerequisite)}"></i>` : ''}</label>`).join('')}</div>`)}
+          ${card(`<h3 class="text-lg font-black mb-3">${t('questions')} <span class="text-slate-400 text-sm">(${flags.filter(f => f.status === 'open').length})</span></h3>${flags.length ? `<ul class="space-y-2 max-h-96 overflow-y-auto">${flags.slice(0, 15).map(f => `<li class="bg-klm-surface rounded-2xl px-4 py-3"><p class="text-[11px] font-extrabold text-[#0082B4]">${esc(f.courseTitle)} · ${esc(f.moduleTitle)}</p><p class="text-sm font-semibold">${esc(f.text)}</p><p class="text-[11px] font-bold ${f.status === 'open' ? 'text-amber-700' : 'text-emerald-700'}">${f.status === 'open' ? 'open' : 'resolved'} · ${f.replies.length} ↩ · ${V.fmtDay(f.ts)}</p></li>`).join('')}</ul><a href="#/questions" class="inline-block mt-3 text-sm font-extrabold text-[#0082B4]">${t('tabs.questions')} <i class="fa-solid fa-arrow-right"></i></a>` : `<p class="text-sm font-bold text-slate-400">${t('noQuestions')}</p>`}`)}
           ${card(`<h3 class="text-lg font-black mb-3">${t('notes')}</h3><textarea id="notes" rows="5" class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-[#00A1DE] outline-none font-semibold text-sm">${esc(s.notes)}</textarea><div class="mt-3">${btn(`<i class="fa-solid fa-floppy-disk"></i>${t('save')}`, 'data-notes')}</div>`)}
         </div>
-        <div class="lg:col-span-2">${card(`<h3 class="text-lg font-black mb-4">${t('progress')}</h3><div class="space-y-4">${relevant.map(courseCard).join('') || `<p class="font-bold text-slate-400">${t('none')}</p>`}</div>`)}</div>
+        <div class="lg:col-span-2 space-y-6">${card(`<h3 class="text-lg font-black mb-4">${t('progress')}</h3><div class="space-y-4">${relevant.map(courseCard).join('') || `<p class="font-bold text-slate-400">${t('none')}</p>`}</div>`)}
+          ${card(`<div class="flex items-center justify-between gap-3 mb-4"><h3 class="text-lg font-black">${t('records')}</h3>${btn(`<i class="fa-solid fa-plus"></i>${t('addRecord')}`, 'data-record', 'light')}</div>${records.length ? `<div class="space-y-3">${records.map(recordView).join('')}</div>` : `<p class="text-sm font-bold text-slate-400">${t('noRecords')}</p>`}`)}</div>
       </div></div>`;
 
     view.onclick = async e => {
@@ -233,6 +299,8 @@
       if (!el) return;
       try {
         if (el.matches('[data-sync]')) { await viewStudent(view, uid, true); V.toast(t('synced')); return; }
+        if (el.matches('[data-record]')) { if (await recordDialog(s, d.courses)) viewStudent(view, uid); return; }
+        if (el.dataset.cert) { if (await issueCertificate(s, d.courses.find(c => c.id === el.dataset.cert))) viewStudent(view, uid); return; }
         if (el.dataset.role) {
           const [role, action] = el.dataset.role.split('|');
           el.disabled = true;
@@ -267,6 +335,8 @@
       } catch (err) { V.toast(err.message, 'error'); el.disabled = false; }
     };
     view.onchange = async e => {
+      if (e.target.matches('[data-mentor]')) { try { await V.api(`/api/staff/students/${uid}/mentor`, { body: { mentorId: e.target.value } }); V.toast(t('saved')); viewStudent(view, uid); } catch (err) { V.toast(err.message, 'error'); } return; }
+      if (e.target.dataset.unlock) { const ids = [...view.querySelectorAll('[data-unlock]')].filter(x => x.checked).map(x => x.dataset.unlock); try { await V.api(`/api/staff/students/${uid}/unlock`, { body: { programs: ids } }); V.toast(t('saved')); } catch (err) { V.toast(err.message, 'error'); } return; }
       if (!e.target.dataset.tr) return;
       const ids = [...view.querySelectorAll('[data-tr]')].filter(x => x.checked).map(x => x.dataset.tr);
       try { await V.api(`/api/staff/students/${uid}/typeratings`, { body: { courseIds: ids } }); V.toast(t('saved')); }
@@ -316,6 +386,186 @@
     cleanup = () => { view.onclick = null; };
   }
 
+  // ------------------------------------------------------------ training records (lesson reports)
+  const COMP = ['APK', 'COM', 'FPA', 'FPM', 'LTW', 'PSD', 'SAW', 'WLM', 'KNO'];
+  const tx = (nl, en) => (V.lang === 'nl' ? nl : en);
+  const compName = k => ({ APK: tx('Toepassen van procedures', 'Application of procedures'), COM: tx('Communicatie', 'Communication'), FPA: tx('Vliegbaan (automatisch)', 'Flight path (automation)'), FPM: tx('Vliegbaan (handmatig)', 'Flight path (manual)'), LTW: tx('Leiderschap en teamwork', 'Leadership and teamwork'), PSD: tx('Probleemoplossing en besluitvorming', 'Problem solving and decision making'), SAW: 'Situational awareness', WLM: tx('Werklastmanagement', 'Workload management'), KNO: tx('Kennis', 'Knowledge') }[k]);
+  const typeName = k => ({ lesson: tx('Les (simulator)', 'Lesson (simulator)'), groundschool: 'Groundschool', briefing: 'Briefing / debriefing', progress: tx('Voortgangsgesprek', 'Progress meeting'), checkride: 'Checkride' }[k]);
+  const resName = k => ({ satisfactory: tx('Voldoende', 'Satisfactory'), 'needs-work': tx('Extra aandacht nodig', 'Needs extra attention'), unsatisfactory: tx('Onvoldoende', 'Unsatisfactory') }[k]);
+  const gradeName = v => [tx('n.v.t.', 'n/a'), tx('Onvoldoende', 'Unsatisfactory'), tx('Matig', 'Marginal'), tx('Voldoende', 'Satisfactory'), tx('Goed', 'Good'), tx('Uitstekend', 'Excellent')][v];
+
+  function recordView(r) {
+    const comps = Object.entries(r.competencies || {});
+    return `<article class="border border-slate-200 rounded-3xl p-4 bg-white"><div class="flex flex-wrap items-start justify-between gap-2 mb-2"><div><p class="font-black">${esc(typeName(r.type))}${r.course ? ' · ' + esc(r.course) : ''}</p><p class="text-xs font-bold text-slate-500">${V.fmtDate(r.date)}${r.minutes ? ` · ${r.minutes} min` : ''}${r.sim ? ' · ' + esc(r.sim) : ''} · ${esc(r.by)}</p></div>${chip(resName(r.result), { satisfactory: 'bg-emerald-100 text-emerald-800', 'needs-work': 'bg-amber-100 text-amber-800', unsatisfactory: 'bg-red-100 text-red-700' }[r.result])}</div>
+      ${r.exercises ? `<p class="text-sm font-semibold text-slate-700 mb-2">${esc(r.exercises)}</p>` : ''}
+      ${comps.length ? `<div class="flex flex-wrap gap-1.5 mb-2">${comps.map(([k, v]) => chip(`${k} ${v}/5`, v >= 4 ? 'bg-emerald-100 text-emerald-800' : v === 3 ? 'bg-klm-light text-[#0082B4]' : 'bg-amber-100 text-amber-800')).join('')}</div>` : ''}
+      ${r.remarks ? `<p class="text-sm font-semibold text-slate-600 whitespace-pre-line">${esc(r.remarks)}</p>` : ''}${r.next ? `<p class="text-sm font-bold text-[#0082B4] mt-2"><i class="fa-solid fa-forward mr-1"></i>${esc(r.next)}</p>` : ''}</article>`;
+  }
+
+  async function recordDialog(student, courseList, session) {
+    const inp = 'w-full px-4 py-2.5 rounded-2xl border border-slate-200 focus:border-[#00A1DE] outline-none font-bold text-sm bg-white';
+    const now = session ? session.start : Date.now(), dt = new Date(now);
+    const dv = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}T${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+    const f = (l, h) => `<label class="block text-left"><span class="text-xs font-extrabold text-slate-500 uppercase tracking-wide">${l}</span><div class="mt-1">${h}</div></label>`;
+    const ok = await V.dialog({
+      title: `<i class="fa-solid fa-file-pen text-[#00A1DE] mr-2"></i>${t('recTitle')}: ${esc(student.displayName)}`, wide: true, confirm: `<i class="fa-solid fa-floppy-disk mr-1"></i>${t('save')}`,
+      body: `<div class="grid sm:grid-cols-3 gap-3">${f(t('recDate'), `<input id="r-date" type="datetime-local" value="${dv}" class="${inp}">`)}${f(t('recType'), `<select id="r-type" class="${inp}">${['lesson', 'groundschool', 'briefing', 'progress', 'checkride'].map(k => `<option value="${k}" ${session && session.type === k ? 'selected' : ''}>${typeName(k)}</option>`).join('')}</select>`)}
+          ${f(t('recCourse'), `<select id="r-course" class="${inp}"><option value="">-</option>${courseList.map(c => `<option value="${c.id}" ${session && session.courseId === c.id ? 'selected' : ''}>${esc(c.short)} - ${esc(c.title)}</option>`).join('')}</select>`)}
+          ${f(t('recMinutes'), `<input id="r-min" type="number" min="0" max="600" value="${session ? Math.round((session.end - session.start) / 60000) : 60}" class="${inp}">`)}${f(t('recSim'), `<input id="r-sim" class="${inp}" placeholder="MSFS 2024 · DA40 NG">`)}${f(t('recRoute'), `<input id="r-route" class="${inp}" placeholder="EHLE - EHRD">`)}</div>
+        <div class="mt-3">${f(t('recEx'), `<textarea id="r-ex" rows="2" class="${inp}" placeholder="${t('recExPh')}"></textarea>`)}</div>
+        <p class="text-xs font-extrabold text-slate-500 uppercase tracking-wide mt-4 mb-2 text-left">${t('recComp')}</p>
+        <div class="grid sm:grid-cols-3 gap-2">${COMP.map(k => `<label class="bg-klm-surface rounded-xl px-3 py-2 text-left"><span class="block text-[11px] font-extrabold text-slate-600">${k} · ${esc(compName(k))}</span><select data-comp="${k}" class="mt-1 w-full bg-white rounded-lg border border-slate-200 px-2 py-1 text-sm font-bold">${[0, 1, 2, 3, 4, 5].map(v => `<option value="${v || ''}">${v ? v + ' - ' : ''}${gradeName(v)}</option>`).join('')}</select></label>`).join('')}</div>
+        <div class="grid sm:grid-cols-3 gap-3 mt-3">${f(t('recResult'), `<select id="r-res" class="${inp}">${['satisfactory', 'needs-work', 'unsatisfactory'].map(k => `<option value="${k}">${resName(k)}</option>`).join('')}</select>`)}</div>
+        <div class="grid sm:grid-cols-2 gap-3 mt-3">${f(t('recRemarks'), `<textarea id="r-rem" rows="4" class="${inp}"></textarea>`)}${f(t('recNext'), `<textarea id="r-next" rows="4" class="${inp}"></textarea>`)}</div>`,
+    });
+    if (!ok) return false;
+    const g = id => document.getElementById(id).value;
+    const competencies = {}; document.querySelectorAll('[data-comp]').forEach(sel => { if (sel.value) competencies[sel.dataset.comp] = sel.value; });
+    try {
+      await V.api(`/api/staff/students/${student.id}/records`, { body: { date: new Date(g('r-date')).getTime(), type: g('r-type'), courseId: g('r-course'), minutes: g('r-min'), sim: g('r-sim'), route: g('r-route'), exercises: g('r-ex'), competencies, result: g('r-res'), remarks: g('r-rem'), next: g('r-next'), sessionId: session ? session.id : null } });
+      V.toast(t('recSaved')); return true;
+    } catch (e) { V.toast(e.message, 'error'); return false; }
+  }
+
+  // ------------------------------------------------------------ certificates
+  async function issueCertificate(student, course) {
+    const [settings, mine] = await Promise.all([V.api('/api/academy/certificate-info').catch(() => null), V.api('/api/staff/my-signature').catch(() => ({}))]);
+    let pad;
+    const p = V.dialog({
+      title: `<i class="fa-solid fa-award text-[#E09B00] mr-2"></i>${t('certTitle')}`, confirm: `<i class="fa-solid fa-signature mr-1"></i>${t('issueCert')}`,
+      body: `<div class="text-left space-y-3"><div class="bg-klm-surface rounded-2xl p-4"><p class="font-black">${esc(student.displayName)}</p><p class="text-sm font-bold text-slate-600">${esc(course.title)}</p></div>
+        <p class="text-sm">${fmt(t('certText'), { ceo: settings && settings.ceo ? esc(settings.ceo.name) : 'CEO' })}</p>${settings && !settings.ceoSigned ? `<p class="text-sm font-bold text-red-700 bg-red-50 rounded-xl px-3 py-2">${t('noCeoSig')}</p>` : ''}
+        <div id="cert-pad"></div>${mine.signature ? `<button type="button" id="use-saved" class="text-xs font-extrabold text-[#0082B4] cursor-pointer"><i class="fa-solid fa-clock-rotate-left mr-1"></i>${t('useSaved')}</button>` : ''}
+        <label class="flex items-center gap-2 text-sm font-bold"><input id="remember-sig" type="checkbox" class="accent-[#00A1DE]">${t('rememberSig')}</label>
+        <p class="text-sm font-black">${esc(V.me.displayName)} · ${esc(V.me.title)}</p></div>`,
+    });
+    setTimeout(() => { pad = V.signaturePad(document.getElementById('cert-pad')); const u = document.getElementById('use-saved'); if (u) u.onclick = () => { pad.clear(); pad.set(mine.signature); }; }, 0);
+    const remember = () => (document.getElementById('remember-sig') || {}).checked;
+    let sig = null, rem = false;
+    const wait = new Promise(r => { const iv = setInterval(() => { const yes = document.querySelector('[data-yes]'); if (yes && !yes._hooked) { yes._hooked = true; yes.addEventListener('click', () => { sig = pad && pad.get(); rem = remember(); }, true); } if (!document.getElementById('cert-pad')) { clearInterval(iv); r(); } }, 50); });
+    const ok = await p; await wait;
+    if (!ok) return false;
+    try {
+      const r = await V.api(`/api/staff/students/${student.id}/certificate`, { body: { courseId: course.id, signature: sig, remember: rem } });
+      V.toast(t('certIssued') + ': ' + r.no);
+      window.open('/certificate?no=' + encodeURIComponent(r.no), '_blank');
+      return true;
+    } catch (e) { V.toast(e.message, 'error'); return false; }
+  }
+
+  // ------------------------------------------------------------ applications
+  async function viewApplications(view) {
+    const [list, team] = await Promise.all([V.api('/api/staff/enrollments'), V.api('/api/staff/team')]);
+    const instructors = team.filter(m => m.roles.some(r => ['fi', 'sfi', 'academy'].includes(r)));
+    const item = a => `<article class="bg-white rounded-[2rem] p-6 shadow-card border ${a.status === 'pending' ? 'border-amber-200' : 'border-slate-100'}" data-app="${a.uid}|${a.id}">
+      <div class="flex flex-wrap items-start justify-between gap-3 mb-4"><a href="#/student/${a.uid}" class="flex items-center gap-3">${V.avatar(a.student || {}, 'w-12 h-12')}<div><p class="font-black text-lg">${esc(a.student ? a.student.displayName : a.uid)}</p><p class="text-xs font-bold text-slate-500">${esc(a.programTitle)} · ${V.fmtDate(a.ts)}${a.timezone ? ' · ' + esc(a.timezone) : ''}</p></div></a>
+        ${chip(t('ast.' + a.status), { pending: 'bg-amber-100 text-amber-800', approved: 'bg-emerald-100 text-emerald-800', rejected: 'bg-red-100 text-red-700', withdrawn: 'bg-slate-100 text-slate-500' }[a.status])}</div>
+      <dl class="grid sm:grid-cols-2 gap-3 text-sm"><div class="sm:col-span-2 bg-klm-surface rounded-2xl p-3"><dt class="text-xs font-extrabold text-slate-500">${t('motivation')}</dt><dd class="font-semibold whitespace-pre-line">${esc(a.motivation)}</dd></div>
+        ${a.experience ? `<div class="sm:col-span-2 bg-klm-surface rounded-2xl p-3"><dt class="text-xs font-extrabold text-slate-500">${t('experience')}</dt><dd class="font-semibold whitespace-pre-line">${esc(a.experience)}</dd></div>` : ''}
+        <div class="bg-klm-surface rounded-2xl p-3"><dt class="text-xs font-extrabold text-slate-500">${t('sims')} · ${t('hours')}</dt><dd class="font-semibold">${esc((a.sims || []).join(', ') || '-')} · ${a.hours || 0}</dd></div>
+        <div class="bg-klm-surface rounded-2xl p-3"><dt class="text-xs font-extrabold text-slate-500">${t('availability')}</dt><dd class="font-semibold">${esc(a.availability || '-')}</dd></div></dl>
+      ${a.status === 'pending' ? (V.me.isManagement ? `<div class="flex flex-wrap items-end gap-3 mt-5"><label class="flex-1 min-w-[14rem]"><span class="text-xs font-extrabold text-slate-500">${t('chooseMentor')}</span><select data-mentor-for class="mt-1 w-full px-4 py-2.5 rounded-2xl border border-slate-200 font-bold bg-white"><option value="">-</option>${instructors.map(m => `<option value="${m.id}">${esc(m.displayName)} · ${esc(m.title)} (${m.mentees.length} ${t('mentees')})</option>`).join('')}</select></label>
+          ${btn(`<i class="fa-solid fa-check"></i>${t('approve')}`, 'data-approve', 'ok', 'px-5 py-3 text-sm')}${btn(`<i class="fa-solid fa-xmark"></i>${t('reject')}`, 'data-reject', 'danger', 'px-5 py-3 text-sm')}</div>` : `<p class="text-xs font-bold text-slate-400 mt-4">${t('onlyMgmt')}</p>`)
+        : `<p class="text-xs font-bold text-slate-500 mt-4">${esc(a.decidedBy || '')} ${a.decidedAt ? '· ' + V.fmtDate(a.decidedAt) : ''}${a.reason ? ' · ' + esc(a.reason) : ''}</p>`}</article>`;
+    const pending = list.filter(a => a.status === 'pending'), done = list.filter(a => a.status !== 'pending');
+    view.innerHTML = `<div class="fade-in space-y-6">${card(`<h2 class="text-2xl font-black mb-1">${t('appsTitle')}</h2><p class="text-slate-600 font-semibold">${t('appsText')}</p>`)}
+      ${pending.length ? `<div class="grid lg:grid-cols-2 gap-6">${pending.map(item).join('')}</div>` : card(`<p class="font-bold text-slate-400">${t('none')}</p>`)}
+      ${done.length ? `<details class="bg-white rounded-[2rem] p-6 shadow-card border border-slate-100"><summary class="font-black cursor-pointer">${V.lang === 'nl' ? 'Afgehandeld' : 'Handled'} (${done.length})</summary><div class="grid lg:grid-cols-2 gap-6 mt-5">${done.map(item).join('')}</div></details>` : ''}</div>`;
+    view.onclick = async e => {
+      const art = e.target.closest('[data-app]'); if (!art) return;
+      const [uid, id] = art.dataset.app.split('|');
+      try {
+        if (e.target.closest('[data-approve]')) {
+          e.target.closest('button').disabled = true;
+          await V.api(`/api/staff/enrollments/${uid}/${id}`, { body: { action: 'approve', mentorId: art.querySelector('[data-mentor-for]').value } });
+          V.toast(t('approved')); return route();
+        }
+        if (e.target.closest('[data-reject]')) {
+          if (!(await V.dialog({ title: t('reject'), body: `<textarea id="rej" rows="3" class="w-full px-4 py-3 rounded-2xl border border-slate-200" placeholder="${t('rejectReason')}"></textarea>`, confirm: t('reject'), danger: true }))) return;
+          await V.api(`/api/staff/enrollments/${uid}/${id}`, { body: { action: 'reject', reason: (document.getElementById('rej') || {}).value } });
+          V.toast(t('rejected')); return route();
+        }
+      } catch (err) { V.toast(err.message, 'error'); const b = e.target.closest('button'); if (b) b.disabled = false; }
+    };
+    cleanup = () => { view.onclick = null; };
+  }
+
+  // ------------------------------------------------------------ questions inbox
+  async function viewQuestionsStaff(view, status = 'open', mine = false) {
+    const d = await V.api(`/api/staff/flags?status=${status}${mine ? '&mine=1' : ''}`);
+    const fkCls = { difficult: 'bg-amber-100 text-amber-800', question: 'bg-klm-light text-[#0082B4]', error: 'bg-red-100 text-red-700' };
+    const thread = f => `<article class="bg-white rounded-[2rem] p-6 shadow-card border ${f.status === 'open' ? 'border-amber-200' : 'border-slate-100'}" data-flag="${f.uid}|${f.id}">
+      <div class="flex flex-wrap items-start justify-between gap-3 mb-3"><a href="#/student/${f.uid}" class="flex items-center gap-3">${V.avatar(f.student || {}, 'w-10 h-10')}<div><p class="font-black">${esc(f.student ? f.student.displayName : '')}</p><p class="text-xs font-bold text-slate-500">${f.mentor ? `${t('mentor')}: ${esc(f.mentor.displayName)} · ` : ''}${V.fmtDate(f.ts)}</p></div></a><span class="flex gap-2">${chip(t('fk.' + f.kind), fkCls[f.kind])}${chip(f.status, f.status === 'open' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800')}</span></div>
+      <p class="text-xs font-extrabold uppercase tracking-wide text-[#00A1DE] mb-1"><a href="/academy#/course/${f.courseId}/module/${f.moduleId}" target="_blank" class="hover:underline">${esc(f.courseTitle)} · ${esc(f.moduleTitle)}${f.stepTitle ? ' · ' + esc(f.stepTitle) : ''} <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a></p>
+      <p class="font-semibold bg-klm-surface rounded-2xl px-4 py-3">${esc(f.text)}</p>
+      ${f.replies.length ? `<ul class="mt-3 space-y-2">${f.replies.map(r => `<li class="text-sm rounded-2xl px-4 py-2.5 ${r.staff ? 'bg-klm-navy text-white ml-8' : 'bg-klm-light mr-8'}"><p class="text-[11px] font-extrabold ${r.staff ? 'text-[#00A1DE]' : 'text-slate-500'}">${esc(r.by)} · ${V.fmtDate(r.ts)}</p><p class="font-semibold whitespace-pre-line">${esc(r.text)}</p></li>`).join('')}</ul>` : ''}
+      <div class="mt-4 flex flex-col gap-2"><textarea data-reply-text rows="2" placeholder="${t('replyPh')}" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 focus:border-[#00A1DE] outline-none font-semibold text-sm"></textarea>
+        <div class="flex flex-wrap gap-2">${btn(`<i class="fa-solid fa-reply"></i>${t('reply')}`, 'data-reply')}${btn(`<i class="fa-solid fa-check-double"></i>${t('reply')} + ${t('resolve')}`, 'data-reply-resolve', 'ok')}${f.status === 'open' ? btn(t('resolve'), 'data-st="resolved"', 'ghost') : btn(t('reopen'), 'data-st="open"', 'ghost')}</div></div></article>`;
+    view.innerHTML = `<div class="fade-in space-y-6">${card(`<div class="flex flex-col md:flex-row md:items-end justify-between gap-4"><div><h2 class="text-2xl font-black mb-1">${t('qTitle')}</h2><p class="text-slate-600 font-semibold">${t('qText')}</p></div>
+        <div class="flex flex-wrap items-center gap-3"><div class="inline-flex bg-slate-100 rounded-full p-1">${['open', 'resolved', 'all'].map(k => `<button type="button" data-filter="${k}" class="px-4 py-2 rounded-full text-sm font-extrabold cursor-pointer ${status === k ? 'bg-white shadow-sm text-[#00A1DE]' : 'text-slate-500'}">${t('qFilter.' + k)}</button>`).join('')}</div>
+        <label class="inline-flex items-center gap-2 font-bold text-sm"><input type="checkbox" data-mine ${mine ? 'checked' : ''} class="w-5 h-5 accent-[#00A1DE]">${t('onlyMine')}</label></div></div>`)}
+      <div class="grid lg:grid-cols-3 gap-6"><div class="lg:col-span-2 space-y-5">${d.flags.length ? d.flags.map(thread).join('') : card(`<p class="font-bold text-slate-400">${t('none')}</p>`)}</div>
+        <aside>${card(`<h3 class="font-black mb-3"><i class="fa-solid fa-fire text-red-500 mr-1"></i>${t('hotspots')}</h3>${d.hotspots.length ? `<ol class="space-y-2">${d.hotspots.map(h => `<li class="flex items-center justify-between gap-2 bg-klm-surface rounded-2xl px-4 py-2.5 text-sm"><span class="font-bold"><span class="text-[#0082B4]">${esc(h.course)}</span> · ${esc(h.module)}</span>${chip(h.count, 'bg-red-100 text-red-700')}</li>`).join('')}</ol>` : `<p class="text-sm font-bold text-slate-400">${t('none')}</p>`}`)}</aside></div></div>`;
+    view.onclick = async e => {
+      const fl = e.target.closest('[data-filter]'); if (fl) return viewQuestionsStaff(view, fl.dataset.filter, mine);
+      const art = e.target.closest('[data-flag]'); if (!art) return;
+      const [uid, id] = art.dataset.flag.split('|');
+      const text = (art.querySelector('[data-reply-text]') || {}).value || '';
+      let body = null;
+      if (e.target.closest('[data-reply]')) body = { text };
+      else if (e.target.closest('[data-reply-resolve]')) body = { text, status: 'resolved' };
+      else if (e.target.closest('[data-st]')) body = { status: e.target.closest('[data-st]').dataset.st };
+      if (!body) return;
+      try { await V.api(`/api/staff/flags/${uid}/${id}`, { body }); V.toast(t('saved')); viewQuestionsStaff(view, status, mine); } catch (err) { V.toast(err.message, 'error'); }
+    };
+    view.onchange = e => { if (e.target.matches('[data-mine]')) viewQuestionsStaff(view, status, e.target.checked); };
+    cleanup = () => { view.onclick = null; view.onchange = null; };
+  }
+
+  // ------------------------------------------------------------ agenda
+  async function viewAgendaStaff(view) {
+    const cl = await V.api('/api/courses');
+    view.innerHTML = `<div class="fade-in space-y-6">${card(`<h2 class="text-2xl font-black mb-1">${t('tabs.agenda')}</h2><p class="text-slate-600 font-semibold">${t('agendaText')}</p>`)}
+      <div class="bg-white rounded-[2rem] p-5 sm:p-7 shadow-card border border-slate-100"><div id="agenda"></div></div></div>`;
+    const courseList = cl.courses.map(c => ({ id: c.id, short: c.short, title: c.title }));
+    const ag = V.agenda(document.getElementById('agenda'), {
+      staff: true, management: V.me.isManagement, courses: courseList,
+      onRecord: async (session, reload) => { const st = { id: session.studentId, displayName: session.studentName }; if (await recordDialog(st, courseList, session)) reload(); },
+    });
+    cleanup = () => ag.destroy();
+  }
+
+  // ------------------------------------------------------------ team (appoint instructors and examiners)
+  async function viewTeam(view) {
+    const team = await V.api('/api/staff/team');
+    const group = role => team.filter(m => m.roles.includes(role) && (role !== 'fi' || !m.roles.includes('sfi')));
+    const person = m => `<li class="bg-klm-surface rounded-2xl p-4"><div class="flex items-center gap-3">${V.avatar(m, 'w-11 h-11')}<div class="flex-1 min-w-0"><p class="font-black truncate">${esc(m.displayName)}</p><p class="text-xs font-bold text-slate-500">${m.mentees.length} ${t('mentees')} · ${m.sessions} ${t('sessions')}${m.lastSeen ? ' · ' + V.fmtDay(m.lastSeen) : ''}</p></div>
+      ${V.me.isManagement && m.id !== V.me.id && !m.roles.includes('academy') && !m.roles.includes('exec') ? `<div class="flex gap-1.5">${['fi', 'sfi'].map(r => btn(`<i class="fa-solid ${m.roles.includes(r) ? 'fa-minus' : 'fa-plus'}"></i>${r.toUpperCase()}`, `data-tr-role="${m.id}|${r}|${m.roles.includes(r) ? 'remove' : 'add'}"`, m.roles.includes(r) ? 'danger' : 'light', 'px-3 py-1.5 text-xs')).join('')}</div>` : ''}</div>
+      ${m.mentees.length ? `<div class="flex flex-wrap gap-1.5 mt-3">${m.mentees.map(s => `<a href="#/student/${s.id}" class="inline-flex items-center gap-1.5 bg-white rounded-full pl-1 pr-3 py-1 text-xs font-extrabold hover:text-[#00A1DE]">${V.avatar(s, 'w-6 h-6')}${esc(s.displayName)}</a>`).join('')}</div>` : ''}</li>`;
+    view.innerHTML = `<div class="fade-in space-y-6">${card(`<h2 class="text-2xl font-black mb-1">${t('teamTitle')}</h2><p class="text-slate-600 font-semibold">${t('teamText')}</p>`)}
+      <div class="grid lg:grid-cols-3 gap-6">${['academy', 'sfi', 'fi'].map(r => card(`<h3 class="text-lg font-black mb-4 flex items-center gap-2">${V.roleChip(r)} <span class="text-slate-400 text-sm">(${group(r).length})</span></h3>${group(r).length ? `<ul class="space-y-3">${group(r).map(person).join('')}</ul>` : `<p class="text-sm font-bold text-slate-400">${t('none')}</p>`}`)).join('')}</div>
+      ${V.me.isManagement ? card(`<h3 class="text-xl font-black mb-1">${t('appoint')}</h3><p class="text-slate-600 font-semibold mb-5">${t('appointText')}</p>
+        <form id="tf" class="flex flex-col sm:flex-row gap-3"><div class="relative flex-1"><i class="fa-brands fa-discord absolute left-4 top-1/2 -translate-y-1/2 text-[#5865F2]"></i><input id="tq" required minlength="2" placeholder="${t('searchPh')}" class="w-full pl-11 pr-4 py-3 rounded-full border border-slate-200 focus:border-[#00A1DE] outline-none font-semibold"></div>${btn(`<i class="fa-solid fa-magnifying-glass"></i>${t('searchBtn')}`, 'type="submit"', 'primary', 'px-6 py-3')}</form><div id="tres" class="mt-5 space-y-3"></div>`) : ''}</div>`;
+    const tf = document.getElementById('tf');
+    if (tf) tf.onsubmit = async e => {
+      e.preventDefault();
+      try {
+        const res = await V.api('/api/staff/members/search?q=' + encodeURIComponent(document.getElementById('tq').value.trim()));
+        document.getElementById('tres').innerHTML = res.length ? res.map(m => `<div class="flex flex-col md:flex-row md:items-center gap-3 bg-klm-surface rounded-3xl p-4"><div class="flex items-center gap-3 flex-1">${V.avatar(m, 'w-11 h-11')}<div><p class="font-black">${esc(m.displayName)}</p><div class="flex flex-wrap gap-1 mt-1">${m.roles.map(V.roleChip).join('')}</div></div></div>
+          <div class="flex gap-2">${['fi', 'sfi'].map(r => btn(`<i class="fa-solid ${m.roles.includes(r) ? 'fa-minus' : 'fa-plus'}"></i>${t('roles.' + r)}`, `data-tr-role="${m.id}|${r}|${m.roles.includes(r) ? 'remove' : 'add'}"`, m.roles.includes(r) ? 'danger' : 'light', 'px-3 py-2 text-xs')).join('')}</div></div>`).join('') : `<p class="font-bold text-slate-400">${t('noResults')}</p>`;
+      } catch (err) { V.toast(err.message, 'error'); }
+    };
+    view.onclick = async e => {
+      const b = e.target.closest('[data-tr-role]'); if (!b) return;
+      const [id, role, action] = b.dataset.trRole.split('|');
+      if (action === 'remove' && !(await V.dialog({ title: `${t('removeRole')}: ${t('roles.' + role)}`, body: '', confirm: t('removeRole'), danger: true }))) return;
+      b.disabled = true;
+      try { await V.api(`/api/staff/members/${id}/roles`, { body: { role, action } }); V.toast(t('roleDone')); viewTeam(view); }
+      catch (err) { V.toast(err.message, 'error'); b.disabled = false; }
+    };
+    cleanup = () => { view.onclick = null; };
+  }
+
   // ------------------------------------------------------------ Executive Staff administration
   async function viewAdmin(view) {
     const [s, audit] = await Promise.all([V.api('/api/admin/settings'), V.api('/api/admin/audit')]);
@@ -326,6 +576,11 @@
         ${card(`<h2 class="text-xl font-black mb-4">${t('settings')}</h2><div class="grid sm:grid-cols-2 gap-4">${num('examQuestions', s.settings.examQuestions)}${num('examMinutes', s.settings.examMinutes)}${num('examOpenDays', s.settings.examOpenDays)}${num('preQuestions', s.settings.preQuestions)}</div>
           <p class="text-xs font-bold text-slate-500 mt-4"><i class="fa-solid fa-lock mr-1"></i>${fmt(t('passNote'), s.passMarks)}</p><div class="mt-4 flex flex-wrap gap-3">${btn(`<i class="fa-solid fa-floppy-disk"></i>${t('save')}`, 'data-save')}<a href="/api/admin/export.csv" class="inline-flex items-center gap-2 bg-klm-light text-[#0082B4] font-extrabold px-5 py-2.5 text-sm rounded-full"><i class="fa-solid fa-file-csv"></i>${t('export')}</a></div>`)}
       </div>
+      ${card(`<div class="grid lg:grid-cols-2 gap-6"><div><h2 class="text-xl font-black mb-1"><i class="fa-solid fa-signature text-[#00A1DE] mr-2"></i>${t('ceoTitle')}</h2><p class="text-sm font-semibold text-slate-500 mb-4">${t('ceoText')}</p>
+          <div class="grid sm:grid-cols-2 gap-3 mb-3"><label class="block"><span class="text-xs font-extrabold text-slate-500">${t('ceoName')}</span><input id="ceo-name" value="${esc(s.settings.ceo ? s.settings.ceo.name : 'Jeroen R.')}" class="mt-1 w-full px-4 py-2.5 rounded-2xl border border-slate-200 font-bold"></label><label class="block"><span class="text-xs font-extrabold text-slate-500">${t('ceoRole')}</span><input id="ceo-title" value="${esc(s.settings.ceo ? s.settings.ceo.title : 'CEO of vKLM')}" class="mt-1 w-full px-4 py-2.5 rounded-2xl border border-slate-200 font-bold"></label></div>
+          <div id="ceo-pad"></div><div class="mt-3">${btn(`<i class="fa-solid fa-floppy-disk"></i>${t('save')}`, 'data-ceo')}</div></div>
+        <div><p class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">${t('ceoCurrent')}</p><div class="bg-klm-surface rounded-2xl p-6 flex items-center justify-center min-h-[10rem]">${s.settings.ceo && s.settings.ceo.signature ? `<img src="${s.settings.ceo.signature}" alt="" class="max-h-32">` : `<p class="text-sm font-bold text-slate-400">${t('ceoNone')}</p>`}</div>
+          <p class="text-center font-black mt-2">${esc(s.settings.ceo ? s.settings.ceo.name : '')}</p><p class="text-center text-xs font-bold text-slate-500">${esc(s.settings.ceo ? s.settings.ceo.title : '')}</p></div></div>`)}
       ${card(`<div class="grid lg:grid-cols-2 gap-6"><div><h2 class="text-xl font-black mb-1"><i class="fa-solid fa-box-archive text-[#00A1DE] mr-2"></i>${t('backup')}</h2><p class="text-sm font-semibold text-slate-500 mb-4">${t('backupText')}</p><a href="/api/admin/backup.json" class="inline-flex items-center gap-2 bg-[#00A1DE] text-white font-extrabold px-5 py-2.5 text-sm rounded-full shadow-pill"><i class="fa-solid fa-download"></i>${t('backupBtn')}</a><p id="platform" class="text-xs font-bold text-slate-400 mt-4"></p></div>
         <div><h3 class="font-black mb-1">${t('restoreTitle')}</h3><p class="text-sm font-semibold text-slate-500 mb-3">${t('restoreText')}</p><div class="flex flex-wrap items-center gap-3"><input id="restore-file" type="file" accept="application/json,.json" class="text-sm font-bold max-w-full"><input id="restore-word" type="text" placeholder="${t('restoreWord')}" class="w-36 px-4 py-2.5 rounded-full border border-slate-200 focus:border-red-400 outline-none font-extrabold text-sm">${btn(`<i class="fa-solid fa-clock-rotate-left"></i>${t('restoreBtn')}`, 'data-restore', 'ghost')}</div></div></div>`)}
       ${card(`<h2 class="text-xl font-black mb-1">${t('courseToggle')}</h2><p class="text-sm font-semibold text-slate-500 mb-4">${t('courseHelp')}</p>
@@ -342,8 +597,15 @@
       } catch (e) { box.innerHTML = `<p class="text-red-600 font-bold">${esc(e.message)}</p>`; }
     };
     loadStatus();
+    const ceoPad = V.signaturePad(document.getElementById('ceo-pad'));
     view.onclick = async e => {
       if (e.target.closest('[data-check]')) return loadStatus();
+      if (e.target.closest('[data-ceo]')) {
+        const sig = ceoPad.get();
+        try { await V.api('/api/admin/ceo', { body: { name: document.getElementById('ceo-name').value, title: document.getElementById('ceo-title').value, ...(sig ? { signature: sig } : {}) } }); V.toast(t('ceoSaved')); route(); }
+        catch (err) { V.toast(err.message, 'error'); }
+        return;
+      }
       if (e.target.closest('[data-restore]')) {
         const file = document.getElementById('restore-file').files[0];
         if (!file || document.getElementById('restore-word').value.trim().toUpperCase() !== t('restoreWord')) return V.toast(t('restoreNeed'), 'error');

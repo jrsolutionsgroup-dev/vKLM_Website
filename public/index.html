@@ -420,6 +420,23 @@
         </section>
 
         <!-- =================================================================
+             4b. FLIGHT ACADEMY TEAM (live from the academy portal / Discord roles)
+             ================================================================= -->
+        <section id="academy-team" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-12 hidden">
+            <div class="bg-white rounded-[2.25rem] p-6 sm:p-10 shadow-card border border-slate-100">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                    <div>
+                        <span class="inline-flex items-center gap-2 bg-[#E6F6FC] text-[#00A1DE] font-extrabold text-xs px-3 py-1 rounded-full"><i class="fa-solid fa-graduation-cap"></i> Flight Academy</span>
+                        <h2 class="text-3xl sm:text-4xl font-black text-klm-navy mt-3" data-nl="Ons academy-team" data-en="Our academy team">Ons academy-team</h2>
+                        <p class="text-slate-600 font-semibold mt-1" data-nl="Deze instructeurs en examinatoren begeleiden onze studenten van de eerste DA40-les tot hun type rating." data-en="These instructors and examiners guide our students from their first DA40 lesson to their type rating.">Deze instructeurs en examinatoren begeleiden onze studenten van de eerste DA40-les tot hun type rating.</p>
+                    </div>
+                    <a href="/academy" class="inline-flex items-center gap-2 bg-[#00A1DE] hover:bg-[#0082B4] text-white font-extrabold px-6 py-3 rounded-full shadow-pill self-start md:self-auto"><i class="fa-solid fa-file-signature"></i><span data-nl="Aanmelden bij de academy" data-en="Apply to the academy">Aanmelden bij de academy</span></a>
+                </div>
+                <div id="academy-team-groups" class="grid md:grid-cols-3 gap-5"></div>
+            </div>
+        </section>
+
+        <!-- =================================================================
              5. INTERACTIVE FLEET & LIVE SCHEDULE EXPLORER
              ================================================================= -->
         <section id="vloot" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16">
@@ -1354,6 +1371,32 @@
         updateDisclaimerLanguage('nl');
         renderFleet('all');
         try { if (localStorage.getItem('vklm_lang') === 'en') setLanguage('en'); } catch (e) {}
+    </script>
+
+    <script>
+        // Flight Academy team board (Academy Management, Senior Flight Instructors, Flight Instructors)
+        (function () {
+            var groups = [
+                ['management', 'fa-chalkboard-user', 'bg-[#0082B4]', 'Academy Management', 'Academy Management'],
+                ['seniorInstructors', 'fa-user-tie', 'bg-violet-600', 'Senior Flight Instructors (examinatoren)', 'Senior Flight Instructors (examiners)'],
+                ['instructors', 'fa-person-chalkboard', 'bg-emerald-600', 'Flight Instructors', 'Flight Instructors']
+            ];
+            var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+            fetch('/api/public/team').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+                if (!d) return;
+                var total = d.management.length + d.seniorInstructors.length + d.instructors.length;
+                if (!total) return;
+                var lang = document.documentElement.lang === 'en' ? 'en' : 'nl';
+                document.getElementById('academy-team-groups').innerHTML = groups.map(function (g) {
+                    var list = d[g[0]];
+                    return '<div class="bg-[#F4FAFD] rounded-[2rem] p-5"><h3 class="font-black text-klm-navy mb-3 flex items-center gap-2"><span class="w-8 h-8 rounded-xl ' + g[2] + ' text-white flex items-center justify-center text-sm"><i class="fa-solid ' + g[1] + '"></i></span><span data-nl="' + g[3] + '" data-en="' + g[4] + '">' + (lang === 'en' ? g[4] : g[3]) + '</span> <span class="text-slate-400 text-sm">(' + list.length + ')</span></h3>' +
+                        (list.length ? '<ul class="space-y-2">' + list.map(function (m) {
+                            return '<li class="flex items-center gap-3 bg-white rounded-2xl p-3 border border-slate-100"><span class="relative"><img src="' + esc(m.avatar) + '" alt="" class="w-11 h-11 rounded-full object-cover bg-[#E6F6FC]">' + (m.active ? '<span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>' : '') + '</span><span class="font-black text-klm-navy truncate">' + esc(m.name) + '</span></li>';
+                        }).join('') + '</ul>' : '<p class="text-sm font-bold text-slate-400">-</p>') + '</div>';
+                }).join('');
+                document.getElementById('academy-team').classList.remove('hidden');
+            }).catch(function () {});
+        })();
     </script>
 </body>
 </html>

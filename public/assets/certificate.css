@@ -1,0 +1,32 @@
+/* vKLM Flight Academy certificate - A4 landscape, prints exactly one page */
+@page { size: A4 landscape; margin: 0; }
+html, body { font-family: 'Nunito', Arial, sans-serif; }
+.cert-scale { width: 297mm; transform-origin: top center; }
+.cert { width: 297mm; height: 210mm; position: relative; background: #fff; color: #0B2545; overflow: hidden; box-shadow: 0 20px 60px rgba(11,37,69,.25); }
+.cert .bg { position: absolute; inset: 0; }
+.cert .frame { position: absolute; inset: 9mm; border: 2.2mm solid #0B2545; }
+.cert .frame::after { content: ''; position: absolute; inset: 2mm; border: .6mm solid #C9A227; }
+.cert .inner { position: absolute; inset: 15mm 20mm 13mm; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.cert .serif { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; }
+.cert .kicker { letter-spacing: .38em; text-transform: uppercase; font-weight: 900; font-size: 3.1mm; color: #00A1DE; }
+.cert h1 { font-size: 13mm; line-height: 1.05; font-weight: 800; margin-top: 1.5mm; }
+.cert .sub { font-size: 4mm; font-style: italic; color: #475569; }
+.cert .name { font-size: 12.5mm; font-weight: 700; margin: 2mm 0 1mm; padding: 0 8mm 1.5mm; border-bottom: .5mm solid #C9A227; }
+.cert .course { font-size: 7.4mm; font-weight: 900; color: #0073A8; }
+.cert .body { font-size: 3.9mm; font-weight: 600; color: #334155; max-width: 205mm; line-height: 1.55; }
+.cert .facts { display: flex; gap: 9mm; font-size: 3mm; font-weight: 800; color: #475569; margin-top: 3mm; }
+.cert .facts b { display: block; color: #0B2545; font-size: 3.6mm; }
+.cert .sigs { margin-top: auto; width: 100%; display: grid; grid-template-columns: 1fr 44mm 1fr; align-items: end; gap: 8mm; }
+.cert .sig { display: flex; flex-direction: column; align-items: center; }
+.cert .sig img { height: 19mm; max-width: 74mm; object-fit: contain; margin-bottom: -2mm; }
+.cert .sig .line { width: 74mm; border-top: .45mm solid #0B2545; padding-top: 1.5mm; font-weight: 900; font-size: 3.8mm; }
+.cert .sig .role { font-size: 3mm; font-weight: 700; color: #64748b; }
+.cert .foot { position: absolute; left: 0; right: 0; bottom: 4mm; text-align: center; font-size: 2.4mm; font-weight: 700; color: #94a3b8; }
+.cert .no { position: absolute; top: 13.5mm; right: 16mm; font-size: 2.8mm; font-weight: 900; letter-spacing: .08em; color: #64748b; }
+@media print {
+  body { background: #fff !important; }
+  .no-print { display: none !important; }
+  main { padding: 0 !important; display: block !important; }
+  .cert-scale { transform: none !important; height: auto !important; }
+  .cert { box-shadow: none; }
+}

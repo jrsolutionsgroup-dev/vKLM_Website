@@ -16,11 +16,16 @@ const C = (title, cards) => ({ t: 'cards', title, cards });            // flip c
 const K = (q, options, explain) => ({ t: 'check', q, options, explain }); // knowledge check, first option correct
 const O = (title, items, explain) => ({ t: 'order', title, items, explain }); // put in order, items in the correct order
 const R = (title, items) => ({ t: 'reveal', title, items });          // click to reveal: [question, answer]
+// Chart: G('line' | 'bar', title, { x: [labels], series: [{ name, data: [numbers] }], xLabel, yLabel, note, marks: [{ x, label }] })
+const G = (kind, title, spec) => ({ t: 'chart', kind, title, ...spec });
+// Key facts box: F(title, [[label, value], ...]) - for limitations and numbers to remember
+const F = (title, rows) => ({ t: 'facts', title, rows });
 
 // Questions: Q(topic, pool, question, [correct, wrong, wrong, wrong], explanation)
-// pool: 'pre' (pre-quiz), 'exam' (exam only) or 'both'
+// pool: 'pre' (pre-quiz + practice), 'exam' (exam only), 'both' (pre-quiz + exam) or 'practice' (practice sessions only)
 const Q = (topic, pool, q, options, explain) => ({ topic, pool, q, options, explain });
 const pre = (topic, q, options, explain) => Q(topic, 'pre', q, options, explain);
 const exam = (topic, q, options, explain) => Q(topic, 'exam', q, options, explain);
+const pr = (topic, q, options, explain) => Q(topic, 'practice', q, options, explain);
 
-module.exports = { M, S, intro, P, L, T, W, N, TIP, C, K, O, R, Q, pre, exam };
+module.exports = { M, S, intro, P, L, T, W, N, TIP, C, K, O, R, G, F, Q, pre, exam, pr };

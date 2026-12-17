@@ -92,16 +92,34 @@ app.use('/auth', rateLimit({ windowMs: 15 * 60e3, limit: 30, standardHeaders: 'd
 app.use('/api', rateLimit({ windowMs: 60e3, limit: 150, standardHeaders: 'draft-7', legacyHeaders: false, skip: skipLocalDemo, message: limitMsg('Too many requests. Wait a minute and try again.') }));
 
 // ---------------------------------------------------------------- helpers
-// Staff rights need the Discord role AND (by default) two-factor authentication on the Discord account
-const hasStaffRole = u => !!u && (u.roles.includes('exec') || u.roles.includes('academy'));
+// Staff rights need the Discord role AND (by default) two-factor authentication on the Discord account.
+//  exec    Executive Staff           - everything, incl. Beheer (administration)
+//  academy Academy Management        - applications, roles, instructors, type ratings, exams
+//  sfi     Senior Flight Instructor  - examiner: opens exams, checkrides, signs certificates, teaches
+//  fi      Flight Instructor         - teaches: students, questions, agenda, training records
+const STAFF_ROLES = ['exec', 'academy', 'sfi', 'fi'];
+const STUDENT_ROLES = ['se', 'me', 'tr'];
+const hasStaffRole = u => !!u && u.roles.some(r => STAFF_ROLES.includes(r));
 const staff2faOk = u => !REQUIRE_STAFF_2FA || !!u.mfa;
 const isStaff = u => hasStaffRole(u) && staff2faOk(u);
 const isExec = u => isStaff(u) && u.roles.includes('exec');
+const isManagement = u => isStaff(u) && (u.roles.includes('exec') || u.roles.includes('academy'));
+const isExaminer = u => isStaff(u) && u.roles.some(r => ['exec', 'academy', 'sfi'].includes(r));
+const studentView = u => ({ ...u, roles: u.roles.filter(r => !STAFF_ROLES.includes(r)) }); // a member as a student, without staff rights
+
+function staffTitle(u) {
+  if (u.roles.includes('exec')) return 'Executive Staff';
+  if (u.roles.includes('academy')) return 'Academy Management';
+  if (u.roles.includes('sfi')) return 'Senior Flight Instructor';
+  if (u.roles.includes('fi')) return 'Flight Instructor';
+  return '';
+}
 
 function publicUser(u) {
   return {
     id: u.id, username: u.username, displayName: u.displayName, avatar: u.avatar, roles: u.roles, typeRatings: u.typeRatings || [],
-    isStaff: isStaff(u), isExec: isExec(u), needs2fa: hasStaffRole(u) && !staff2faOk(u),
+    isStaff: isStaff(u), isExec: isExec(u), isManagement: isManagement(u), isExaminer: isExaminer(u), title: staffTitle(u),
+    needs2fa: hasStaffRole(u) && !staff2faOk(u), mentor: u.mentor || null,
   };
 }
 
@@ -152,6 +170,8 @@ function requireAuth(level) {
     if (!u) return res.status(401).json({ error: 'Not logged in' });
     if (level === 'staff' && !isStaff(u)) return res.status(403).json({ error: 'Staff only' });
     if (level === 'exec' && !isExec(u)) return res.status(403).json({ error: 'Executive Staff only' });
+    if (level === 'management' && !isManagement(u)) return res.status(403).json({ error: 'Academy Management only' });
+    if (level === 'examiner' && !isExaminer(u)) return res.status(403).json({ error: 'Examiners only (Senior Flight Instructor or Academy Management)' });
     req.user = u;
     next();
   });
@@ -201,6 +221,7 @@ function courseSummary(u, c) {
     pre: { best: p.pre.best, passed: p.pre.passed, attempts: p.pre.attempts.length, passMark: PRE_PASS },
     exam: examState(u, c, p),
     checkride: p.checkride || null,
+    certificateNo: p.certificate ? p.certificate.no : null,
   };
 }
 
@@ -429,11 +450,12 @@ app.get('/api/docs/:id', requireAuth(), wrap(async (req, res) => {
 
 // ---------------------------------------------------------------- staff API (Executive Staff + Academy)
 function studentRow(u) {
-  const per = courses.list.filter(c => hasCourseAccess({ ...u, roles: u.roles.filter(r => !['exec', 'academy'].includes(r)) }, c) || (store.db.progress[u.id] || {})[c.id]).map(c => {
+  const per = courses.list.filter(c => hasCourseAccess(studentView(u), c) || (store.db.progress[u.id] || {})[c.id]).map(c => {
     const s = courseSummary(u, c);
     return { id: c.id, short: c.short, modules: s.modules, pre: s.pre, exam: s.exam.status, checkride: s.checkride };
   });
-  return { ...publicUser(u), notes: u.notes || '', firstSeen: u.firstSeen, lastSeen: u.lastSeen, rolesSyncedAt: u.rolesSyncedAt, courses: per };
+  return { ...publicUser(u), notes: u.notes || '', firstSeen: u.firstSeen, lastSeen: u.lastSeen, rolesSyncedAt: u.rolesSyncedAt, unlocked: u.unlocked || [], courses: per,
+    openFlags: (store.db.flags[u.id] || []).filter(f => f.status === 'open').length };
 }
 
 app.get('/api/staff/overview', requireAuth('staff'), (req, res) => res.json(store.peek(() => {
@@ -465,7 +487,7 @@ app.get('/api/staff/overview', requireAuth('staff'), (req, res) => res.json(stor
 
 app.get('/api/staff/students', requireAuth('staff'), (req, res) => {
   res.json(store.peek(() => {
-    const all = Object.values(store.db.users).filter(u => ['se', 'me', 'tr'].some(r => u.roles.includes(r)) || store.db.progress[u.id]);
+    const all = Object.values(store.db.users).filter(u => STUDENT_ROLES.some(r => u.roles.includes(r)) || store.db.progress[u.id] || store.db.enroll[u.id]);
     return all.sort((a, b) => a.displayName.localeCompare(b.displayName)).map(studentRow);
   }));
 });
@@ -478,7 +500,7 @@ app.get('/api/staff/students/:uid', requireAuth('staff'), wrap(async (req, res) 
     checkExamTimeout(u.id, c, p);
     const s = courseSummary(u, c);
     return {
-      ...s, studentAccess: hasCourseAccess({ ...u, roles: u.roles.filter(r => !['exec', 'academy'].includes(r)) }, c),
+      ...s, studentAccess: hasCourseAccess(studentView(u), c), certificate: p.certificate || null,
       typeRatingEnabled: (u.typeRatings || []).includes(c.id),
       preAttempts: p.pre.attempts.slice(-10).reverse(),
       examAttempts: p.exam.attempts.filter(a => a.end).map(a => ({ id: a.id, start: a.start, end: a.end, score: a.score, passed: a.passed, topics: a.topics, endReason: a.endReason, openedBy: a.openedBy })).reverse(),
@@ -497,7 +519,7 @@ app.get('/api/staff/students/:uid/attempts/:courseId/:aid', requireAuth('staff')
   res.json({ course: c.title, ...r, start: a.start, end: a.end, passed: a.passed, endReason: a.endReason });
 });
 
-app.post('/api/staff/students/:uid/exam', requireAuth('staff'), (req, res) => {
+app.post('/api/staff/students/:uid/exam', requireAuth('examiner'), (req, res) => {
   const u = store.db.users[req.params.uid];
   const c = courses.get(req.body.courseId);
   if (!u || !c) return res.status(404).json({ error: 'Not found' });
@@ -519,7 +541,7 @@ app.post('/api/staff/students/:uid/exam', requireAuth('staff'), (req, res) => {
   res.json({ ok: true });
 });
 
-app.post('/api/staff/students/:uid/typeratings', requireAuth('staff'), (req, res) => {
+app.post('/api/staff/students/:uid/typeratings', requireAuth('management'), (req, res) => {
   const u = store.db.users[req.params.uid];
   if (!u) return res.status(404).json({ error: 'Student not found' });
   const valid = courses.list.filter(c => c.track === 'tr').map(c => c.id);
@@ -532,12 +554,13 @@ app.post('/api/staff/students/:uid/typeratings', requireAuth('staff'), (req, res
   res.json({ ok: true, typeRatings: u.typeRatings });
 });
 
-app.post('/api/staff/students/:uid/checkride', requireAuth('staff'), (req, res) => {
+app.post('/api/staff/students/:uid/checkride', requireAuth('examiner'), (req, res) => {
   const u = store.db.users[req.params.uid];
   const c = courses.get(req.body.courseId);
   if (!u || !c) return res.status(404).json({ error: 'Not found' });
   const p = store.progressFor(u.id, c.id);
-  p.checkride = req.body.result === 'clear' ? null : { result: req.body.result === 'passed' ? 'passed' : 'failed', notes: String(req.body.notes || '').slice(0, 1000), by: req.user.displayName, ts: Date.now() };
+  if (p.certificate && req.body.result !== 'passed') return res.status(400).json({ error: 'A certificate has already been issued for this course.' });
+  p.checkride = req.body.result === 'clear' ? null : { result: req.body.result === 'passed' ? 'passed' : 'failed', notes: String(req.body.notes || '').slice(0, 1000), by: req.user.displayName, byId: req.user.id, ts: Date.now() };
   store.save();
   store.audit(req.user, 'checkride.' + (req.body.result || 'set'), `${u.displayName} - ${c.title}`);
   res.json({ ok: true });
@@ -552,23 +575,26 @@ app.post('/api/staff/students/:uid/notes', requireAuth('staff'), (req, res) => {
 });
 
 // Search Discord members and give or take academy roles through the bot
-app.get('/api/staff/members/search', requireAuth('staff'), wrap(async (req, res) => {
+app.get('/api/staff/members/search', requireAuth('management'), wrap(async (req, res) => {
   const q = String(req.query.q || '').trim();
   if (q.length < 2) return res.json([]);
   const list = await discord.searchMembers(q);
   res.json(list.map(m => ({ ...m, known: !!store.db.users[m.id] })));
 }));
 
-app.post('/api/staff/members/:uid/roles', requireAuth('staff'), wrap(async (req, res) => {
+app.post('/api/staff/members/:uid/roles', requireAuth('management'), wrap(async (req, res) => {
   const { role, action } = req.body;
-  if (!['se', 'me', 'tr'].includes(role)) {
-    // Staff roles through the bot only when ALLOW_BOT_STAFF_ROLES=true, and only by Executive Staff
+  // Academy Management gives ratings (se/me/tr) and appoints instructors (fi/sfi) through the bot.
+  // Academy Management / Executive Staff roles are only given in Discord, unless ALLOW_BOT_STAFF_ROLES=true (then only by Executive Staff).
+  if (![...STUDENT_ROLES, 'fi', 'sfi'].includes(role)) {
     if (!(role === 'academy' && isExec(req.user) && ALLOW_BOT_STAFF_ROLES)) return res.status(403).json({ error: 'Staff roles can only be changed in Discord itself.' });
   }
+  if (req.params.uid === req.user.id && ['fi', 'sfi', 'academy'].includes(role)) return res.status(403).json({ error: 'You cannot change your own staff roles.' });
   const add = action === 'add';
   await discord.setRole(req.params.uid, role, add, `vKLM Academy: ${req.user.displayName}`);
   const m = await discord.getMember(req.params.uid);
   if (m) upsertUser(m);
+  if (['fi', 'sfi', 'academy'].includes(role)) discord.clearRosterCache();
   store.audit(req.user, add ? 'role.added' : 'role.removed', `${m ? m.displayName : req.params.uid}: ${discord.ROLE_LABELS[role]}`);
   res.json({ ok: true, member: m });
 }));
@@ -662,6 +688,13 @@ app.get('/api/admin/export.csv', requireAuth('exec'), (req, res) => {
   res.send('﻿' + csv);
 });
 
+// ---------------------------------------------------------------- academy features (applications, mentors, questions, agenda,
+// training records, practice sessions, badges, certificates, team board) - see lib/features.js
+require('./lib/features')({
+  app, store, courses, discord, crypto, DOCS, wrap, requireAuth, syncUser, upsertUser, publicUser, staffTitle, studentView,
+  isStaff, isExec, isManagement, isExaminer, hasCourseAccess, courseSummary, examState, STAFF_ROLES, STUDENT_ROLES, PRE_PASS, EXAM_PASS,
+});
+
 // ---------------------------------------------------------------- pages
 // On Cloudflare the pages are served directly from dist/ (see wrangler.jsonc); here only for Node.js.
 async function sendPage(res, file) {
@@ -673,6 +706,7 @@ async function sendPage(res, file) {
 if (!IS_WORKER) {
   app.get('/academy', (req, res) => res.sendFile(path.join(__dirname, 'public', 'academy.html')));
   app.get('/staff', (req, res) => res.sendFile(path.join(__dirname, 'public', 'staff.html')));
+  app.get('/certificate', (req, res) => res.sendFile(path.join(__dirname, 'public', 'certificate.html')));
   app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'], maxAge: '1h' }));
 }
 
@@ -696,7 +730,9 @@ function seedDemo() {
   const db = store.db;
   const people = [
     ['100000000000000001', 'jeroen.exec', 'Jeroen (Executive Staff)', ['exec']],
-    ['100000000000000002', 'sanne.trainer', 'Sanne (Academy trainer)', ['academy']],
+    ['100000000000000002', 'sanne.management', 'Sanne (Academy Management)', ['academy']],
+    ['100000000000000010', 'pieter.sfi', 'Pieter (Senior Flight Instructor)', ['sfi']],
+    ['100000000000000011', 'fleur.fi', 'Fleur (Flight Instructor)', ['fi']],
     ['100000000000000003', 'mila.se', 'Mila de Boer', ['se']],
     ['100000000000000004', 'daan.seme', 'Daan Visser', ['se', 'me']],
     ['100000000000000005', 'lotte.tr', 'Lotte Jansen', ['se', 'me', 'tr']],
@@ -704,9 +740,10 @@ function seedDemo() {
     ['100000000000000007', 'emma.new', 'Emma Smit', []],
     ['100000000000000008', 'luuk.new', 'Luuk Mulder', []],
     ['100000000000000009', 'kees.no2fa', 'Kees (Academy, no 2FA)', ['academy'], false],
+    ['100000000000000012', 'sophie.new', 'Sophie de Vries', []],
   ];
   for (const [id, username, displayName, roles, mfa = true] of people) {
-    if (!db.demoMembers[id]) db.demoMembers[id] = { id, username, displayName, avatar: `https://cdn.discordapp.com/embed/avatars/${Number(id.slice(-1)) % 6}.png`, roles, mfa };
+    if (!db.demoMembers[id]) db.demoMembers[id] = { id, username, displayName, avatar: `https://cdn.discordapp.com/embed/avatars/${Number(id.slice(-2)) % 6}.png`, roles, mfa };
   }
   const lotte = db.users['100000000000000005'];
   if (!lotte) {

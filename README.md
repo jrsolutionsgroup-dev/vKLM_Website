@@ -9,7 +9,14 @@ The vKLM website with the **vKLM Flight Academy** learning environment: interact
 - **14 courses**: Single Engine (VFR, IFR, UPRT), Multi Engine (Instrument, Night) and type ratings (A321neo, A330, A350, 737, 747-400F, 777, 787, E175/E190, E195-E2)
 - **Pre-quiz**: 70% to pass, then shows which topics still need work
 - **Exam**: opened by a trainer, 80% to pass, timed, graded on the server
-- **Staff backend**: students, exams, type-rating approval, checkrides, notes, adding members through the Discord bot
+- **Applications**: students apply in the portal (Single Engine first); Academy Management approves, the bot gives the role and a mentor is linked
+- **Practice sessions**: unlimited practice with spaced repetition per question (exam questions are never used)
+- **Questions to the mentor**: students flag difficult material in a lesson; instructors answer in an inbox
+- **Agenda**: availability of students, instructors and examiners; session requests, planning and confirmation
+- **Training records**: lesson reports with ICAO core competency grades
+- **Badges and certificates**: a star per course part, milestones, and a printable certificate signed by the CEO and the examiner (public verification by number)
+- **Team board**: Academy Management, Senior Flight Instructors and Flight Instructors, live from the Discord roles
+- **Staff backend**: students, exams, type-rating approval, checkrides, notes, appointing instructors through the Discord bot
 - **Security**: 2FA required for staff, rate limiting, security headers, short staff sessions, demo mode on localhost only
 - **Back-ups**: download and restore everything from the admin screen
 
@@ -18,7 +25,9 @@ The vKLM website with the **vKLM Flight Academy** learning environment: interact
 | Discord role | Access |
 |---|---|
 | Executive Staff | Website admin |
-| Academy | Trainers: add members, open exams, approve type ratings |
+| Academy (Academy Management) | Applications, mentors, appoint instructors, ratings, exams, certificates |
+| Senior Flight Instructor | Examiner: opens exams, checkrides, signs certificates, teaches |
+| Flight Instructor | Teaches: questions, agenda, training records |
 | Single Engine Rating | Single Engine courses and documents |
 | Multi Engine Rating | Multi Engine courses and documents |
 | Type Rating | Only the type ratings a trainer has enabled |

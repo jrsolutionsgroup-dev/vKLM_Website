@@ -21,6 +21,7 @@ Volg de stappen in deze volgorde. Stap 1 en 2 kun je meteen doen, zonder Discord
 9. Problemen oplossen
 10. Beveiliging
 11. Gratis online met Cloudflare (aanbevolen)
+12. Werken met de academy: stap voor stap per rol
 
 ---
 
@@ -182,6 +183,8 @@ DISCORD_GUILD_ID=...
 
 ROLE_EXECUTIVE_STAFF=...
 ROLE_ACADEMY=...
+ROLE_SENIOR_FLIGHT_INSTRUCTOR=...
+ROLE_FLIGHT_INSTRUCTOR=...
 ROLE_SINGLE_ENGINE=...
 ROLE_MULTI_ENGINE=...
 ROLE_TYPE_RATING=...
@@ -222,21 +225,33 @@ Jullie huidige site is een losse HTML-pagina. De lesomgeving heeft een server no
 
 ## 5. Rollen en rechten
 
-| Discord-rol | In de lesomgeving | In het staff-backend |
-|---|---|---|
-| **Executive Staff** | Ziet alle cursussen (staff-weergave) | Alles van Academy, plus **Beheer**: instellingen, cursussen aan/uit, Discord-check, beveiligingscheck, logboek, CSV-export, voortgang resetten |
-| **Academy** | Ziet alle cursussen (staff-weergave) | Studenten bekijken, leden toevoegen (SE/ME/TR-rol via de bot), type ratings vrijgeven, examens openzetten en sluiten, pogingen inzien, checkride registreren, notities |
-| **Single Engine Rating** | VFR, IFR, UPRT + DA40-handboek + syllabus | – |
-| **Multi Engine Rating** | Multi Engine Instrument, Night Flying + DA42-handboek + syllabus | – |
-| **Type Rating** | Alleen de type ratings die een trainer voor deze student heeft **aangezet**, + de bijbehorende handboeken | – |
+| Discord-rol | Wat kan deze rol |
+|---|---|
+| **Executive Staff** | Alles, plus **Beheer**: instellingen, cursussen aan/uit, Discord- en beveiligingscheck, logboek, CSV-export, back-ups, voortgang resetten, **CEO-handtekening voor de oorkondes** |
+| **Academy** (= *Academy Management*) | Aanmeldingen goedkeuren of afwijzen, mentoren koppelen, **Flight Instructors en Senior Flight Instructors aanwijzen**, rating-rollen geven (via de bot), type ratings en latere opleidingen openzetten, examens openzetten, checkrides, oorkondes uitreiken |
+| **Senior Flight Instructor** (examinator) | Alles van Flight Instructor, plus: **examens openzetten**, **checkrides** afnemen en registreren, **oorkondes tekenen en uitreiken** |
+| **Flight Instructor** | Studenten en hun voortgang bekijken, **vragen en lastige stof beantwoorden**, agenda (beschikbaarheid, sessies plannen en bevestigen), **lesverslagen** schrijven, notities |
+| **Single Engine Rating** | VFR, IFR, UPRT + DA40-handboek + syllabus |
+| **Multi Engine Rating** | Multi Engine Instrument, Night Flying + DA42-handboek + syllabus |
+| **Type Rating** | Alleen de type ratings die voor deze student zijn **vrijgegeven** (bij goedkeuring van de aanmelding, of door Academy Management) |
+
+**Volgorde in Discord** (Serverinstellingen → Rollen), van boven naar beneden:
+
+1. `Executive Management` (Executive Staff)
+2. `Management`, `Academy` (Academy Management)
+3. **de bot** (`vKLM Flight Academy`)
+4. `Senior Flight Instructor`, `Flight Instructor`
+5. `Single Engine Rating`, `Multi Engine Rating`, `Type Rating`
+
+De bot staat dus **onder** Academy Management (hij kan nooit managementrechten geven) en **boven** de instructeurs- en rating-rollen (die mag hij geven en afnemen).
 
 Rollen worden bij inloggen gelezen en daarna opnieuw gecontroleerd: voor studenten elke 5 minuten, voor staff **elke minuut**. Wie een rol kwijtraakt in Discord, verliest die toegang dus vanzelf.
 
 Extra regels voor staff (zie hoofdstuk 10):
 
-- Staff moet **twee-factor-authenticatie (2FA)** aan hebben op zijn Discord-account. Zonder 2FA krijgt iemand met een staff-rol een scherm met uitleg en geen toegang tot het backend.
+- Alle staff-rollen (ook Flight Instructor) moeten **twee-factor-authenticatie (2FA)** aan hebben op hun Discord-account. Zonder 2FA geen toegang tot het staff-dashboard.
 - Een staff-sessie duurt maximaal **12 uur**; daarna opnieuw inloggen.
-- De `Academy`- en `Executive Staff`-rol worden **alleen in Discord** gegeven, niet via de website.
+- De `Academy`- en `Executive Staff`-rol worden **alleen in Discord** gegeven. Niemand kan zijn eigen staff-rol via de website wijzigen.
 
 ---
 
@@ -433,12 +448,12 @@ In de **Discord Developer Portal → OAuth2 → Redirects** voeg je toe:
 
 ### Stap 11.5 – Domein koppelen
 1. Ga in Cloudflare naar **DNS → Records** van `klm-virtual.nl` en **verwijder** de oude website-records die naar Squarespace wijzen: de vier **A**-records op `@`, de **CNAME** `www` en het **HTTPS**-record op `@`. *(Laat MX en andere e-mailrecords staan.)*
-2. Ga naar **Workers & Pages → vklm-academy → Settings → Domains & Routes → Add → Custom domain**.
+2. Ga naar **Workers & Pages → vklm-website → Settings → Domains & Routes → Add → Custom domain**.
 3. Voeg `www.klm-virtual.nl` toe. Doe daarna hetzelfde voor `klm-virtual.nl`. Cloudflare maakt de DNS-records en het https-certificaat zelf.
 4. Optioneel, maar netjes: **Rules → Redirect Rules → Create rule → template "Redirect from root to WWW"**, zodat iedereen op `www.klm-virtual.nl` uitkomt (inloggen werkt dan altijd op hetzelfde adres).
 
 ### Stap 11.6 – Geheimen invullen (dit vervangt `.env`)
-Ga naar **Workers & Pages → vklm-academy → Settings → Variables and Secrets**. Klik per regel op **Add**, kies **Type: Secret**, vul naam en waarde in en klik op **Deploy** (of *Save*):
+Ga naar **Workers & Pages → vklm-website → Settings → Variables and Secrets**. Klik per regel op **Add**, kies **Type: Secret**, vul naam en waarde in en klik op **Deploy** (of *Save*):
 
 | Naam | Waarde |
 |---|---|
@@ -449,7 +464,9 @@ Ga naar **Workers & Pages → vklm-academy → Settings → Variables and Secret
 | `DISCORD_BOT_TOKEN` | Developer Portal → Bot → Reset Token |
 | `DISCORD_GUILD_ID` | Server-ID van de vKLM Discord |
 | `ROLE_EXECUTIVE_STAFF` | Rol-ID van *Executive Management* |
-| `ROLE_ACADEMY` | Rol-ID van *Academy* |
+| `ROLE_ACADEMY` | Rol-ID van *Academy* (Academy Management) |
+| `ROLE_SENIOR_FLIGHT_INSTRUCTOR` | Rol-ID van *Senior Flight Instructor* |
+| `ROLE_FLIGHT_INSTRUCTOR` | Rol-ID van *Flight Instructor* |
 | `ROLE_SINGLE_ENGINE` | Rol-ID van *Single Engine Rating* |
 | `ROLE_MULTI_ENGINE` | Rol-ID van *Multi Engine Rating* |
 | `ROLE_TYPE_RATING` | Rol-ID van *Type Rating* |
@@ -469,7 +486,7 @@ Kopieer de uitkomst (zonder aanhalingstekens).
 4. Test met een testaccount: rol geven via **Lid toevoegen**, inloggen bij **Lesomgeving**, een module en de pre-quiz.
 
 ### Updates
-Pas je iets aan (bijvoorbeeld een cursus), zet het in GitHub. Cloudflare bouwt en zet het binnen een paar minuten automatisch online. De voortgang van leden blijft gewoon bewaard. Onder **Workers & Pages → vklm-academy → Deployments** zie je elke versie en kun je terug naar een vorige.
+Pas je iets aan (bijvoorbeeld een cursus), zet het in GitHub. Cloudflare bouwt en zet het binnen een paar minuten automatisch online. De voortgang van leden blijft gewoon bewaard. Onder **Workers & Pages → vklm-website → Deployments** zie je elke versie en kun je terug naar een vorige.
 
 ### Lokaal testen met Cloudflare (optioneel)
 ```
@@ -481,6 +498,73 @@ Open `http://localhost:8787` (demo-modus, net als in hoofdstuk 2).
 
 ### Gratis limieten (ter info)
 100.000 verzoeken per dag en 5 GB opslag. Een student die een hele cursus doorloopt gebruikt een paar honderd verzoeken; de academy blijft dus ruim binnen het gratis plan.
+
+---
+
+## 12. Werken met de academy: stap voor stap per rol
+
+### 12.1 Eenmalig instellen (Executive Staff en Discord-beheer)
+1. **Maak in Discord twee rollen**: `Flight Instructor` en `Senior Flight Instructor`. Geef ze geen extra rechten.
+2. **Sleep ze onder de bot** (zie de volgorde in hoofdstuk 5).
+3. **Kopieer de rol-ID's** (rechtermuisknop → *Copy Role ID*) en voeg in Cloudflare twee Secrets toe: `ROLE_SENIOR_FLIGHT_INSTRUCTOR` en `ROLE_FLIGHT_INSTRUCTOR` (Workers & Pages → vklm-website → Settings → Variables and Secrets → Add → Type *Secret*).
+4. **CEO-handtekening**: Jeroen logt in, gaat naar **Staff → Beheer → Oorkonde: handtekening CEO**, controleert naam en functie (*Jeroen R.* / *CEO of vKLM*), tekent in het vak (muis, touchpad, pen of vinger) en klikt op **Opslaan**. Opnieuw tekenen kan altijd; nieuwe oorkondes krijgen dan de nieuwe handtekening, bestaande oorkondes houden de oude.
+5. Controleer bij **Beheer → Discord-koppeling** dat alle rollen groen zijn.
+
+### 12.2 Academy Management
+**Instructeurs en examinatoren aanwijzen**
+1. Ga naar **Staff → Team**.
+2. Zoek onder *Instructeur aanwijzen* het lid op naam of Discord-ID.
+3. Klik op **+ Flight Instructor** of **+ Senior Flight Instructor**. De bot geeft de rol meteen in Discord.
+4. Afnemen gaat met de rode knop bij de persoon.
+
+**Aanmeldingen afhandelen**
+1. Ga naar **Staff → Aanmeldingen**. Je ziet motivatie, ervaring, simulators, sim-uren en beschikbaarheid.
+2. Kies een **mentor** (Flight Instructor of Senior Flight Instructor) en klik op **Goedkeuren**. De bot geeft de rating-rol in Discord; bij een type rating wordt die type rating ook vrijgegeven.
+3. Of klik op **Afwijzen** en schrijf een korte reden (de student ziet die).
+
+**Een latere opleiding eerder openzetten**
+Normaal start iedereen met de Single Engine Rating; de Multi Engine Rating opent na een afgeronde SE-opleiding en type ratings na een afgeronde ME-opleiding (de A350 na de A330, de E195-E2 na de E175/E190). Voor ervaren piloten: open de student (**Studenten** → naam) en vink bij **Opleidingen openzetten** de opleiding aan. De student kan zich daarna aanmelden.
+
+**Mentor wijzigen**: in het studentprofiel bij **Mentor koppelen**.
+
+### 12.3 Flight Instructor
+1. **Overzicht**: je ziet *Mijn studenten*, nieuwe sessie-aanvragen en open vragen.
+2. **Vragen**: studenten markeren lastige stof in een les. Lees de vraag (de link opent de les), typ je antwoord en klik op **Antwoorden + Opgelost**. Met *Alleen mijn studenten* zie je alleen je eigen mentees. Rechts staan de *meest gemarkeerde lessen*: handig om de theorie te verbeteren.
+3. **Agenda**: zet je beschikbaarheid in (knop *Beschikbaarheid* of dubbelklik in de week). Studenten kunnen binnen dat blok een sessie aanvragen; jij **bevestigt** of **wijst af**. Met **Sessie plannen** plan je zelf een les met een student.
+4. **Lesverslag**: na een les klik je in de agenda op de sessie → **Afronden + lesverslag**, of in het studentprofiel op **Lesverslag schrijven**. Vul in wat er is geoefend, beoordeel de **ICAO core competencies** (1 = onvoldoende t/m 5 = uitstekend, leeg = niet beoordeeld), het eindoordeel, een toelichting en de volgende stappen. De student ziet het verslag in zijn **Trainingsdossier**.
+
+| Code | Competentie |
+|---|---|
+| APK | Toepassen van procedures |
+| COM | Communicatie |
+| FPA / FPM | Vliegbaanbeheer met automatisering / handmatig |
+| LTW | Leiderschap en teamwork |
+| PSD | Probleemoplossing en besluitvorming |
+| SAW | Situational awareness |
+| WLM | Werklastmanagement |
+| KNO | Kennis |
+
+### 12.4 Senior Flight Instructor (examinator)
+Alles van 12.3, plus:
+1. **Examen openzetten**: als de student de pre-quiz heeft gehaald, staat hij onder *Klaar voor examen*. Klik op het slotje (of in het profiel op **Examen openzetten**).
+2. **Checkride**: plan in de agenda een sessie van het type *Checkride*. Na afloop in het studentprofiel **Checkride geslaagd** (of niet geslaagd) met opmerkingen, en een lesverslag van het type *Checkride*.
+3. **Oorkonde uitreiken**: na een gehaald theorie-examen én een geslaagde checkride verschijnt **Oorkonde uitreiken**. Teken in het venster en klik op **Oorkonde uitreiken**. Vink *Onthoud mijn handtekening* aan om die de volgende keer met één klik te gebruiken. De oorkonde opent in een nieuw tabblad en is af te drukken of als PDF op te slaan.
+4. Je kunt geen oorkonde voor jezelf tekenen.
+
+### 12.5 Studenten
+1. **Aanmelden**: log in op de Lesomgeving en klik bij *Single Engine Rating* op **Aanmelden**. Vul het formulier in.
+2. Na goedkeuring zie je je **mentor**, de cursussen en de menubalk: *Overzicht, Agenda, Vragen, Trainingsdossier, Badges*.
+3. **Leren**: per cursus de interactieve theorie, **Oefenen** (onbeperkt, foute vragen komen vaker terug), de **pre-quiz** (70%) en het **examen** (80%, door de examinator opengezet).
+4. **Lastig?** In elke les staat rechtsboven **Lastig? Vraag je mentor**. Je antwoord vind je onder **Vragen**.
+5. **Agenda**: zet je beschikbaarheid in met wat je wilt oefenen, of vraag een sessie aan in het blok van een instructeur.
+6. **Badges**: per cursus een ster voor theorie, pre-quiz, examen en checkride; vier sterren is een gouden badge. Plus mijlpalen zoals *Eerste vlucht* en *Single Engine Wings*.
+7. **Oorkonde**: na examen en checkride, getekend door de examinator en de CEO. Staat in je **Trainingsdossier** en bij **Badges**.
+
+### 12.6 Oorkondes controleren
+Op elke oorkonde staat onderaan een link `…/certificate?no=VKLM-FA-2026-0001`. Iedereen kan daarmee controleren of de oorkonde echt is (naam, cursus, datum, examinator). De volledige oorkonde met handtekeningen ziet alleen de student zelf en staff. Executive Staff kan een oorkonde intrekken via `POST /api/admin/certificates/<nummer>/revoke` (vraag hulp als dat nodig is).
+
+### 12.7 Het team-board
+Op de website (onder *Operaties*) en in de Lesomgeving staat **Ons academy-team** met Academy Management, Senior Flight Instructors en Flight Instructors, rechtstreeks uit de Discord-rollen. Een groen bolletje betekent: de laatste 14 dagen actief in de academy. Het board ververst elke 10 minuten.
 
 ---
 

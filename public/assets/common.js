@@ -8,14 +8,14 @@
       login: 'Inloggen met Discord', logout: 'Uitloggen', loading: 'Laden...', back: 'Terug', next: 'Volgende', previous: 'Vorige',
       close: 'Sluiten', cancel: 'Annuleren', confirm: 'Bevestigen', save: 'Opslaan', saved: 'Opgeslagen', error: 'Er ging iets mis',
       demoBanner: 'DEMO-MODUS: Discord wordt gesimuleerd. Zet DEMO_MODE=false in .env voor de echte Discord-koppeling.',
-      roles: { exec: 'Executive Staff', academy: 'Academy', se: 'Single Engine Rating', me: 'Multi Engine Rating', tr: 'Type Rating' },
+      roles: { exec: 'Executive Staff', academy: 'Academy Management', sfi: 'Senior Flight Instructor', fi: 'Flight Instructor', se: 'Single Engine Rating', me: 'Multi Engine Rating', tr: 'Type Rating' },
     },
     en: {
       operations: 'Operations', fleet: 'Fleet', schedule: 'Schedule', about: 'About Us', learning: 'Learning Environment', staff: 'Staff',
       login: 'Log in with Discord', logout: 'Log out', loading: 'Loading...', back: 'Back', next: 'Next', previous: 'Previous',
       close: 'Close', cancel: 'Cancel', confirm: 'Confirm', save: 'Save', saved: 'Saved', error: 'Something went wrong',
       demoBanner: 'DEMO MODE: Discord is simulated. Set DEMO_MODE=false in .env for the real Discord connection.',
-      roles: { exec: 'Executive Staff', academy: 'Academy', se: 'Single Engine Rating', me: 'Multi Engine Rating', tr: 'Type Rating' },
+      roles: { exec: 'Executive Staff', academy: 'Academy Management', sfi: 'Senior Flight Instructor', fi: 'Flight Instructor', se: 'Single Engine Rating', me: 'Multi Engine Rating', tr: 'Type Rating' },
     },
   };
 
@@ -75,7 +75,8 @@
             ${cancel !== false ? `<button type="button" data-no class="px-6 py-3 rounded-full font-extrabold bg-slate-100 hover:bg-slate-200">${cancel || V.t('cancel')}</button>` : ''}
             ${confirm ? `<button type="button" data-yes class="px-6 py-3 rounded-full font-extrabold text-white ${danger ? 'bg-red-600 hover:bg-red-700' : 'bg-[#00A1DE] hover:bg-[#0082B4] shadow-pill'}">${confirm}</button>` : ''}
           </div></div>`;
-        const done = v => { wrap.remove(); document.removeEventListener('keydown', esc); resolve(v); };
+        // Hide first and remove a moment later, so the code after "await V.dialog()" can still read the inputs
+        const done = v => { wrap.style.display = 'none'; document.removeEventListener('keydown', esc); resolve(v); setTimeout(() => wrap.remove(), 0); };
         const esc = e => { if (e.key === 'Escape') done(false); };
         wrap.addEventListener('click', e => { if (e.target === wrap || e.target.closest('[data-x],[data-no]')) done(false); if (e.target.closest('[data-yes]')) done(true); });
         document.addEventListener('keydown', esc);
@@ -88,8 +89,8 @@
       return u && u.avatar ? `<img src="${V.esc(u.avatar)}" alt="" class="${size} rounded-full object-cover bg-klm-light">` : `<div class="${size} rounded-full bg-klm-light text-klm-blue flex items-center justify-center font-black">${V.esc((u && u.displayName || '?')[0])}</div>`;
     },
     roleChip(r) {
-      const col = { exec: 'bg-klm-navy text-white', academy: 'bg-[#0082B4] text-white', se: 'bg-klm-light text-[#0082B4]', me: 'bg-klm-light text-[#0082B4]', tr: 'bg-klm-light text-[#0082B4]' }[r] || 'bg-slate-100';
-      const icon = { exec: 'fa-crown', academy: 'fa-chalkboard-user', se: 'fa-plane', me: 'fa-plane-up', tr: 'fa-jet-fighter-up' }[r] || 'fa-tag';
+      const col = { exec: 'bg-klm-navy text-white', academy: 'bg-[#0082B4] text-white', sfi: 'bg-violet-600 text-white', fi: 'bg-emerald-600 text-white', se: 'bg-klm-light text-[#0082B4]', me: 'bg-klm-light text-[#0082B4]', tr: 'bg-klm-light text-[#0082B4]' }[r] || 'bg-slate-100';
+      const icon = { exec: 'fa-crown', academy: 'fa-chalkboard-user', sfi: 'fa-user-tie', fi: 'fa-person-chalkboard', se: 'fa-plane', me: 'fa-plane-up', tr: 'fa-jet-fighter-up' }[r] || 'fa-tag';
       return `<span class="${col} inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full"><i class="fa-solid ${icon} text-[10px]"></i>${V.t('roles.' + r)}</span>`;
     },
 
@@ -160,6 +161,71 @@
     },
 
     loginUrl(next) { return '/auth/login?next=' + encodeURIComponent(next); },
+    fmtTime(ts) { return new Date(ts).toLocaleTimeString(V.lang === 'nl' ? 'nl-NL' : 'en-GB', { hour: '2-digit', minute: '2-digit' }); },
+    fmtUtc(ts) { const d = new Date(ts); return `${String(d.getUTCHours()).padStart(2, '0')}${String(d.getUTCMinutes()).padStart(2, '0')}Z`; },
+    fmtWeekday(ts) { return new Date(ts).toLocaleDateString(V.lang === 'nl' ? 'nl-NL' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); },
+    fmt(s, o) { return String(s).replace(/\{(\w+)\}/g, (_, k) => (o[k] ?? '')); },
+
+    // ---------- signature pad: draw with mouse, pen or finger. Returns { get(): dataURL|null, clear(), set(dataURL) }
+    signaturePad(host, { height = 170 } = {}) {
+      host.innerHTML = `<div class="relative bg-white rounded-2xl border-2 border-dashed border-slate-300"><canvas class="block w-full touch-none cursor-crosshair rounded-2xl" style="height:${height}px"></canvas>
+        <div class="absolute left-6 right-6 bottom-8 border-b border-slate-300 pointer-events-none"></div><span class="absolute left-6 bottom-2 text-[11px] font-bold text-slate-400 pointer-events-none">${V.lang === 'nl' ? 'Teken hier je handtekening' : 'Sign here'}</span>
+        <button type="button" data-sig-clear class="absolute top-2 right-2 text-xs font-extrabold bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-full cursor-pointer"><i class="fa-solid fa-eraser mr-1"></i>${V.lang === 'nl' ? 'Wissen' : 'Clear'}</button></div>`;
+      const cv = host.querySelector('canvas'), ctx = cv.getContext('2d');
+      let drawing = false, dirty = false, last = null;
+      const fit = () => { const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; const img = dirty ? cv.toDataURL() : null; cv.width = r.width * dpr; cv.height = r.height * dpr; ctx.scale(dpr, dpr); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0B2545'; if (img) { const i = new Image(); i.onload = () => ctx.drawImage(i, 0, 0, r.width, r.height); i.src = img; } };
+      requestAnimationFrame(fit);
+      const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, p: e.pressure || 0.5 }; };
+      cv.addEventListener('pointerdown', e => { drawing = true; last = pos(e); cv.setPointerCapture(e.pointerId); });
+      cv.addEventListener('pointermove', e => { if (!drawing) return; const p = pos(e); ctx.lineWidth = 1.6 + p.p * 2.2; ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p; dirty = true; });
+      const stop = () => { drawing = false; };
+      cv.addEventListener('pointerup', stop); cv.addEventListener('pointercancel', stop);
+      host.querySelector('[data-sig-clear]').onclick = () => { ctx.clearRect(0, 0, cv.width, cv.height); dirty = false; };
+      // Trim the empty space around the signature so it sits nicely on the certificate
+      const trimmed = () => {
+        const w = cv.width, h = cv.height, data = ctx.getImageData(0, 0, w, h).data;
+        let x0 = w, y0 = h, x1 = 0, y1 = 0;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (data[(y * w + x) * 4 + 3] > 10) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        if (x1 <= x0 || y1 <= y0) return null;
+        const pad = 12, out = document.createElement('canvas');
+        out.width = Math.min(900, x1 - x0 + pad * 2); out.height = Math.min(320, y1 - y0 + pad * 2);
+        const scale = Math.min(1, 900 / (x1 - x0 + pad * 2), 320 / (y1 - y0 + pad * 2));
+        out.width = Math.round((x1 - x0 + pad * 2) * scale); out.height = Math.round((y1 - y0 + pad * 2) * scale);
+        out.getContext('2d').drawImage(cv, x0 - pad, y0 - pad, x1 - x0 + pad * 2, y1 - y0 + pad * 2, 0, 0, out.width, out.height);
+        return out.toDataURL('image/png');
+      };
+      return {
+        get: () => (dirty ? trimmed() : null), clear: () => { ctx.clearRect(0, 0, cv.width, cv.height); dirty = false; },
+        set: url => { const i = new Image(); i.onload = () => { const r = cv.getBoundingClientRect(); const sc = Math.min(r.width / i.width, r.height / i.height, 1); ctx.drawImage(i, (r.width - i.width * sc) / 2, (r.height - i.height * sc) / 2, i.width * sc, i.height * sc); dirty = true; }; i.src = url; },
+      };
+    },
+
+    // ---------- badges
+    trackColor(track) { return { se: ['#00A1DE', '#0073A8'], me: ['#0082B4', '#003D5C'], tr: ['#0B2545', '#13315C'] }[track] || ['#00A1DE', '#0073A8']; },
+    courseBadge(b, size = 112) {
+      const st = b.stages, n = ['theory', 'pre', 'exam', 'checkride'].filter(k => st[k]).length, full = n === 4;
+      const [c1, c2] = V.trackColor(b.track), id = 'g' + b.course.replace(/\W/g, '');
+      // four stars on the lower ring: theory, pre-quiz, exam, checkride
+      const star = (cx, cy, r, on) => { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; d += `${i ? 'L' : 'M'}${(cx + rr * Math.cos(a)).toFixed(1)},${(cy + rr * Math.sin(a)).toFixed(1)}`; } return `<path d="${d}Z" fill="${on ? '#FFC845' : '#ffffff'}" stroke="${on ? '#B8860B' : 'none'}" stroke-width=".8" opacity="${on ? 1 : 0.4}"/>`; };
+      const pip = (k, i) => { const a = (148 - i * 38.7) * Math.PI / 180; return star(60 + 47.5 * Math.cos(a), 60 + 47.5 * Math.sin(a), 6.2, !!st[k]); };
+      return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" role="img" aria-label="${V.esc(b.title)}" class="${n ? '' : 'grayscale opacity-40'} drop-shadow-md">
+        <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
+        <circle cx="60" cy="60" r="57" fill="url(#${id})"/><circle cx="60" cy="60" r="57" fill="none" stroke="${full ? '#FFC845' : 'rgba(255,255,255,.35)'}" stroke-width="${full ? 3.5 : 2}"/>
+        <circle cx="60" cy="60" r="38" fill="#ffffff"/><circle cx="60" cy="60" r="38" fill="none" stroke="${c1}" stroke-width="1.5" stroke-dasharray="2 3"/>
+        <text x="60" y="56" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="900" font-size="${b.short.length > 8 ? 11 : 14}" fill="${c2}">${V.esc(b.short)}</text>
+        <text x="60" y="72" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="800" font-size="8.5" fill="${c1}">${V.esc(b.aircraft)}</text>
+        <text x="60" y="15.5" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="900" font-size="6.5" letter-spacing="1" fill="#ffffff">vKLM ACADEMY</text>
+        ${['theory', 'pre', 'exam', 'checkride'].map(pip).join('')}
+        ${full ? `<circle cx="60" cy="60" r="38" fill="none" stroke="#FFC845" stroke-width="2.5"/>` : ''}</svg>`;
+    },
+    specialBadge(s, size = 88) {
+      const on = !!s.earned;
+      return `<div class="relative flex items-center justify-center ${on ? '' : 'grayscale opacity-40'}" style="width:${size}px;height:${size}px">
+        <svg viewBox="0 0 100 100" width="${size}" height="${size}" class="absolute inset-0 drop-shadow-md"><defs><linearGradient id="sp${s.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${on ? '#FFC845' : '#cbd5e1'}"/><stop offset="1" stop-color="${on ? '#E09B00' : '#94a3b8'}"/></linearGradient></defs>
+        <polygon points="50,3 91,26 91,74 50,97 9,74 9,26" fill="url(#sp${s.id})"/><polygon points="50,12 83,31 83,69 50,88 17,69 17,31" fill="#0B2545"/></svg>
+        <i class="fa-solid ${s.icon} relative text-[#FFC845]" style="font-size:${size / 3.2}px"></i></div>`;
+    },
+
 
     loginNotice() {
       const p = new URLSearchParams(location.search).get('login');
