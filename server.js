@@ -59,7 +59,7 @@ app.use(helmet({
       scriptSrcAttr: ["'unsafe-inline'"],
       styleSrc: ["'self'", "'unsafe-inline'", 'https://cdnjs.cloudflare.com', 'https://fonts.googleapis.com'],
       fontSrc: ["'self'", 'data:', 'https://cdnjs.cloudflare.com', 'https://fonts.gstatic.com'],
-      imgSrc: ["'self'", 'data:', 'https://cdn.discordapp.com', 'https://*.basemaps.cartocdn.com'],
+      imgSrc: ["'self'", 'data:', 'https://cdn.discordapp.com', 'https://basemaps.cartocdn.com', 'https://*.basemaps.cartocdn.com', 'https://tile.openstreetmap.org'],
       connectSrc: ["'self'"],
       formAction: ["'self'"],
       frameAncestors: ["'none'"],
@@ -70,7 +70,7 @@ app.use(helmet({
   },
   crossOriginEmbedderPolicy: false,
   hsts: COOKIE_SECURE ? { maxAge: 15552000 } : false,
-  referrerPolicy: { policy: 'same-origin' },
+  referrerPolicy: { policy: 'strict-origin-when-cross-origin' }, // map tiles (OpenStreetMap) need the site origin as referer
 }));
 app.use('/api/admin/restore', express.json({ limit: '50mb' }));
 app.use(express.json({ limit: '200kb' }));

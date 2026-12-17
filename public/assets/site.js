@@ -58,9 +58,7 @@
   function initMap() {
     if (map || !window.L || !$('live-map')) return;
     map = L.map('live-map', { worldCopyJump: true, scrollWheelZoom: false, minZoom: 2, maxZoom: 12, zoomControl: true, attributionControl: true }).setView([42, 0], 2.4);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      subdomains: 'abcd', maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>',
-    }).addTo(map);
+    // the background map is added after the first data load (see setTiles)
     map.on('click', () => map.scrollWheelZoom.enable());
     map.on('mouseout', () => map.scrollWheelZoom.disable());
     routeLayer = L.layerGroup().addTo(map);
@@ -142,12 +140,21 @@
         <td class="py-3 px-4 text-right whitespace-nowrap font-extrabold">${f.eta ? utc(f.eta) : '-'}</td></tr>`).join('')}</tbody></table>` : '';
   }
 
+  let tilesSet = false;
+  function setTiles(cfg) { // CARTO Voyager with a key, otherwise OpenStreetMap
+    if (tilesSet || !map) return; tilesSet = true;
+    const osm = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
+    if (cfg && cfg.provider === 'carto' && cfg.key) L.tileLayer('https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=' + encodeURIComponent(cfg.key), { maxZoom: 19, attribution: osm + ' &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>' }).addTo(map);
+    else L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: osm }).addTo(map);
+  }
   async function loadLive() {
     try {
       const r = await fetch('/api/public/live-flights', { headers: { Accept: 'application/json' } });
       if (!r.ok) throw new Error(r.status);
       live = await r.json();
+      setTiles(live.tiles);
     } catch (e) { if (!live) live = { configured: true, stale: true, flights: [] }; else live.stale = true; }
+    setTiles(live && live.tiles);
     renderLive();
   }
   function schedule() { clearTimeout(timer); timer = setTimeout(async () => { if (!document.hidden) await loadLive(); schedule(); }, REFRESH); }

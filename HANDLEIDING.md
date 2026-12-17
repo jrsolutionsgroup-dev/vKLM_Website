@@ -614,6 +614,12 @@ Klik op **Deploy**. Controleer daarna in het staff-dashboard onder **Website** d
 
 Zolang de geheimen er niet in staan, toont de homepage de melding dat de kaart binnenkort wordt gekoppeld. Lokaal in demo-modus zie je voorbeeldvluchten.
 
+### Stap 13.2b – De kaartachtergrond (optioneel)
+
+Zonder extra instelling gebruikt de kaart de gewone **OpenStreetMap**-kaart. Die is gratis voor een site als de onze, zolang de bronvermelding zichtbaar blijft (dat doet de site al).
+
+Wil je de lichtere **CARTO Voyager**-kaart (de stijl die beter bij vKLM past)? Vraag dan op `carto.com/basemaps/apikey` een gratis sleutel aan. Dat kan zonder account. Beperk de sleutel in het CARTO-dashboard tot jullie domein `klm-virtual.nl` en zet hem in Cloudflare als variabele **`MAP_TILES_KEY`** (type *Text*, geen geheim: de sleutel is in de browser zichtbaar). Na **Deploy** gebruikt de kaart CARTO.
+
 ### Hoe het werkt (en waarom het veilig is)
 
 - Alleen de server praat met vAMSYS. Het client secret komt nooit in de browser of in GitHub.
